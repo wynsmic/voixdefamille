@@ -131,12 +131,14 @@ declare namespace gladia {
     moderation: Moderation;
     audio_to_llm: AudioToLlm;
     sentences: Sentences;
+    status: string;
   }
 
   interface TranscriptionError {
     code: number;
     message: string;
   }
+  
 
   export type TranscriptionCallbackBody = {
     id: string;
@@ -144,4 +146,24 @@ declare namespace gladia {
     | { event: "transcription.error"; error: TranscriptionError }
     | { event: "transcription.success"; payload: TranscriptionPayload }
   );
+
+  interface AudioMetadata {
+    id: string;
+    filename: string;
+    source: string;
+    extension: string;
+    size: number;
+    audio_duration: string;
+    number_of_channels: number;
+  }
+
+  interface UploadResponse {
+    audio_url: string;
+    audio_metadata: AudioMetadata;
+  }
+
+  interface RequestForTranscriptionReponse {
+    "id": string;
+    "result_url": string;
+  }
 }

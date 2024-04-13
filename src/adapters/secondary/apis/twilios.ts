@@ -5,17 +5,13 @@ import axios from "axios";
 //const twilioPhoneNumber = "+12564148796";
 
 export class TwilioApi {
-  static client: Twilio;
-  static urlCallback = process.env.SERVER_URL;
-  static accountSid = process.env.TWILIO_ACCOUNT_SID;
-  static authToken = process.env.TWILIO_AUTH_TOKEN;
-  constructor() {
-    TwilioApi.client = twilio(TwilioApi.accountSid, TwilioApi.authToken);
-  }
-
   static makeCall = async ({ to, from }: { from: string; to: string }) => {
-    const call = await TwilioApi.client?.calls.create({
-      url: `${TwilioApi.urlCallback}/call-initiation`,
+    const client = twilio(
+      process.env.TWILIO_ACCOUNT_SID,
+      process.env.TWILIO_AUTH_TOKEN
+    );
+    const call = await client?.calls.create({
+      url: `${process.env.SERVER_URL}/call-initiation`,
       from,
       to,
     });
@@ -23,27 +19,27 @@ export class TwilioApi {
     return call;
   };
 
-  static initCall = async (opts: { dialWith: string }) => {
+  static initCall = (opts: { dialWith: string }) => {
     console.log("Initiating call...");
     const twilioRes = new twiml.VoiceResponse();
     twilioRes.dial(
       {
         record: "record-from-ringing-dual",
-        recordingStatusCallback: `${TwilioApi.urlCallback}/recording-complete`,
+        recordingStatusCallback: `${process.env.SERVER_URL}/recording-complete`,
       },
       opts.dialWith
     ); // Connect the call to the recipient's phone number
     return twilioRes.toString();
   };
 
-  static downloadRecording = async (recordingUrl: string): Promise<void> => {
-    const res = await axios({
+  static downloadRecording = async (recordingUrl: string) => {
+    const res = await axios<void, {data: NodeJS.ArrayBufferView}>({
       url: recordingUrl,
       method: "GET",
       responseType: "arraybuffer", // Important: Set the response type to 'arraybuffer' to handle binary data
       headers: {
         Authorization: `Basic ${Buffer.from(
-          `${TwilioApi.accountSid}:${TwilioApi.authToken}`
+          `${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`
         ).toString("base64")}`,
       },
     });

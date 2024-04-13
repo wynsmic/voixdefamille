@@ -8,6 +8,7 @@ logs
 npm-debug.log*
 /dist
 
+
 # Coverage directory used by tools like istanbul
 coverage
 *.lcov
@@ -39,3 +40,4 @@ jspm_packages/
 
 # local records
 records/
+transcripts/

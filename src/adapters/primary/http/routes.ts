@@ -2,7 +2,7 @@ import { Express } from "express";
 import { MakeCallAction } from "../../../use-cases/make-call";
 import { ProvideCallInstructionAction } from "../../../use-cases/provide-call-instructions";
 import { HandleCallEndingAction } from "../../../use-cases/handle-call-ending";
-import { HandleTranscriptCreated } from "../../../use-cases/handle-transcript-created";
+import { HandleTranscriptComplete } from "../../../use-cases/handle-transcript-complete";
 export const registerRoutes = (app: Express) => {
   app.get("/hb", async (req, res) => {
     return res.send({ status: "OK" });
@@ -24,17 +24,21 @@ export const registerRoutes = (app: Express) => {
   });
 
   // Route to handle recording completion
-  app.post("/recording-complete", (req, res) => {
+  app.post("/recording-complete", async (req, res) => {
     const payload = req.body;
     const action = new HandleCallEndingAction();
-    action.execute(payload);
+    await action.execute(payload);
     res.sendStatus(200);
   });
 
-  app.post("/gladia/transcript-callback", (req, res) => {
+  app.post("/gladia/transcript-callback", async (req, res) => {
     const transcript = req.body;
-    const action = new HandleTranscriptCreated();
-    action.execute(transcript);
+    let reccordId;
+    if (typeof req.query.reccordId === "string") {
+      reccordId = req.query.reccordId;
+    } else throw new Error("recordId not found in url query");
+    const action = new HandleTranscriptComplete();
+    await action.execute(transcript, reccordId);
     res.sendStatus(200);
   });
 };

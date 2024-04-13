@@ -3,17 +3,27 @@ import {
   TwilioRecordingPayload,
   TwilioApi,
 } from "../adapters/secondary/apis/twilios";
+import { storeRecord, uploadRecord } from "../application/service/record";
 
 export class HandleCallEndingAction {
   public async execute(payload: TwilioRecordingPayload) {
-    const { RecordingUrl } = payload;
+    try {
+      const { RecordingUrl, CallSid: reccordId } = payload;
 
-    const requestBody: gladia.TranscriptionRequest = {
-      audio_url: RecordingUrl,
-      callback_url: `${process.env.SERVER_URL}/transcript-callback`,
-    };
-    const record = await TwilioApi.downloadRecording(RecordingUrl);
-    const transcript = await GladiaApi.sendRecordForTranscription(requestBody);
-    console.log(transcript);
+      const record = await TwilioApi.downloadRecording(RecordingUrl);
+      storeRecord(payload.CallSid, record);
+
+      const uploadedPath = await uploadRecord(reccordId);
+      await GladiaApi.requestForTranscription(
+        uploadedPath,
+        `${process.env.SERVER_URL}/gladia/transcript-callback?reccordId=${reccordId}`
+      );
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log(error.message);
+      } else {
+        console.error(error);
+      }
+    }
   }
 }
