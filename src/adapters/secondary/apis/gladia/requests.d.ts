@@ -25,6 +25,7 @@ declare namespace gladia{
         moderation?: boolean;
         audio_to_llm?: boolean;
         audio_to_llm_config?: { prompts: string[] };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         custom_metadata?: { [key: string]: any };
         sentences?: boolean;
         audio_url: string;

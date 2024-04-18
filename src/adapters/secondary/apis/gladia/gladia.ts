@@ -1,12 +1,15 @@
 import axios from "axios";
 import fs from "fs";
 import FormData from "form-data";
+import { Logger } from "../../../../infrastructure/logger";
 
 export class GladiaApi {
-  static uploadFile = async (
-    filePath: string
-  ): Promise<gladia.UploadResponse> => {
-    console.log("### Uploading file ### to Gladia");
+  private logger = new Logger();
+  uploadFile = async (filePath: string): Promise<gladia.UploadResponse> => {
+    this.logger.info({
+      component: "GladiaApi",
+      message: "### Uploading file ### to Gladia",
+    });
 
     const formData = new FormData();
     formData.append("audio", fs.createReadStream(filePath));
@@ -23,7 +26,7 @@ export class GladiaApi {
     return response.data;
   };
 
-  static async requestForTranscription(
+  async requestForTranscription(
     recordUrl: string,
     callbackUrl: string
   ): Promise<gladia.TranscriptionResponse> {
@@ -58,10 +61,11 @@ export class GladiaApi {
       data: body,
     });
 
-    console.log(
-      `Request for transcription has been sent. Id: ${response.data.id}`
-    );
-    console.log(`Result url: ${response.data.result_url}`);
+    this.logger.info({
+      component: "GladiaApi",
+      message: `Request for transcription has been sent.`,
+      data: response,
+    });
 
     return response.data;
   }

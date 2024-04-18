@@ -1,4 +1,4 @@
-import twilio, { Twilio } from "twilio";
+import twilio from "twilio";
 import { twiml } from "twilio";
 import axios from "axios";
 
@@ -15,12 +15,10 @@ export class TwilioApi {
       from,
       to,
     });
-    console.log(call?.status);
     return call;
   };
 
   static initCall = (opts: { dialWith: string }) => {
-    console.log("Initiating call...");
     const twilioRes = new twiml.VoiceResponse();
     twilioRes.dial(
       {
@@ -33,7 +31,7 @@ export class TwilioApi {
   };
 
   static downloadRecording = async (recordingUrl: string) => {
-    const res = await axios<void, {data: NodeJS.ArrayBufferView}>({
+    const res = await axios<void, { data: NodeJS.ArrayBufferView }>({
       url: recordingUrl,
       method: "GET",
       responseType: "arraybuffer", // Important: Set the response type to 'arraybuffer' to handle binary data

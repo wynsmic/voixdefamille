@@ -1,15 +1,22 @@
 import fs from "fs";
 import { GladiaApi } from "../../adapters/secondary/apis/gladia/gladia";
+import { Logger } from "../../infrastructure/logger";
 
-const filePath = "documents/records";
-const transcriptPath = "documents/transcripts";
+const reccordsPath = "documents/records";
+const transcriptionsPath = "documents/transcripts";
+const logger = new Logger();
 
 export const storeRecord = async (
   filename: string,
   data: string | NodeJS.ArrayBufferView
 ) => {
-  fs.writeFileSync(`${filePath}/${filename}`, data, "binary");
-  console.log("Recording downloaded and saved to", filePath);
+  const filePath = `${reccordsPath}/${filename}`
+  fs.writeFileSync(filePath, data, "binary");
+  logger.info({
+    component: "RecordAppService",
+    message: "Record saved.",
+    data: { filePath },
+  });
 };
 
 export const saveTranscriptionToFile = (
@@ -17,17 +24,22 @@ export const saveTranscriptionToFile = (
   transcription: gladia.TranscriptionPayload
 ): void => {
   const transcriptionJson = JSON.stringify(transcription, null, 2); // Stringify the transcription object with 2 spaces for indentation
-  fs.writeFile(`${transcriptPath}/${filename}`, transcriptionJson, (err) => {
+  const filePath = `${transcriptionsPath}/${filename}`;
+  fs.writeFile(filePath, transcriptionJson, (err) => {
     if (err) {
       console.error("Error while saving transcription to file:", err);
     } else {
-      console.log(`Transcription saved to file: ${transcriptPath}`);
+      logger.info({
+        component: "RecordAppService",
+        message: "Transcription saved",
+        data: { filePath },
+      });
     }
   });
 };
-export const uploadRecord = async (
-  filename: string
-): Promise<string> => {
-  const response = await GladiaApi.uploadFile(`documents/records/${filename}`);
-  return response.audio_url
+export const uploadRecord = async (filename: string): Promise<string> => {
+  const response = await new GladiaApi().uploadFile(
+    `documents/records/${filename}`
+  );
+  return response.audio_url;
 };

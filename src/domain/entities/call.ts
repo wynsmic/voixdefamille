@@ -1,0 +1,87 @@
+import { I_User, User } from "./user";
+import { CallStatus } from "../enums/call-status";
+import { v4 } from "uuid";
+
+export interface I_Call {
+  date?: number;
+  dialId?: string; // the phone conversation id
+  duration?: number;
+  from: User;
+  id?: string;
+  recordPath?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rawTranscription?: any;
+  status?: CallStatus;
+  summary?: string;
+  title?: string;
+  to: User;
+}
+
+export type I_CallSnapshot = Omit<I_Call, "to" | "from"> & {
+  to: I_User;
+  from: I_User;
+};
+
+export class Call {
+  readonly id: string;
+  private from: User;
+  private status: CallStatus;
+  private to: User;
+
+  private date?: number;
+  private dialId?: string;
+  private duration?: number;
+  private recordPath?: string;
+  private rawTranscription;
+  private summary?: string;
+  private title?: string;
+
+  constructor(data: I_Call) {
+    this.date = data.date ?? Math.floor(Date.now() / 1000);
+    this.dialId = data.dialId;
+    this.duration = data.duration;
+    this.from = data.from;
+    this.id = data.id ?? v4();
+    this.recordPath = data.recordPath;
+    this.rawTranscription = data.rawTranscription;
+    this.status = data.status ?? CallStatus.CREATED;
+    this.summary = data.summary;
+    this.title = data.title;
+    this.to = data.to;
+  }
+
+  setDialId(value: string) {
+    this.dialId = value;
+  }
+
+  getTo() {
+    return this.to;
+  }
+
+  setRecordPath(value: string) {
+    this.recordPath = value;
+  }
+
+  setStatus(value: CallStatus) {
+    this.status = value;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setRawTranscription(value: any){
+    this.rawTranscription = value
+  }
+
+  snapshot = (): I_CallSnapshot => ({
+    date: this.date,
+    dialId: this.dialId,
+    duration: this.duration,
+    from: this.from.snapshot(),
+    id: this.id,
+    recordPath: this.recordPath,
+    rawTranscription: this.rawTranscription,
+    status: this.status,
+    summary: this.summary,
+    title: this.title,
+    to: this.to.snapshot(),
+  });
+}

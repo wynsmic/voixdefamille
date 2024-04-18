@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 
-export const errorMiddleware =  (err: any, req: Request, res: Response, next: NextFunction) => {
+export const errorMiddleware =  (err: Error, req: Request, res: Response, next: NextFunction) => {
     // 0. Log err
     console.error({
       component: "error-middleware",

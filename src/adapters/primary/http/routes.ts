@@ -1,8 +1,8 @@
 import { Express } from "express";
-import { MakeCallAction } from "../../../use-cases/make-call";
-import { ProvideCallInstructionAction } from "../../../use-cases/provide-call-instructions";
-import { HandleCallEndingAction } from "../../../use-cases/handle-call-ending";
-import { HandleTranscriptComplete } from "../../../use-cases/handle-transcript-complete";
+import { MakeCallAction } from "../../../use-cases/make-call-action";
+import { ProvideCallInstructionAction } from "../../../use-cases/provide-call-instructions-action";
+import { HandleCallEndingAction } from "../../../use-cases/handle-call-ending-action";
+import { HandleTranscriptComplete } from "../../../use-cases/handle-transcript-complete-action";
 export const registerRoutes = (app: Express) => {
   app.get("/hb", async (req, res) => {
     return res.send({ status: "OK" });
@@ -17,8 +17,9 @@ export const registerRoutes = (app: Express) => {
 
   // Route to handle Twilio's request when making outbound call
   app.post("/call-initiation", (req, res) => {
+    const payload  = req.body;
     const action = new ProvideCallInstructionAction();
-    const instructions = action.execute();
+    const instructions = action.execute(payload);
     res.type("text/xml");
     return res.send(instructions);
   });
