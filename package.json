@@ -17,11 +17,11 @@
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^20.12.2",
     "@types/uuid": "^9.0.8",
-    "typescript": "^5.4.3",
     "@typescript-eslint/eslint-plugin": "*",
     "@typescript-eslint/parser": "*",
     "eslint": "*",
-    "eslint-plugin-import": "*"
+    "eslint-plugin-import": "*",
+    "typescript": "^5.4.3"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
@@ -30,6 +30,7 @@
     "fs-extra": "^11.2.0",
     "mongodb": "^6.5.0",
     "nodemon": "^3.1.0",
+    "openai": "^4.38.1",
     "tsc-watch": "^6.2.0",
     "twilio": "^5.0.1",
     "uuid": "^9.0.1"

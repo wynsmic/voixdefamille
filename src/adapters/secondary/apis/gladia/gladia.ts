@@ -39,6 +39,12 @@ export class GladiaApi {
         min_speakers: 2,
         max_speakers: 2,
       },
+      summarization: true,
+      summarization_config: {
+        type: "concise", // can be 'general', 'concise' or 'bullet_points'
+        // use 'general' if no summarization_config is provided
+      },
+
       translation: false,
       /*"translation_config": {
         "model": "base",

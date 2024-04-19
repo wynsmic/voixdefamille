@@ -1,21 +1,22 @@
 import twilio from "twilio";
 import { twiml } from "twilio";
 import axios from "axios";
+import { Call } from "../../../domain/entities/call";
 
 //const twilioPhoneNumber = "+12564148796";
 
 export class TwilioApi {
-  static makeCall = async ({ to, from }: { from: string; to: string }) => {
+  static makeCall = async (call: Call) => {
     const client = twilio(
       process.env.TWILIO_ACCOUNT_SID,
       process.env.TWILIO_AUTH_TOKEN
     );
-    const call = await client?.calls.create({
+    const callRes = await client?.calls.create({
       url: `${process.env.SERVER_URL}/call-initiation`,
-      from,
-      to,
+      from: call.getFrom().getPhone(),
+      to: call.getTo().getPhone(),
     });
-    return call;
+    return callRes;
   };
 
   static initCall = (opts: { dialWith: string }) => {

@@ -1,6 +1,6 @@
 export enum CallStatus{
     CREATED = 'CREATED',
-    STARTED = 'STARTED',
+    ATTEMPTED = 'ATTEMPTED',
     ENDED = 'ENDED',
     TRANSCRIPTED = 'TRANSCRIPTED'
 }

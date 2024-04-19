@@ -12,34 +12,37 @@ const me = new User({
   id: "1",
 });
 
-//const gmth = "+33674735874";
 
-const lily = new User({
-  firstname: "lily",
-  lastname: "p",
-  phone: "+33682260060",
+const gmth = new User({
+  firstname: "gmth",
+  lastname: "m",
+  phone: "+33674735874",
   id: "2",
 });
+
+
+/*const lily = new User({
+  firstname: "lily",
+  lastname: "p",
+  phone: "+33682260060xx",
+  id: "2",
+});*/
 
 export class MakeCallAction {
   private logger = new Logger();
   public async execute() {
-    const call = new Call({to: lily, from: me, });
+    const call = new Call({to: gmth, from: me, });
     this.logger.info({
       component: "MakeCallAction",
       message: "Call request has been received!",
     });
-    const dial = await TwilioApi.makeCall({
-      from: me.getPhone(),
-      to: lily.getPhone(),
-    });
-    call.setDialId(dial.sid)
+    const callResponse = await TwilioApi.makeCall(call);
+    call.setDialId(callResponse.sid)
     const callsCollection = MongoDBClient.getInstance().getCollection(CollectionEnum.CALLS)
     callsCollection.insertOne(call.snapshot())
     this.logger.info({
       component: "MakeCallAction",
       message: "Call startd",
-      data: call,
     });
   }
 }

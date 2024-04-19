@@ -7,13 +7,11 @@ import { storeRecord, uploadRecord } from "../application/service/record";
 import { CallStatus } from "../domain/enums/call-status";
 import { CallDAO } from "../infrastructure/dao/call";
 import { Logger } from "../infrastructure/logger";
-import { MongoDBClient } from "../infrastructure/persistance/mongodb/client";
 
 export class HandleCallEndingAction {
   private logger = new Logger();
   public async execute(payload: TwilioRecordingPayload) {
     try {
-      MongoDBClient.getInstance().connect();
       const { RecordingUrl, CallSid } = payload;
       const callDAO = new CallDAO();
       const call = await callDAO.getCallById(CallSid);

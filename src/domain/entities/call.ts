@@ -50,6 +50,10 @@ export class Call {
     this.to = data.to;
   }
 
+  getFrom() {
+    return this.from;
+  }
+
   setDialId(value: string) {
     this.dialId = value;
   }
@@ -69,6 +73,9 @@ export class Call {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setRawTranscription(value: any){
     this.rawTranscription = value
+  }
+  setSummary(value: string){
+    this.summary = value
   }
 
   snapshot = (): I_CallSnapshot => ({
