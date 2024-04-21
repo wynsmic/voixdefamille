@@ -9,8 +9,8 @@ export class CallDAO {
       CollectionEnum.CALLS
     );
 
-  getCallById = async (id: string) => {
-    const callData = await this.mongoCollection.findOne({ id });
+  findOneCall = async (query:Partial<I_CallSnapshot>) => {
+    const callData = await this.mongoCollection.findOne(query);
     if (!callData) {
       throw new Error("Call not found");
     }

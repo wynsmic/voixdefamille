@@ -1,6 +1,6 @@
 import bodyparser from "body-parser";
 import express from "express";
-import { registerRoutes } from "./routes";
+import { registerRoutes } from "./routes/index";
 import { errorMiddleware } from "./middleware/error.middleware";
 import { inputLoggerMiddleware } from "./middleware/input-logger-middleware";
 

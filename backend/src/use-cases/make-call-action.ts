@@ -13,12 +13,12 @@ const me = new User({
 });
 
 
-const gmth = new User({
+/*const gmth = new User({
   firstname: "gmth",
   lastname: "m",
-  phone: "+33674735874",
+  phone: "+33555840880",//674735874",
   id: "2",
-});
+});$/
 
 
 /*const lily = new User({
@@ -28,10 +28,17 @@ const gmth = new User({
   id: "2",
 });*/
 
+const mth = new User({
+  firstname: "mth",
+  lastname: "a",
+  phone: "+33649439990",
+  id: "2",
+});
+
 export class MakeCallAction {
   private logger = new Logger();
   public async execute() {
-    const call = new Call({to: gmth, from: me, });
+    const call = new Call({to: mth, from: me, });
     this.logger.info({
       component: "MakeCallAction",
       message: "Call request has been received!",
@@ -40,9 +47,5 @@ export class MakeCallAction {
     call.setDialId(callResponse.sid)
     const callsCollection = MongoDBClient.getInstance().getCollection(CollectionEnum.CALLS)
     callsCollection.insertOne(call.snapshot())
-    this.logger.info({
-      component: "MakeCallAction",
-      message: "Call startd",
-    });
   }
 }

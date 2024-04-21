@@ -6,13 +6,14 @@ export class HandleTranscriptComplete {
     if (body.event === "transcription.success") {
       try {
         const callDAO = new CallDAO();
-        const call = await callDAO.getCallById(callId);
+        const call = await callDAO.findOneCall({dialId: callId});
         call.setStatus(CallStatus.TRANSCRIPTED);
         //await saveTranscriptionToFile(callId, body.payload);
         const transcript = body.payload.transcription.full_transcript;
         call.setRawTranscription(transcript);
         const summary = body.payload.summarization.results as unknown as string;
         call.setSummary(summary);
+        await callDAO.updateOneCall(call);
       } catch (error) {
         console.error(error);
       }

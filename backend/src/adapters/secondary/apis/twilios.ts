@@ -15,6 +15,8 @@ export class TwilioApi {
       url: `${process.env.SERVER_URL}/call-initiation`,
       from: call.getFrom().getPhone(),
       to: call.getTo().getPhone(),
+      statusCallback: `${process.env.SERVER_URL}/status-callback`,
+      statusCallbackMethod: 'POST',
     });
     return callRes;
   };

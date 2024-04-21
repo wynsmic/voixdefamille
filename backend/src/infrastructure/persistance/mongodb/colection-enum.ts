@@ -1,3 +1,3 @@
 export enum CollectionEnum {
-  CALLS = "CALLS",
+  CALLS = "calls",
 }
