@@ -1,17 +1,17 @@
 import { Router } from "express";
-import { MakeCallAction } from "../../../../use-cases/make-call-action";
-import { ProvideCallInstructionAction } from "../../../../use-cases/provide-call-instructions-action";
-import { HandleCallEndingAction } from "../../../../use-cases/handle-call-ending-action";
-import { HandleTranscriptComplete } from "../../../../use-cases/handle-transcript-complete-action";
-import { HandleStatusCallbackAction } from "../../../../use-cases/handle-status-callback-action";
+import { MakeCallAction } from "../../../../use-cases/call/make-call-action";
+import { ProvideCallInstructionAction } from "../../../../use-cases/call/provide-call-instructions-action";
+import { HandleCallEndingAction } from "../../../../use-cases/call/handle-call-ending-action";
+import { HandleTranscriptComplete } from "../../../../use-cases/call/handle-transcript-complete-action";
+import { HandleStatusCallbackAction } from "../../../../use-cases/call/handle-status-callback-action";
 
 const router = Router();
 
 // Route to initiate a call
 router.post("/calls/make-call", async (req, res) => {
   const action = new MakeCallAction();
-  await action.execute();
-  res.send({ status: "OK" });
+  await action.execute(req.body);
+  return res.send({ status: "OK" });
 });
 
 // Route to handle Twilio's request when making outbound call

@@ -1,12 +1,12 @@
-import { GladiaApi } from "../adapters/secondary/apis/gladia/gladia";
+import { GladiaApi } from "../../adapters/secondary/apis/gladia/gladia";
 import {
   TwilioRecordingPayload,
   TwilioApi,
-} from "../adapters/secondary/apis/twilios";
-import { storeRecord, uploadRecord } from "../application/service/record";
-import { CallStatus } from "../domain/enums/call-status";
-import { CallDAO } from "../infrastructure/dao/call";
-import { Logger } from "../infrastructure/logger";
+} from "../../adapters/secondary/apis/twilios";
+import { storeRecord, uploadRecord } from "../../application/service/record";
+import { CallStatus } from "../../domain/enums/call-status";
+import { CallDAO } from "../../infrastructure/dao/call-dao";
+import { Logger } from "../../infrastructure/logger";
 
 export class HandleCallEndingAction {
   private logger = new Logger();
@@ -14,7 +14,7 @@ export class HandleCallEndingAction {
     try {
       const { RecordingUrl, CallSid } = payload;
       const callDAO = new CallDAO();
-      const call = await callDAO.findOneCall({ dialId: CallSid});
+      const call = await callDAO.findOne({ dialId: CallSid});
       call.setStatus(CallStatus.ENDED);
 
       const record = await TwilioApi.downloadRecording(RecordingUrl);

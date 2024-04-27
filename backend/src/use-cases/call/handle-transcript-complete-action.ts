@@ -1,12 +1,12 @@
-import { CallStatus } from "../domain/enums/call-status";
-import { CallDAO } from "../infrastructure/dao/call";
+import { CallStatus } from "../../domain/enums/call-status";
+import { CallDAO } from "../../infrastructure/dao/call-dao";
 
 export class HandleTranscriptComplete {
   public async execute(body: gladia.TranscriptionCallbackBody, callId: string) {
     if (body.event === "transcription.success") {
       try {
         const callDAO = new CallDAO();
-        const call = await callDAO.findOneCall({dialId: callId});
+        const call = await callDAO.findOne({dialId: callId});
         call.setStatus(CallStatus.TRANSCRIPTED);
         //await saveTranscriptionToFile(callId, body.payload);
         const transcript = body.payload.transcription.full_transcript;

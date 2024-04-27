@@ -8,6 +8,7 @@ export interface I_Call {
   duration?: number;
   from: User;
   id?: string;
+  projectId: string;
   recordPath?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   rawTranscription?: any;
@@ -31,6 +32,7 @@ export class Call {
   private date?: number;
   private dialId?: string;
   private duration?: number;
+  private projectId: string;
   private recordPath?: string;
   private rawTranscription;
   private summary?: string;
@@ -42,6 +44,7 @@ export class Call {
     this.duration = data.duration;
     this.from = data.from;
     this.id = data.id ?? v4();
+    this.projectId = data.projectId;
     this.recordPath = data.recordPath;
     this.rawTranscription = data.rawTranscription;
     this.status = data.status ?? CallStatus.CREATED;
@@ -71,11 +74,11 @@ export class Call {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setRawTranscription(value: any){
-    this.rawTranscription = value
+  setRawTranscription(value: any) {
+    this.rawTranscription = value;
   }
-  setSummary(value: string){
-    this.summary = value
+  setSummary(value: string) {
+    this.summary = value;
   }
 
   snapshot = (): I_CallSnapshot => ({
@@ -84,6 +87,7 @@ export class Call {
     duration: this.duration,
     from: this.from.snapshot(),
     id: this.id,
+    projectId: this.projectId,
     recordPath: this.recordPath,
     rawTranscription: this.rawTranscription,
     status: this.status,

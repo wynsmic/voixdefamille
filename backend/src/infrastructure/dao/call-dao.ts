@@ -9,15 +9,19 @@ export class CallDAO {
       CollectionEnum.CALLS
     );
 
-  findOneCall = async (query:Partial<I_CallSnapshot>) => {
-    const callData = await this.mongoCollection.findOne(query);
-    if (!callData) {
-      throw new Error("Call not found");
+  insertOne = async (call: Call) => {
+    this.mongoCollection.insertOne(call.snapshot());
+  };
+
+  findOne = async (query: Partial<I_CallSnapshot>) => {
+    const data = await this.mongoCollection.findOne(query);
+    if (!data) {
+      throw new Error("Document not found");
     }
     return new Call({
-      ...callData,
-      to: new User(callData.to),
-      from: new User(callData.from),
+      ...data,
+      to: new User(data.to),
+      from: new User(data.from),
     });
   };
 

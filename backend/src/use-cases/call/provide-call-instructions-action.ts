@@ -1,7 +1,7 @@
-import { TwilioApi } from "../adapters/secondary/apis/twilios";
-import { CallStatus } from "../domain/enums/call-status";
-import { CallDAO } from "../infrastructure/dao/call";
-import { Logger } from "../infrastructure/logger";
+import { TwilioApi } from "../../adapters/secondary/apis/twilios";
+import { CallStatus } from "../../domain/enums/call-status";
+import { CallDAO } from "../../infrastructure/dao/call-dao";
+import { Logger } from "../../infrastructure/logger";
 
 export interface TwilioRequestBody {
   CallSid: string;
@@ -21,7 +21,7 @@ export class ProvideCallInstructionAction {
   private logger = new Logger();
   public async execute(payload: TwilioRequestBody) {
     const dao = new CallDAO();
-    const call = await dao.findOneCall({ dialId: payload.CallSid});
+    const call = await dao.findOne({ dialId: payload.CallSid});
     await TwilioApi.initCall({ dialWith: (await call).getTo().getPhone() });
     this.logger.info({
       component: "ProvideCallInstructionAction",
