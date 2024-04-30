@@ -9,10 +9,11 @@ export class CreateProjectAction {
     const user = new User(who);
     const project = new Project({ name, who: user });
     this.logger.info({
-      component: 'CreateProjectAction',
-      message: 'Project has been created',
-      data: {name, who}
-    })
-    return await new ProjectDAO().insertOne(project);
+      component: "CreateProjectAction",
+      message: "Project has been created",
+      data: { name, who },
+    });
+    await new ProjectDAO().insertOne(project);
+    return project.snapshot();
   }
 }

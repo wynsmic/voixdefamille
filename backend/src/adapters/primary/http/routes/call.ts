@@ -1,21 +1,20 @@
 import { Router } from "express";
-import { MakeCallAction } from "../../../../use-cases/call/make-call-action";
+import { FindCallsAction  } from "../../../../use-cases/call/find-calls";
 import { ProvideCallInstructionAction } from "../../../../use-cases/call/provide-call-instructions-action";
 import { HandleCallEndingAction } from "../../../../use-cases/call/handle-call-ending-action";
 import { HandleTranscriptComplete } from "../../../../use-cases/call/handle-transcript-complete-action";
 import { HandleStatusCallbackAction } from "../../../../use-cases/call/handle-status-callback-action";
+import { MakeCallAction } from "../../../../use-cases/call/make-call-action copy";
 
 const router = Router();
 
-// Route to initiate a call
-router.post("/calls/make-call", async (req, res) => {
+router.post("/make-call", async (req, res) => {
   const action = new MakeCallAction();
-  await action.execute(req.body);
-  return res.send({ status: "OK" });
+  const call = await action.execute(req.body);
+  return res.send({ status: "OK", data: call });
 });
 
-// Route to handle Twilio's request when making outbound call
-router.post("/calls/call-initiation", (req, res) => {
+router.post("/call-initiation", (req, res) => {
   const payload = req.body;
   const action = new ProvideCallInstructionAction();
   const instructions = action.execute(payload);
@@ -23,8 +22,7 @@ router.post("/calls/call-initiation", (req, res) => {
   return res.send(instructions);
 });
 
-// Route to handle Twilio's request when making outbound call
-router.post("/calls/status-callback", (req, res) => {
+router.post("/status-callback", (req, res) => {
   const payload = req.body;
   const action = new HandleStatusCallbackAction();
   const instructions = action.execute(payload);
@@ -32,15 +30,14 @@ router.post("/calls/status-callback", (req, res) => {
   return res.send(instructions);
 });
 
-// Route to handle recording completion
-router.post("/calls/recording-complete", async (req, res) => {
+router.post("/recording-complete", async (req, res) => {
   const payload = req.body;
   const action = new HandleCallEndingAction();
   await action.execute(payload);
   res.sendStatus(200);
 });
 
-router.post("/calls/gladia/transcript-callback", async (req, res) => {
+router.post("/gladia/transcript-callback", async (req, res) => {
   const transcript = req.body;
   let reccordId;
   if (typeof req.query.reccordId === "string") {
@@ -49,6 +46,13 @@ router.post("/calls/gladia/transcript-callback", async (req, res) => {
   const action = new HandleTranscriptComplete();
   await action.execute(transcript, reccordId);
   res.sendStatus(200);
+});
+
+router.get("/", async (req, res) => {
+  const payload = req.query as {projectId: string};
+  const action = new FindCallsAction();
+  const calls = await action.execute(payload);
+  res.status(200).send({status:'OK', data: calls});
 });
 
 export default router;

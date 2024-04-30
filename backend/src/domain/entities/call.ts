@@ -3,7 +3,9 @@ import { CallStatus } from "../enums/call-status";
 import { v4 } from "uuid";
 
 export interface I_Call {
-  date?: number;
+  createdAt?: number;
+  updatedAt?: number;
+  deletedAt?: number;
   dialId?: string; // the phone conversation id
   duration?: number;
   from: User;
@@ -29,7 +31,9 @@ export class Call {
   private status: CallStatus;
   private to: User;
 
-  private date?: number;
+  private createdAt?: number;
+  private updatedAt?: number;
+  private deletedAt?: number;
   private dialId?: string;
   private duration?: number;
   private projectId: string;
@@ -39,7 +43,8 @@ export class Call {
   private title?: string;
 
   constructor(data: I_Call) {
-    this.date = data.date ?? Math.floor(Date.now() / 1000);
+    this.createdAt = data.createdAt ?? Math.floor(Date.now() / 1000);
+
     this.dialId = data.dialId;
     this.duration = data.duration;
     this.from = data.from;
@@ -80,9 +85,17 @@ export class Call {
   setSummary(value: string) {
     this.summary = value;
   }
+  setUpdatedAt(value: number){
+    this.updatedAt = value
+  }
+  setDeletedAt(value: number){
+    this.updatedAt = value
+  }
 
   snapshot = (): I_CallSnapshot => ({
-    date: this.date,
+    createdAt: this.createdAt,
+    updatedAt: this.updatedAt,
+    deletedAt: this.deletedAt,
     dialId: this.dialId,
     duration: this.duration,
     from: this.from.snapshot(),

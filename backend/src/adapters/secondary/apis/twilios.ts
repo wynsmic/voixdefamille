@@ -12,10 +12,10 @@ export class TwilioApi {
       process.env.TWILIO_AUTH_TOKEN
     );
     const callRes = await client?.calls.create({
-      url: `${process.env.SERVER_URL}/call-initiation`,
+      url: `${process.env.SERVER_URL}/calls/call-initiation`,
       from: call.getFrom().getPhone(),
       to: call.getTo().getPhone(),
-      statusCallback: `${process.env.SERVER_URL}/status-callback`,
+      statusCallback: `${process.env.SERVER_URL}/calls/status-callback`,
       statusCallbackMethod: 'POST',
     });
     return callRes;
@@ -26,7 +26,7 @@ export class TwilioApi {
     twilioRes.dial(
       {
         record: "record-from-ringing-dual",
-        recordingStatusCallback: `${process.env.SERVER_URL}/recording-complete`,
+        recordingStatusCallback: `${process.env.SERVER_URL}/calls/recording-complete`,
       },
       opts.dialWith
     ); // Connect the call to the recipient's phone number

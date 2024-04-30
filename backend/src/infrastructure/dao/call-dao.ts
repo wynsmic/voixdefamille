@@ -26,9 +26,28 @@ export class CallDAO {
   };
 
   updateOneCall = async (call: Call) => {
+    call.setUpdatedAt(Math.floor(Date.now() / 1000));
     await this.mongoCollection.findOneAndReplace(
       { id: call.id },
       call.snapshot()
     );
   };
+
+  findMany = async (
+    query: Partial<I_CallSnapshot>,
+    filters: Projection = {}
+  ): Promise<Call[]> => {
+    const list = await this.mongoCollection
+      .find(query, { projection: filters })
+      .sort({createdAt: -1})
+      .toArray();
+    if (!list) {
+      throw new Error("Documents not found");
+    }
+    return list.map(this.toCallObject);
+  };
+  private toCallObject = (c: I_CallSnapshot): Call =>
+    new Call({ ...c, from: new User(c.from), to: new User(c.to) });
 }
+
+type Projection = Partial<{ [key in keyof I_CallSnapshot]: boolean }>;

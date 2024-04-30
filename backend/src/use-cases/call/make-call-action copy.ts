@@ -40,7 +40,7 @@ export class MakeCallAction {
   public async execute({projectId}:{projectId: string}) {
     const project = await new ProjectDAO().findOne({id: projectId})
 
-    const call = new Call({to: project.who, from: me, projectId});
+    const call = new Call({to: project.getWho(), from: me, projectId});
     this.logger.info({
       component: "MakeCallAction",
       message: "Call request has been received!",
@@ -49,5 +49,6 @@ export class MakeCallAction {
     call.setDialId(callResponse.sid)
 
     await new CallDAO().insertOne(call)
+    return call.snapshot()
   }
 }
