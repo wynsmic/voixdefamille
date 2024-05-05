@@ -43,7 +43,7 @@ export class Call {
   private title?: string;
 
   constructor(data: I_Call) {
-    this.createdAt = data.createdAt ?? Math.floor(Date.now() / 1000);
+    this.createdAt = data.createdAt ?? Math.floor(Date.now());
 
     this.dialId = data.dialId;
     this.duration = data.duration;
@@ -57,7 +57,7 @@ export class Call {
     this.title = data.title;
     this.to = data.to;
   }
-
+ 
   getFrom() {
     return this.from;
   }

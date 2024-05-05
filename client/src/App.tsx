@@ -39,18 +39,19 @@ const App: React.FC = () => {
   return (
     <Router>
       <ThemeProvider theme={theme}>
-        <Box className="app" sx={{ display: "flex" }}>
+        <Box className="app" sx={{ display: "flex", }}>
           <Box
             sx={{
               flex: "0 0 240px",
               minWidth: 240,
               maxWidth: 240,
+              height: '100vh',
               bgcolor: "background.default",
             }}
           >
             <LeftPanel user={user} />
           </Box>
-          <Box sx={{ flex: "1 1 auto", p: 2 }}>
+          <Box sx={{ display:'flex', flex: "1 1 auto", p: 2 }}>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/projects/:id" element={<ProjectPage />} />

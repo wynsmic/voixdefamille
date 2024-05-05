@@ -16,12 +16,15 @@ import {
 } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { AddedUserType, addProject, fetchProjects } from "../../../features/projects/projects-list/projectListThunk";
+import {
+  AddedUserType,
+  addProject,
+  fetchProjects,
+} from "../../../features/projects/projects-list/projectListThunk";
 import { AppDispatch } from "../../../app/store";
 import { StatusEnum } from "../../../features/projects/projects-list/ProjectListTypes";
 import { Project } from "../../../types/project";
 import AddProjectModal from "./AddProjectModal";
-
 
 const HomePage: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -66,15 +69,15 @@ const HomePage: React.FC = () => {
 
         {projects.length === 0 ? (
           <Box>
-            <Typography variant="h5" gutterBottom>
-              No projects found.
+            <Typography variant="h6" gutterBottom>
+              Your project list is empty.
             </Typography>
             <Button
               variant="contained"
               color="primary"
               onClick={handleOpenAddProjectModal}
             >
-              Your project list is empty.
+              Add one
             </Button>
             <AddProjectModal
               open={addProjectModalOpen}

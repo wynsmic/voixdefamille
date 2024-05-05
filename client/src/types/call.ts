@@ -1,7 +1,7 @@
 import { User } from "./user";
 
 export interface Call {
-  createdAt?: number;
+  createdAt: number;
   updatedAt?: number;
   deletedAt?: number;
   dialId?: string; // the phone conversation id
