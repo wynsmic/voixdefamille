@@ -27,7 +27,7 @@ export class ProvideCallInstructionAction {
       component: "ProvideCallInstructionAction",
       message: "Call has been initialized",
     });
-    call.setStatus(CallStatus.ATTEMPTED);
+    call.setStatus(CallStatus.INITIATED);
     dao.updateOneCall(call);
   }
 }

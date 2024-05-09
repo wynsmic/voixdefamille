@@ -6,7 +6,7 @@ export const makeCall = createAsyncThunk(
   async (projectId: string, thunkAPI) => {
     try {
       const response = await axios.post(`${process.env.REACT_APP_SERVER_URL}/calls/make-call`, {
-        project_id: projectId,
+        projectId: projectId,
       });
       return response.data;
     } catch (error: any) {
@@ -21,6 +21,18 @@ export const fetchProjectCalls = createAsyncThunk(
     try {
       const response = await axios.get(`${process.env.REACT_APP_SERVER_URL}/calls`, {params:{projectId}})
       return response.data;
+    } catch (error: any) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  }
+);
+
+export const fetchCall = createAsyncThunk(
+  "calls/getOne",
+  async (callId: string, thunkAPI) => {
+    try {
+      const response = await axios.get(`${process.env.REACT_APP_SERVER_URL}/calls/${callId}`)
+      return { callId, call: response.data };
     } catch (error: any) {
       return thunkAPI.rejectWithValue(error.message);
     }

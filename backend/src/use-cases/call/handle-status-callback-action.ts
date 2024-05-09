@@ -1,10 +1,21 @@
+import {
+  TwilioApi,
+  TwilioStatusCallbackPayload,
+} from "../../adapters/secondary/apis/twilios";
+import { CallDAO } from "../../infrastructure/dao/call-dao";
 import { Logger } from "../../infrastructure/logger";
-
 
 export class HandleStatusCallbackAction {
   private logger = new Logger();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public async execute(payload: any) {
-    this.logger.info({component: 'ProvideCallInstructionAction', message: `Call status received: ${payload.status ?? JSON.stringify(payload)}`})
+  public async execute(payload: TwilioStatusCallbackPayload) {
+    const callDao = new CallDAO();
+    const call = await callDao.findOne({ dialId: payload.CallSid });
+    const status = TwilioApi.statusMapping(payload.CallStatus);
+    if (!status) {
+      throw new Error("Twilio status not handled");
+    }
+    call.setStatus(status);
+    callDao.updateOneCall(call);
   }
 }

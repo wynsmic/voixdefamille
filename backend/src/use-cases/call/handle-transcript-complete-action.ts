@@ -1,7 +1,9 @@
+import { BookProssessing } from "../../application/service/book-preprocessing";
 import { CallStatus } from "../../domain/enums/call-status";
 import { CallDAO } from "../../infrastructure/dao/call-dao";
 
 export class HandleTranscriptComplete {
+  private bookProssessingService = new BookProssessing()
   public async execute(body: gladia.TranscriptionCallbackBody, callId: string) {
     if (body.event === "transcription.success") {
       try {
@@ -14,6 +16,9 @@ export class HandleTranscriptComplete {
         const summary = body.payload.summarization.results as unknown as string;
         call.setSummary(summary);
         await callDAO.updateOneCall(call);
+        await this.bookProssessingService.processTranscript(call)
+        await callDAO.updateOneCall(call);
+
       } catch (error) {
         console.error(error);
       }

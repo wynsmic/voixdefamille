@@ -6,19 +6,35 @@ export interface I_Call {
   createdAt?: number;
   updatedAt?: number;
   deletedAt?: number;
-  dialId?: string; // the phone conversation id
+  dialId?: string; // the mobile conversation id
   duration?: number;
   from: User;
   id?: string;
   projectId: string;
   recordPath?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  rawTranscription?: any;
+  processedTranscription?: TranscriptChunk[];
+  rawTranscription?: string;
   status?: CallStatus;
   summary?: string;
   title?: string;
   to: User;
 }
+
+export type TranscriptChunk = {
+  text: string;
+  topic: string;
+} & (
+  | {
+      date: number;
+    }
+  | {
+      period: {
+        start: number;
+        end: number;
+      };
+    }
+);
 
 export type I_CallSnapshot = Omit<I_Call, "to" | "from"> & {
   to: I_User;
@@ -38,7 +54,8 @@ export class Call {
   private duration?: number;
   private projectId: string;
   private recordPath?: string;
-  private rawTranscription;
+  private processedTranscription?: TranscriptChunk[];
+  private rawTranscription?: string;
   private summary?: string;
   private title?: string;
 
@@ -51,23 +68,40 @@ export class Call {
     this.id = data.id ?? v4();
     this.projectId = data.projectId;
     this.recordPath = data.recordPath;
+    this.processedTranscription = data.processedTranscription;
     this.rawTranscription = data.rawTranscription;
     this.status = data.status ?? CallStatus.CREATED;
     this.summary = data.summary;
     this.title = data.title;
     this.to = data.to;
   }
- 
-  getFrom() {
-    return this.from;
-  }
 
   setDialId(value: string) {
     this.dialId = value;
   }
+  getFrom() {
+    return this.from;
+  }
 
   getTo() {
     return this.to;
+  }
+
+
+  getProcessedTranscript() {
+    return this.processedTranscription;
+  }
+
+  setProcessedTranscript(value?: TranscriptChunk[]) {
+     this.processedTranscription = value;
+  }
+
+  getRawTranscript() {
+    return this.rawTranscription;
+  }
+
+  setRawTranscript(value?: string) {
+     this.rawTranscription = value;
   }
 
   setRecordPath(value: string) {
@@ -85,11 +119,11 @@ export class Call {
   setSummary(value: string) {
     this.summary = value;
   }
-  setUpdatedAt(value: number){
-    this.updatedAt = value
+  setUpdatedAt(value: number) {
+    this.updatedAt = value;
   }
-  setDeletedAt(value: number){
-    this.updatedAt = value
+  setDeletedAt(value: number) {
+    this.updatedAt = value;
   }
 
   snapshot = (): I_CallSnapshot => ({

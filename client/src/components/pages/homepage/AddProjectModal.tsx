@@ -22,7 +22,7 @@ const AddProjectModal: React.FC<AddProjectModalProps>  = (props: AddProjectModal
   const [newProjectUser, setNewProjectUser] = useState<AddedUserType>({
     firstname: "",
     lastname: "",
-    phone: "",
+    mobile: "",
   });
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,12 +71,12 @@ const AddProjectModal: React.FC<AddProjectModalProps>  = (props: AddProjectModal
         />
         <TextField
           margin="dense"
-          id="phone"
-          label="Phone"
+          id="mobile"
+          label="Mobile"
           fullWidth
-          value={newProjectUser.phone}
+          value={newProjectUser.mobile}
           onChange={handleInputChange}
-          name="phone"
+          name="mobile"
         />
       </DialogContent>
       <DialogActions>

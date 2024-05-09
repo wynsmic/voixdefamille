@@ -25,6 +25,7 @@ import { AppDispatch } from "../../../app/store";
 import { StatusEnum } from "../../../features/projects/projects-list/ProjectListTypes";
 import { Project } from "../../../types/project";
 import AddProjectModal from "./AddProjectModal";
+import AddIcon from "@mui/icons-material/Add";
 
 const HomePage: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -41,7 +42,9 @@ const HomePage: React.FC = () => {
   );
 
   const [addProjectModalOpen, setAddProjectModalOpen] = useState(false);
-  const handleOpenAddProjectModal = () => {
+  const handleOpenAddProjectModal: React.MouseEventHandler<
+    HTMLButtonElement
+  > = () => {
     setAddProjectModalOpen(true);
   };
 
@@ -72,13 +75,8 @@ const HomePage: React.FC = () => {
             <Typography variant="h6" gutterBottom>
               Your project list is empty.
             </Typography>
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleOpenAddProjectModal}
-            >
-              Add one
-            </Button>
+            <AddButton clickHandler={handleOpenAddProjectModal} />
+
             <AddProjectModal
               open={addProjectModalOpen}
               onClose={handleCloseAddProjectModal}
@@ -86,38 +84,41 @@ const HomePage: React.FC = () => {
             />
           </Box>
         ) : (
-          <Grid container spacing={3}>
-            {projects.map((project: Project) => (
-              <Grid item xs={12} sm={6} md={4} key={project.id}>
-                <Link
-                  to={`/projects/${project.id}`}
-                  style={{ textDecoration: "none" }}
-                >
-                  <Card sx={{ backgroundColor: "#fff" }}>
-                    <CardContent>
-                      <Typography variant="h6" component="h3" gutterBottom>
-                        {project.name}
-                      </Typography>
-                      <Typography color="textSecondary">
-                        Total Record Time: {project.total_record_time}
-                      </Typography>
-                      <Typography color="textSecondary">
-                        Reviewed: {project.hasBeenReviewed ? "Yes" : "No"}
-                      </Typography>
-                      <Typography color="textSecondary">
-                        Issued: {project.hasBeenIssued ? "Yes" : "No"}
-                      </Typography>
-                      <Typography color="textSecondary">
-                        Sent: {project.hasBeenSent ? "Yes" : "No"}
-                      </Typography>
-                    </CardContent>
-                    <Divider />
-                    {/* Add more project details or actions here */}
-                  </Card>
-                </Link>
-              </Grid>
-            ))}
-          </Grid>
+          <Box>
+            <AddButton clickHandler={handleOpenAddProjectModal} />
+            <Grid container spacing={3}>
+              {projects.map((project: Project) => (
+                <Grid item xs={12} sm={6} md={4} key={project.id}>
+                  <Link
+                    to={`/projects/${project.id}`}
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Card sx={{ backgroundColor: "#fff" }}>
+                      <CardContent>
+                        <Typography variant="h6" component="h3" gutterBottom>
+                          {project.name}
+                        </Typography>
+                        <Typography color="textSecondary">
+                          Total Record Time: {project.total_record_time}
+                        </Typography>
+                        <Typography color="textSecondary">
+                          Reviewed: {project.hasBeenReviewed ? "Yes" : "No"}
+                        </Typography>
+                        <Typography color="textSecondary">
+                          Issued: {project.hasBeenIssued ? "Yes" : "No"}
+                        </Typography>
+                        <Typography color="textSecondary">
+                          Sent: {project.hasBeenSent ? "Yes" : "No"}
+                        </Typography>
+                      </CardContent>
+                      <Divider />
+                      {/* Add more project details or actions here */}
+                    </Card>
+                  </Link>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
         )}
       </Box>
     </Container>
@@ -125,3 +126,18 @@ const HomePage: React.FC = () => {
 };
 
 export default HomePage;
+
+const AddButton: React.FC<{
+  clickHandler: React.MouseEventHandler<HTMLButtonElement>;
+}> = ({ clickHandler, ...rest }) => {
+  return (
+    <Button
+      variant="contained"
+      color="primary"
+      onClick={clickHandler}
+      startIcon={<AddIcon />}
+    >
+      Add one
+    </Button>
+  );
+};

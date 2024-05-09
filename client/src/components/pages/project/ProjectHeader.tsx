@@ -21,7 +21,7 @@ export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
   const [who, setWho] = useState<User>({
     firstname: project.who.firstname,
     lastname: project.who.lastname,
-    phone: project.who.phone,
+    mobile: project.who.mobile,
     id: project.who.id,
   });
 
@@ -89,9 +89,9 @@ export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
                 sx={{ mb: 1 }}
               />
               <EditableField
-                label="Phone"
-                value={who.phone}
-                onChange={(newValue) => setWho({ ...who, phone: newValue })}
+                label="Mobile"
+                value={who.mobile}
+                onChange={(newValue) => setWho({ ...who, mobile: newValue })}
                 sx={{ mb: 1 }}
               />
               <Button

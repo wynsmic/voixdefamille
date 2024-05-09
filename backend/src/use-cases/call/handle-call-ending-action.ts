@@ -15,7 +15,7 @@ export class HandleCallEndingAction {
       const { RecordingUrl, CallSid } = payload;
       const callDAO = new CallDAO();
       const call = await callDAO.findOne({ dialId: CallSid});
-      call.setStatus(CallStatus.ENDED);
+      call.setStatus(CallStatus.COMPLETED);
 
       const record = await TwilioApi.downloadRecording(RecordingUrl);
       storeRecord(payload.CallSid, record);

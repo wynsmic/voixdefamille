@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchProjectCalls, makeCall } from "./ProjectCallsThunk";
+import { fetchCall, fetchProjectCalls, makeCall } from "./ProjectCallsThunk";
 import { Call } from "../../types/call";
 
 enum StatusEnum {
@@ -43,6 +43,39 @@ const projectCallsSlice = createSlice({
       })
       .addCase(makeCall.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
+      })
+      .addCase(fetchCall.pending, (state, action) => {
+        const calls: Call[] = state.calls.map((c) => {
+          if (c.id === action.meta.arg) {
+            return {
+              ...c,
+              transcription: { status: StatusEnum.LOADING },
+            };
+          } else return c;
+        });
+        state.calls = [...calls];
+      })
+      .addCase(fetchCall.fulfilled, (state, action) => {
+        const calls: Call[] = state.calls.map((c) => {
+          if (c.id === action.meta.arg) {
+            return {
+              ...action.payload.call.data,
+              transcription: { status: StatusEnum.SUCCEEDED, text:  action.payload.call.data.rawTranscription},
+            };
+          } else return c;
+        });
+        state.calls = [...calls];
+      })
+      .addCase(fetchCall.rejected, (state, action) => {
+        const calls: Call[] = state.calls.map((c) => {
+          if (c.id === action.meta.arg) {
+            return {
+              ...c,
+              transcription: { status: StatusEnum.FAILED },
+            };
+          } else return c;
+        });
+        state.calls = [...calls];
       });
   },
 });

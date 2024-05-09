@@ -8,7 +8,7 @@ import { Logger } from "../../infrastructure/logger";
 const me = new User({
   firstname: "mic",
   lastname: "w",
-  phone: "+33683555022",
+  mobile: "+33683555022",
   id: "1",
 });
 
@@ -16,7 +16,7 @@ const me = new User({
 /*const gmth = new User({
   firstname: "gmth",
   lastname: "m",
-  phone: "+33555840880",//674735874",
+  mobile: "+33555840880",//674735874",
   id: "2",
 });$/
 
@@ -24,14 +24,14 @@ const me = new User({
 /*const lily = new User({
   firstname: "lily",
   lastname: "p",
-  phone: "+33682260060xx",
+  mobile: "+33682260060xx",
   id: "2",
 });*/
 
 /*const mth = new User({
   firstname: "mth",
   lastname: "a",
-  phone: "+33649439990",
+  mobile: "+33649439990",
   id: "2",
 });*/
 

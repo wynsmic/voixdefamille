@@ -1,10 +1,12 @@
 import { Router } from "express";
-import { FindCallsAction  } from "../../../../use-cases/call/find-calls";
+import { FindCallsAction } from "../../../../use-cases/call/find-calls";
 import { ProvideCallInstructionAction } from "../../../../use-cases/call/provide-call-instructions-action";
 import { HandleCallEndingAction } from "../../../../use-cases/call/handle-call-ending-action";
 import { HandleTranscriptComplete } from "../../../../use-cases/call/handle-transcript-complete-action";
 import { HandleStatusCallbackAction } from "../../../../use-cases/call/handle-status-callback-action";
 import { MakeCallAction } from "../../../../use-cases/call/make-call-action copy";
+import { FindOneCallAction } from "../../../../use-cases/call/find-one-call";
+import { NotFound } from "http-errors";
 
 const router = Router();
 
@@ -25,9 +27,9 @@ router.post("/call-initiation", (req, res) => {
 router.post("/status-callback", (req, res) => {
   const payload = req.body;
   const action = new HandleStatusCallbackAction();
-  const instructions = action.execute(payload);
+  action.execute(payload);
   res.type("text/xml");
-  return res.send(instructions);
+  return res.send({ status: "OK" });
 });
 
 router.post("/recording-complete", async (req, res) => {
@@ -49,10 +51,20 @@ router.post("/gladia/transcript-callback", async (req, res) => {
 });
 
 router.get("/", async (req, res) => {
-  const payload = req.query as {projectId: string};
+  const payload = req.query as { projectId: string };
   const action = new FindCallsAction();
   const calls = await action.execute(payload);
-  res.status(200).send({status:'OK', data: calls});
+  res.status(200).send({ status: "OK", data: calls });
+});
+
+router.get("/:id", async (req, res) => {
+  const { id } = req.params as { id: string };
+  if (!id) {
+    throw new NotFound("call id undefined");
+  }
+  const action = new FindOneCallAction();
+  const calls = await action.execute({ callId: id });
+  res.status(200).send({ status: "OK", data: calls });
 });
 
 export default router;

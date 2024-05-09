@@ -5,7 +5,7 @@ const initialState: User = {
   id: "12",
   firstname: "Mic",
   lastname: "W",
-  phone: "+33683555022",
+  mobile: "+33683555022",
   email: 'w@g.com'
 };
 

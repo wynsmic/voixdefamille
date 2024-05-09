@@ -35,10 +35,10 @@ export class CallDAO {
 
   findMany = async (
     query: Partial<I_CallSnapshot>,
-    filters: Projection = {}
+    fieds: Projection = {}
   ): Promise<Call[]> => {
     const list = await this.mongoCollection
-      .find(query, { projection: filters })
+      .find(query, { projection: fieds })
       .sort({createdAt: -1})
       .toArray();
     if (!list) {

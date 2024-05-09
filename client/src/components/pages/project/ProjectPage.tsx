@@ -4,9 +4,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../../app/store";
 import { Box,  Tab, Tabs } from "@mui/material";
 import { useParams } from "react-router-dom";
-import { ProjectDetailsHeader } from "./ProjectDetailsHeader";
+import { ProjectDetailsHeader } from "./ProjectHeader";
 import { CallsTab } from "./tabs/calls/CallsTab";
 import { fetchProjectCalls } from "../../../features/calls/ProjectCallsThunk";
+import { StatusEnum } from "../../../features/projects/projects-list/ProjectListTypes";
 
 export const ProjectPage: React.FC = () => {
   const params = useParams();
@@ -24,10 +25,8 @@ export const ProjectPage: React.FC = () => {
   const calls = useSelector((state: RootState) => state.projectCalls.calls);
 
   useEffect(() => {
-    if (projectStatus === "initial") {
+    if (projectStatus === StatusEnum.INITIAL || params.id !==projectDetails?.id) {
       dispatch(fetchProjectDetails(params.id ?? ""));
-    }
-    if (callsStatus === "initial") {
       dispatch(fetchProjectCalls(params.id ?? ""));
     }
   }, [dispatch, params, projectStatus, callsStatus, projectDetails, calls]);
