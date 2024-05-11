@@ -1,4 +1,3 @@
-import { Call } from "./call";
 import { User } from "./user";
 
 export interface Project {

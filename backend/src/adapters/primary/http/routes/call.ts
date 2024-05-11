@@ -16,10 +16,10 @@ router.post("/make-call", async (req, res) => {
   return res.send({ status: "OK", data: call });
 });
 
-router.post("/call-initiation", (req, res) => {
+router.post("/call-initiation", async (req, res) => {
   const payload = req.body;
   const action = new ProvideCallInstructionAction();
-  const instructions = action.execute(payload);
+  const instructions = await action.execute(payload);
   res.type("text/xml");
   return res.send(instructions);
 });
@@ -28,7 +28,6 @@ router.post("/status-callback", (req, res) => {
   const payload = req.body;
   const action = new HandleStatusCallbackAction();
   action.execute(payload);
-  res.type("text/xml");
   return res.send({ status: "OK" });
 });
 

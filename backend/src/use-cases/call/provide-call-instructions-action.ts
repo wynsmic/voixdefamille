@@ -22,12 +22,13 @@ export class ProvideCallInstructionAction {
   public async execute(payload: TwilioRequestBody) {
     const dao = new CallDAO();
     const call = await dao.findOne({ dialId: payload.CallSid});
-    await TwilioApi.initCall({ dialWith: (await call).getTo().getPhone() });
+    const instructions = await TwilioApi.initCall({ dialWith: (await call).getFrom().getPhone() });
     this.logger.info({
       component: "ProvideCallInstructionAction",
       message: "Call has been initialized",
     });
     call.setStatus(CallStatus.INITIATED);
     dao.updateOneCall(call);
+    return instructions
   }
 }

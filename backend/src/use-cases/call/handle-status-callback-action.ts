@@ -13,7 +13,11 @@ export class HandleStatusCallbackAction {
     const call = await callDao.findOne({ dialId: payload.CallSid });
     const status = TwilioApi.statusMapping(payload.CallStatus);
     if (!status) {
-      throw new Error("Twilio status not handled");
+      this.logger.warn({
+        component: "HandleStatusCallbackAction",
+        message: "Twilio status not handled",
+        data: payload,
+      });
     }
     call.setStatus(status);
     callDao.updateOneCall(call);

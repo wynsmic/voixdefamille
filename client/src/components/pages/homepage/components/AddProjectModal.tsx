@@ -7,7 +7,7 @@ import {
   DialogActions,
   Button,
 } from "@mui/material";
-import { AddedUserType } from "../../../features/projects/projects-list/projectListThunk";
+import { AddedUserType } from "../../../../features/projects/projects-list/projectListThunk";
 
 
 interface AddProjectModalProps {

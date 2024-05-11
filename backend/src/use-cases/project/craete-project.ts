@@ -5,13 +5,13 @@ import { Logger } from "../../infrastructure/logger";
 
 export class CreateProjectAction {
   private logger = new Logger();
-  public async execute({ name, who }: { name: string; who: I_User }) {
-    const user = new User(who);
-    const project = new Project({ name, who: user });
+  public async execute({ name, user }: { name: string; user: I_User }) {
+    const who = new User(user);
+    const project = new Project({ name, who });
     this.logger.info({
       component: "CreateProjectAction",
       message: "Project has been created",
-      data: { name, who },
+      data: { name, user },
     });
     await new ProjectDAO().insertOne(project);
     return project.snapshot();
