@@ -2,13 +2,7 @@ import React, { useState } from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import { RootState } from "../../../app/store";
 
-import {
-  Box,
-  Container,
-  Typography,
-  Snackbar,
-  Alert,
-} from "@mui/material";
+import { Box, Container, Typography, Snackbar, Alert, AlertTitle, Button } from "@mui/material";
 import { useDispatch } from "react-redux";
 import {
   AddedUserType,
@@ -31,7 +25,7 @@ const HomePage: React.FC = () => {
     }
   }, [dispatch, status]);
   const projects = useSelector(
-    (state: RootState) => state.projects.projects,
+    (state: RootState) => state.projects.projects || [],
     shallowEqual
   );
 
@@ -54,41 +48,49 @@ const HomePage: React.FC = () => {
   return (
     <Container maxWidth="xl">
       {status === StatusEnum.LOADING && <p>Loading...</p>}
-      {status === StatusEnum.FAILED && (
-        <Snackbar open={true} autoHideDuration={6000}>
-          <Alert severity="error">{error}</Alert>
-        </Snackbar>
-      )}
-      <Box my={4}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Projects
-        </Typography>
-
-        {projects && projects.length === 0 ? (
-          <Box>
-            <Typography variant="h6" gutterBottom>
-              Your project list is empty.
-            </Typography>
-            <AddButton clickHandler={handleOpenAddProjectModal} />
-
-          </Box>
-        ) : (
-          <Box>
-            <AddButton clickHandler={handleOpenAddProjectModal} />
-            <ProjectsList projects={projects}/>
-          </Box>
-        )}
-        <AddProjectModal
-          open={addProjectModalOpen}
-          onClose={handleCloseAddProjectModal}
-          onAddProject={handleAddProject}
-        />
+      {status === StatusEnum.FAILED ? (
+        <Box my={4} textAlign="center">
+        <Alert severity="error">
+          <AlertTitle>Error</AlertTitle>
+          Failed to fetch projects. Please check your connection and try again.
+        </Alert>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => dispatch(fetchProjects())}
+          sx={{ mt: 2 }}
+        >
+          Retry
+        </Button>
       </Box>
+      ) : (
+        <Box my={4}>
+          <Typography variant="h4" component="h1" gutterBottom>
+            Projects
+          </Typography>
+
+          {projects.length === 0 ? (
+            <Box>
+              <Typography variant="h6" gutterBottom>
+                Your project list is empty.
+              </Typography>
+              <AddButton clickHandler={handleOpenAddProjectModal} />
+            </Box>
+          ) : (
+            <Box>
+              <AddButton clickHandler={handleOpenAddProjectModal} />
+              <ProjectsList projects={projects} />
+            </Box>
+          )}
+          <AddProjectModal
+            open={addProjectModalOpen}
+            onClose={handleCloseAddProjectModal}
+            onAddProject={handleAddProject}
+          />
+        </Box>
+      )}
     </Container>
   );
 };
 
 export default HomePage;
-
-
-
