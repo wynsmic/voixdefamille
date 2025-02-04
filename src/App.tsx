@@ -20,7 +20,6 @@ const theme = createTheme({
             color: "black",
           },
           "& input": {
-            padding: "4px",
             margin: "0px",
             border: "none",
             color: "black",
