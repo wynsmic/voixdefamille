@@ -64,7 +64,7 @@ const HomePage: React.FC = () => {
           Projects
         </Typography>
 
-        {projects.length === 0 ? (
+        {projects && projects.length === 0 ? (
           <Box>
             <Typography variant="h6" gutterBottom>
               Your project list is empty.
