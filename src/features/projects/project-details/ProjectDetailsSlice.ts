@@ -1,7 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { Project } from "../../../types/project";
 import { fetchProjectDetails, updateProjectDetails } from "./ProjectDetailsThunk";
-import { makeCall } from "../../calls/ProjectCallsThunk";
 
 enum StatusEnum {
   INITIAL = "initial",
