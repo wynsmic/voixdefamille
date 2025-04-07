@@ -8,6 +8,8 @@ import projectCallsReducer from "../features/calls/ProjectCallSlice";
 import userReducer from "../features/user/userSlice";
 import uiReducer from "../features/ui/uiSlice";
 
+import realtimeReducer from "../features/ride/RealTimeSlice";
+
 const store = configureStore({
   reducer: {
     projects: projectListReducer,
@@ -15,6 +17,7 @@ const store = configureStore({
     projectCalls: projectCallsReducer,
     user: userReducer,
     ui: uiReducer,
+    ride: realtimeReducer,
   },
 });
 
