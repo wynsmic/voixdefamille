@@ -48,6 +48,8 @@ const RideComponent = () => {
   };
 
   const handlePurgeRide = async () => {
+    setUpdatesReceived(0);
+    setUpdatesSent(0);
     dispatch(purgeRideData());
   };
 
