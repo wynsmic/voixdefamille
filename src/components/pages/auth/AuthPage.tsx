@@ -13,8 +13,6 @@ const AuthPage: React.FC = () => {
         window.alert("User is authenticated, redirecting to home page");
         navigate("/");
       } else {
-        window.alert("User is not authenticated, going loginWithRedirect");
-
         loginWithRedirect().catch((err) => {
           console.error("Auth0 Login Error:", err);
           setAuthError("Login failed. Please try again.");
