@@ -55,10 +55,6 @@ const RideComponent = () => {
 
   const handleStartRefresh = () => {
     setRunRefresh(!runRefresh);
-    if (!runRefresh) {
-      setUpdatesReceived(0);
-      setUpdatesSent(0);
-    }
     if (intervalRef.current) clearInterval(intervalRef.current);
     intervalRef.current = setInterval(() => {
       if (!runRefreshRef.current) return;
