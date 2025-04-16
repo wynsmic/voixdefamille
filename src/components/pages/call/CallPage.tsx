@@ -1,11 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = createClient(
-  process.env.REACT_APP_SUPABASE_URL!,
-  process.env.REACT_APP_SUPABASE_ANON_KEY!
-);
+import { Auth0SupabaseClient } from "../../../supabase.client";
 
 const iceServers = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
@@ -17,6 +12,7 @@ const CallPage = () => {
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const supabaseClient = Auth0SupabaseClient.getInstance().getClient();
   useEffect(() => {
     const initCall = async () => {
       // Get user media (camera + mic)
@@ -42,12 +38,10 @@ const CallPage = () => {
       // Handle ICE candidates
       peerRef.current.onicecandidate = async (event) => {
         if (event.candidate) {
-          await supabase
-            .from("webrtc_signaling")
-            .insert({
-              type: "candidate",
-              candidate: JSON.stringify(event.candidate),
-            });
+          await supabaseClient.from("webrtc_signaling").insert({
+            type: "candidate",
+            candidate: JSON.stringify(event.candidate),
+          });
         }
       };
 
@@ -56,7 +50,7 @@ const CallPage = () => {
       }
 
       // Subscribe to Supabase for real-time signaling updates
-      const channel = supabase
+      const channel = supabaseClient
         .channel("webrtc-signaling")
         .on(
           "postgres_changes",
@@ -76,7 +70,7 @@ const CallPage = () => {
 
     return () => {
       if (subscription) {
-        supabase.removeChannel(subscription);
+        supabaseClient.removeChannel(subscription);
       }
     };
   }, []);
@@ -85,7 +79,7 @@ const CallPage = () => {
     if (!peerRef.current) return;
     const offer = await peerRef.current.createOffer();
     await peerRef.current.setLocalDescription(offer);
-    await supabase
+    await supabaseClient
       .from("webrtc_signaling")
       .insert({ type: "offer", offer: JSON.stringify(offer) });
   };
@@ -102,7 +96,7 @@ const CallPage = () => {
       );
       const answer = await peerRef.current.createAnswer();
       await peerRef.current.setLocalDescription(answer);
-      await supabase
+      await supabaseClient
         .from("webrtc_signaling")
         .insert({ type: "answer", answer: JSON.stringify(answer) });
     } else if (message.type === "answer" && isInitiator) {

@@ -5,6 +5,7 @@ import { ProjectPage } from "./components/pages/project/ProjectPage";
 import AuthPage from "./components/pages/auth/AuthPage";
 import { ProtectedRoute } from "./components/pages/auth/ProtectedRoute";
 import { Layout } from "./Layout";
+import { WithSupabaseSession } from "./components/pages/auth/SupabaseWrapper";
 
 // Lazy-loaded call page for performance
 const CallPage = lazy(() => import("./components/pages/call/CallPage"));
@@ -31,7 +32,9 @@ export const AppRoutes = () => {
           path="/"
           element={
             <ProtectedRoute>
-              <HomePage />
+              <WithSupabaseSession>
+                <HomePage />
+              </WithSupabaseSession>
             </ProtectedRoute>
           }
         />

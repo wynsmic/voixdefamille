@@ -1,11 +1,31 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { SupabaseClient } from "@supabase/supabase-js";
 
-// Set up the Supabase URL and key from your environment variables or config
-const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY;
+export class Auth0SupabaseClient {
+  private client: SupabaseClient;
 
-// Initialize the Supabase client
-export const supabase: SupabaseClient = createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+  private static instance: Auth0SupabaseClient | null = null;
+
+  private constructor() {}
+
+  public static getInstance(): Auth0SupabaseClient {
+    if (!Auth0SupabaseClient.instance) {
+      Auth0SupabaseClient.instance = new Auth0SupabaseClient();
+    }
+    return Auth0SupabaseClient.instance;
+  }
+
+  public initializeClient(supabaseClient: SupabaseClient): void {
+    if (!this.client) {
+      this.client = supabaseClient;
+    }
+  }
+
+  public getClient(): SupabaseClient {
+    if (!this.client) {
+      throw new Error(
+        "Client is not initialized. Call initializeClient first."
+      );
+    }
+    return this.client;
+  }
+}

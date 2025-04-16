@@ -1,7 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { supabase } from "../../supabase.client";
 import axios from "axios";
 import { updateRideData } from "./RealTimeSlice";
+import { Auth0SupabaseClient } from "../../supabase.client";
 
 export const loadRideData = createAsyncThunk("ride/loadData", async () => {
   try {
@@ -28,7 +28,9 @@ export const purgeRideData = createAsyncThunk("ride/loadData", async () => {
 export const listenForRideUpdates = createAsyncThunk(
   "realtime/listenForRideUpdates",
   async (_, { dispatch, rejectWithValue }) => {
-    const channel = supabase
+    console.log("Listening for ride updates...");
+    const supabaseClient = Auth0SupabaseClient.getInstance().getClient();
+    const channel = supabaseClient
       .channel("realtime-ride-updates")
       .on(
         "postgres_changes",

@@ -4,7 +4,6 @@ import { ThemeProvider } from "@mui/material";
 import { Auth0Provider } from "@auth0/auth0-react";
 import { theme } from "./theme";
 import { AppRoutes } from "./AppRoutes";
-import AuthSync from "./components/pages/auth/AuthSync";
 
 const App: React.FC = () => {
   return (
@@ -16,7 +15,6 @@ const App: React.FC = () => {
         audience: "SupApi",
       }}
     >
-      <AuthSync />
       <Router>
         <ThemeProvider theme={theme}>
           <AppRoutes />
