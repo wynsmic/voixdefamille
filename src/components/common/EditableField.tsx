@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  Box,
-  IconButton,
-  TextField,
-  Typography,
-  SxProps,
-} from "@mui/material";
+import { Box, IconButton, TextField, Typography, SxProps } from "@mui/material";
 import MoreVert from "@mui/icons-material/MoreVert";
 
 interface EditableFieldProps {
@@ -36,9 +30,6 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(event.target.value);
   };
-  console.log('inputValue');
-  console.log(inputValue);
-  
 
   return (
     <Box

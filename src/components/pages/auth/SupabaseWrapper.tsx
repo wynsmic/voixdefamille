@@ -26,21 +26,11 @@ export const WithSupabaseSession = ({
             const accessToken = await getAccessTokenSilently();
             // Alternatively you can use (await auth0.getIdTokenClaims()).__raw to
             // use an ID token instead.
-            console.log("Access Token:", accessToken);
             return accessToken;
           },
         }
       );
 
-      const token = await getAccessTokenSilently();
-
-      /*const { data, error } = await supabaseClient.auth.signInWithIdToken({
-        provider: "oauth2", // or 'google' if it's raw Google ID token
-        token,
-      });
-      const session = await supabaseClient.auth.getSession();
-      console.log("Session:", session);
-      */
       Auth0SupabaseClient.getInstance().initializeClient(supabaseClient);
       setLoading(false);
     };
