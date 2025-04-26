@@ -1,7 +1,7 @@
-import { Project } from "../../../types/project";
+import { ProjectMetadata } from "../../../types/ProjectMetadata";
 
 export interface ProjectList {
-  projects: Project[];
+  projects: ProjectMetadata[];
   status: StatusEnum;
   error: string | null;
 }

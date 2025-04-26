@@ -1,6 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { Project } from "../../../types/project";
-import { fetchProjectDetails, updateProjectDetails } from "./ProjectDetailsThunk";
+
+import {
+  fetchProjectDetails,
+  updateProjectDetails,
+} from "./ProjectDetailsThunk";
+import { ProjectMetadata } from "../../../types/ProjectMetadata";
 
 enum StatusEnum {
   INITIAL = "initial",
@@ -10,7 +14,7 @@ enum StatusEnum {
 }
 
 const initialState: {
-  project: Project | null;
+  project: ProjectMetadata | null;
   status: StatusEnum;
   error: string | null;
 } = {
@@ -36,7 +40,7 @@ const projectSlice = createSlice({
         state.status = StatusEnum.FAILED;
         state.error = action.error.message ?? "Unknown error";
       })
-      
+
       .addCase(updateProjectDetails.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
         state.project = action.payload.data;
@@ -44,7 +48,7 @@ const projectSlice = createSlice({
       .addCase(updateProjectDetails.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
         state.error = action.error.message ?? "Unknown error";
-      })
+      });
   },
 });
 

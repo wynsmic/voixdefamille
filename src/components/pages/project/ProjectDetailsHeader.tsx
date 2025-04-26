@@ -1,15 +1,15 @@
-import { Project } from "../../../types/project";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Button, IconButton, Popover, Typography } from "@mui/material";
 import MoreVert from "@mui/icons-material/MoreVert";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "../../../app/store";
-import { User } from "../../../types/user";
 import { EditableField } from "../../common/EditableField";
 import { updateProjectDetails } from "../../../features/projects/project-details/ProjectDetailsThunk";
+import { ProjectMetadata } from "../../../types/ProjectMetadata";
+import { User } from "../../../types/user";
 
 interface ProjectDetailsHeaderProps {
-  project: Project;
+  project: ProjectMetadata;
 }
 
 export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
@@ -17,21 +17,33 @@ export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
 }) => {
   const dispatch: AppDispatch = useDispatch();
 
-  const [projectName, setProjectName] = useState<string>(project.name);
-  const [who, setWho] = useState<User>({
-    firstname: project.who.firstname,
-    lastname: project.who.lastname,
-    mobile: project.who.mobile,
-    id: project.who.id,
-  });
+  const [projectTitle, setProjectTitle] = useState<string>(project.title);
+  const [interviewee, setInterviewee] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (project) {
+      const interviewee = project.members.find(
+        (member) => member.role === "INTERVIEWEE"
+      );
+      setInterviewee(interviewee.user);
+    }
+  }, [project]);
 
   const handleSaveClick = () => {
     dispatch(
       updateProjectDetails({
         ...project,
         id: project.id,
-        who,
-        name: projectName,
+        members: project.members.map((member) => {
+          if (member.role === "INTERVIEWEE") {
+            return {
+              ...member,
+              user: interviewee,
+            };
+          }
+          return member;
+        }),
+        title: projectTitle,
       })
     );
     setAnchorEl(null);
@@ -50,7 +62,7 @@ export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
     <Box sx={{ display: "flex", flexDirection: "column", mb: 2 }}>
       <Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
         <Typography variant="h5" sx={{ mr: "auto" }}>
-          {projectName}
+          {projectTitle}
         </Typography>
         <Box sx={{ ml: "auto" }}>
           <IconButton aria-label="project details" onClick={handleIconClick}>
@@ -72,26 +84,32 @@ export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
             <Box sx={{ p: 2, minWidth: 400 }}>
               <EditableField
                 label="Project Name"
-                value={projectName}
-                onChange={setProjectName}
+                value={projectTitle}
+                onChange={setProjectTitle}
                 sx={{ mb: 1 }}
               />
               <EditableField
                 label="First Name"
-                value={who.firstname}
-                onChange={(newValue) => setWho({ ...who, firstname: newValue })}
+                value={interviewee.firstname}
+                onChange={(newValue) =>
+                  setInterviewee({ ...interviewee, firstname: newValue })
+                } // updated the model prisma apres avoir mis lowercase, puis updater le front
                 sx={{ mb: 1 }}
               />
               <EditableField
                 label="Last Name"
-                value={who.lastname}
-                onChange={(newValue) => setWho({ ...who, lastname: newValue })}
+                value={interviewee.lastname}
+                onChange={(newValue) =>
+                  setInterviewee({ ...interviewee, lastname: newValue })
+                }
                 sx={{ mb: 1 }}
               />
               <EditableField
                 label="Mobile"
-                value={who.mobile}
-                onChange={(newValue) => setWho({ ...who, mobile: newValue })}
+                value={interviewee.phone}
+                onChange={(newValue) =>
+                  setInterviewee({ ...interviewee, phone: newValue })
+                }
                 sx={{ mb: 1 }}
               />
               <Button

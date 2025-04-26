@@ -11,7 +11,7 @@ export interface Call {
   id: string;
   projectId: string;
   recordPath?: string;
-  transcription: {status: StatusEnum, text?:  string;} | null
+  transcription: { status: StatusEnum; text?: string } | null;
   status?: CallStatus;
   summary?: string;
   title?: string;

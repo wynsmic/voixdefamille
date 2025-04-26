@@ -8,8 +8,6 @@ const initialState: ProjectList = {
   error: null,
 };
 
-
-
 const projectSlice = createSlice({
   name: "projects",
   initialState,
@@ -21,11 +19,15 @@ const projectSlice = createSlice({
       })
       .addCase(fetchProjects.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
-        state.projects = action.payload.data;
+        state.projects = action.payload.data.map((project: any) => ({
+          ...project,
+          calls: project.Call ?? [],
+          chapters: project.Chapter ?? [],
+        }));
       })
       .addCase(fetchProjects.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? 'Unknown error';
+        state.error = action.error.message ?? "Unknown error";
       })
       .addCase(addProject.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
@@ -33,7 +35,7 @@ const projectSlice = createSlice({
       })
       .addCase(addProject.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? 'Unknown error';
+        state.error = action.error.message ?? "Unknown error";
       });
   },
 });

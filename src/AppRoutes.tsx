@@ -5,7 +5,8 @@ import { ProjectPage } from "./components/pages/project/ProjectPage";
 import AuthPage from "./components/pages/auth/AuthPage";
 import { ProtectedRoute } from "./components/pages/auth/ProtectedRoute";
 import { Layout } from "./Layout";
-import { WithSupabaseSession } from "./components/pages/auth/SupabaseWrapper";
+import { SyncUser } from "./components/pages/auth/AuthSync";
+import { WithAuthWrapper } from "./components/pages/auth/WithAuthWrapper";
 
 // Lazy-loaded call page for performance
 const CallPage = lazy(() => import("./components/pages/call/CallPage"));
@@ -32,9 +33,14 @@ export const AppRoutes = () => {
           path="/"
           element={
             <ProtectedRoute>
-              <WithSupabaseSession>
-                <HomePage />
-              </WithSupabaseSession>
+              <WithAuthWrapper>
+                {(accessToken) => (
+                  <>
+                    <SyncUser accessToken={accessToken} />
+                    <HomePage />
+                  </>
+                )}
+              </WithAuthWrapper>
             </ProtectedRoute>
           }
         />

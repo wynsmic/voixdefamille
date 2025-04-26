@@ -1,19 +1,18 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-import { Project } from "../../../types/project";
+import { ProjectMetadata } from "../../../types/ProjectMetadata";
 
 export const fetchProjectDetails = createAsyncThunk(
   "projects/fetchProjectDetails",
   async (id: string, thunkAPI) => {
     try {
-      
       if (!id) {
         throw new Error("id is missing");
       }
       const response = await axios.get(
         `${process.env.REACT_APP_SERVER_URL}/projects/${id}`
       );
-      return response.data as { status: "OK "; data: Project };
+      return response.data as { status: "OK "; data: ProjectMetadata };
     } catch (error) {
       console.error("Error fetching project details:", error);
       return thunkAPI.rejectWithValue("Error fetching project details");
@@ -23,9 +22,8 @@ export const fetchProjectDetails = createAsyncThunk(
 
 export const updateProjectDetails = createAsyncThunk(
   "projects/updateProjectDetails",
-  async (project: Project, thunkAPI,) => {
+  async (project: ProjectMetadata, thunkAPI) => {
     try {
-      
       if (!project) {
         throw new Error("id is missing");
       }
@@ -33,7 +31,7 @@ export const updateProjectDetails = createAsyncThunk(
         `${process.env.REACT_APP_SERVER_URL}/projects/${project.id}`,
         project
       );
-      return response.data as { status: "OK "; data: Project };
+      return response.data as { status: "OK "; data: ProjectMetadata };
     } catch (error) {
       console.error("Error updating project:", error);
       return thunkAPI.rejectWithValue("Error updating project");

@@ -1,17 +1,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { User } from "./userType";
+import { User } from "../../types/user";
 
-const initialState: User = {
-  id: "12",
-  firstname: "Mic",
-  lastname: "W",
-  mobile: "+33683555022",
-  email: 'w@g.com'
-};
+const initialState: User | null = null;
 
 const userSlice = createSlice({
   name: "user",
-  
+
   initialState,
   reducers: {
     getUser(state, action: PayloadAction<User>) {

@@ -1,22 +1,15 @@
 import React from "react";
 
-import {
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Divider,
-} from "@mui/material";
+import { Typography, Grid, Card, CardContent, Divider } from "@mui/material";
 import { Link } from "react-router-dom";
-import { Project } from "../../../../types/project";
+import { ProjectMetadata } from "../../../../types/ProjectMetadata";
 
-
-export const ProjectsList: React.FC<{projects:Project[]}> = ({
-    projects,
-  }) => {
-    return(
-      <Grid container spacing={3}>
-      {projects.map((project: Project) => (
+export const ProjectsList: React.FC<{ projects: ProjectMetadata[] }> = ({
+  projects,
+}) => {
+  return (
+    <Grid container spacing={3}>
+      {projects.map((project) => (
         <Grid item xs={12} sm={6} md={4} key={project.id}>
           <Link
             to={`/projects/${project.id}`}
@@ -25,19 +18,19 @@ export const ProjectsList: React.FC<{projects:Project[]}> = ({
             <Card sx={{ backgroundColor: "#fff" }}>
               <CardContent>
                 <Typography variant="h6" component="h3" gutterBottom>
-                  {project.name}
+                  {project.title}
                 </Typography>
                 <Typography color="textSecondary">
-                  Total Record Time: {project.total_record_time}
+                  Created at: {project.createdAt}
                 </Typography>
                 <Typography color="textSecondary">
-                  Reviewed: {project.hasBeenReviewed ? "Yes" : "No"}
+                  Members: {project.members.length}
                 </Typography>
                 <Typography color="textSecondary">
-                  Issued: {project.hasBeenIssued ? "Yes" : "No"}
+                  Calls: {project.calls.length}
                 </Typography>
                 <Typography color="textSecondary">
-                  Sent: {project.hasBeenSent ? "Yes" : "No"}
+                  Chapters: {project.chapters.length}
                 </Typography>
               </CardContent>
               <Divider />
@@ -47,5 +40,5 @@ export const ProjectsList: React.FC<{projects:Project[]}> = ({
         </Grid>
       ))}
     </Grid>
-    )
-  }
+  );
+};

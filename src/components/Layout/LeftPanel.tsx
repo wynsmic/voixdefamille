@@ -7,13 +7,15 @@ import {
   ListItemText,
   Skeleton,
   Avatar,
+  ListItemIcon,
 } from "@mui/material";
 import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import Logout from "@mui/icons-material/Logout"; // Icon for better UX
 
 const LeftPanel: React.FC = () => {
-  const { user, isLoading, isAuthenticated } = useAuth0();
+  const { user, isLoading, isAuthenticated, logout } = useAuth0();
 
   return (
     <Box
@@ -26,8 +28,10 @@ const LeftPanel: React.FC = () => {
         borderRight: "1px solid",
         borderColor: "divider",
         minWidth: 240,
+        height: "100vh",
       }}
     >
+      {/* User Profile */}
       <Box
         className="user-profile"
         sx={{ mb: 3, display: "flex", alignItems: "center", gap: 2 }}
@@ -61,6 +65,7 @@ const LeftPanel: React.FC = () => {
 
       <Divider sx={{ mb: 2 }} />
 
+      {/* Navigation */}
       <List>
         <ListItem button component={Link} to="/">
           <ListItemText primary="Projects" />
@@ -69,6 +74,28 @@ const LeftPanel: React.FC = () => {
           <ListItemText primary="Settings" />
         </ListItem>
       </List>
+
+      {/* Logout - stick to bottom */}
+      {isAuthenticated && (
+        <Box sx={{ mt: "auto" }}>
+          <Divider sx={{ mt: 2, mb: 1 }} />
+          <List>
+            <ListItem
+              button
+              onClick={() =>
+                logout({
+                  logoutParams: { returnTo: window.location.origin },
+                })
+              }
+            >
+              <ListItemIcon>
+                <Logout fontSize="small" />
+              </ListItemIcon>
+              <ListItemText primary="Log out" />
+            </ListItem>
+          </List>
+        </Box>
+      )}
     </Box>
   );
 };

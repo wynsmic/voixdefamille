@@ -1,16 +1,44 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-import { Project } from "../../../types/project";
-import { User } from "../../user/userType";
+import { User } from "../../../types/user";
+import { Auth0SupabaseClient } from "../../../supabase.client";
+import { ProjectMember } from "../../../types/Member";
 
 export const fetchProjects = createAsyncThunk(
   "projects/fetchProjects",
   async () => {
     try {
-      const response = await axios.get(
-        `${process.env.REACT_APP_SERVER_URL}/projects`
+      const supabaseClient = Auth0SupabaseClient.getInstance().getClient();
+      const { data, error } = await supabaseClient.from("Project").select(
+        `
+          id,
+          title,
+          createdAt,
+          members:ProjectMember (
+            id,
+            role,
+            invitationStatus,
+            user:User (
+              id,
+              name,
+              email
+            )
+          ),
+          calls: Call (
+            id,
+            createdAt
+          ),
+          chapters: Chapter (
+           id
+        )
+        `
       );
-      return response.data as { status: "OK "; data: Project[] };
+
+      if (error) {
+        throw error;
+      }
+
+      return { status: "OK ", data };
     } catch (error) {
       console.error("Error fetching projects:", error);
       throw error;
@@ -18,10 +46,13 @@ export const fetchProjects = createAsyncThunk(
   }
 );
 
-const addProjectApi = async (name: string, user: AddedUserType) => {
+const addProjectApi = async (data: {
+  title: string;
+  members: [ProjectMember];
+}) => {
   const response = await axios.post(
     `${process.env.REACT_APP_SERVER_URL}/projects`,
-    { name, user },
+    data,
     {
       headers: {
         "Content-Type": "application/json",
@@ -34,9 +65,9 @@ const addProjectApi = async (name: string, user: AddedUserType) => {
 export type AddedUserType = Omit<User, "id" | "email">;
 export const addProject = createAsyncThunk(
   "projects/addProject",
-  async (project: { name: string; user: AddedUserType }, thunkAPI) => {
+  async (project: { title: string; members: [ProjectMember] }, thunkAPI) => {
     try {
-      return await addProjectApi(project.name, project.user);
+      return await addProjectApi(project);
     } catch (error: any) {
       return thunkAPI.rejectWithValue({
         error: error?.message ?? "Unknow error",
