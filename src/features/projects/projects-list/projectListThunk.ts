@@ -1,8 +1,8 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { User } from "../../../types/user";
-import { Auth0SupabaseClient } from "../../../supabase.client";
+import { Auth0SupabaseClient } from "../../../config/supabase.client";
 import { ProjectMember } from "../../../types/Member";
+import { axiosAuth } from "../../../config/axios";
 
 export const fetchProjects = createAsyncThunk(
   "projects/fetchProjects",
@@ -11,27 +11,32 @@ export const fetchProjects = createAsyncThunk(
       const supabaseClient = Auth0SupabaseClient.getInstance().getClient();
       const { data, error } = await supabaseClient.from("Project").select(
         `
+        id,
+        title,
+        createdAt,
+        members:ProjectMember (
           id,
-          title,
-          createdAt,
-          members:ProjectMember (
+          role,
+          invitationStatus,
+          user:User (
             id,
-            role,
-            invitationStatus,
-            user:User (
+            firstname,
+            lastname,
+            email,
+            authProvider:AuthProvider (
               id,
-              name,
-              email
+              provider
             )
-          ),
-          calls: Call (
-            id,
-            createdAt
-          ),
-          chapters: Chapter (
-           id
+          )
+        ),
+        calls:Call (
+          id,
+          createdAt
+        ),
+        chapters:Chapter (
+          id
         )
-        `
+  `
       );
 
       if (error) {
@@ -46,11 +51,8 @@ export const fetchProjects = createAsyncThunk(
   }
 );
 
-const addProjectApi = async (data: {
-  title: string;
-  members: [ProjectMember];
-}) => {
-  const response = await axios.post(
+const addProjectApi = async (data: { title: string; interviewee: User }) => {
+  const response = await axiosAuth.post(
     `${process.env.REACT_APP_SERVER_URL}/projects`,
     data,
     {
@@ -65,7 +67,7 @@ const addProjectApi = async (data: {
 export type AddedUserType = Omit<User, "id" | "email">;
 export const addProject = createAsyncThunk(
   "projects/addProject",
-  async (project: { title: string; members: [ProjectMember] }, thunkAPI) => {
+  async (project: { title: string; interviewee: User }, thunkAPI) => {
     try {
       return await addProjectApi(project);
     } catch (error: any) {

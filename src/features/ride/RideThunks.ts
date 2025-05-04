@@ -1,7 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { updateRideData } from "./RealTimeSlice";
-import { Auth0SupabaseClient } from "../../supabase.client";
+import { Auth0SupabaseClient } from "../../config/supabase.client";
 
 export const loadRideData = createAsyncThunk("ride/loadData", async () => {
   try {

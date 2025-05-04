@@ -51,13 +51,7 @@ const ProjectListPage: React.FC = () => {
     dispatch(
       addProject({
         title,
-        members: [
-          {
-            user: { ...user, id: "" },
-            id: "",
-            role: "INTERVIEWEE",
-          },
-        ],
+        interviewee: { ...user, id: "" },
       })
     );
     setAddProjectModalOpen(false);

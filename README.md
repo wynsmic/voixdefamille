@@ -51,10 +51,12 @@ Now auth.external_uid() will be able to handle values like 'google-oauth2|106738
 
 ```sql
  EXISTS (
-      SELECT 1
+     SELECT 1
       FROM "ProjectMember"
+      JOIN "User" ON "User".id = "ProjectMember"."userId"
+      JOIN "AuthProvider" ON "AuthProvider"."userId" = "User".id
       WHERE "ProjectMember"."projectId" = "Project".id
-      AND "ProjectMember"."userId" = auth.external_uid()
+        AND "AuthProvider"."providerUserId" = auth.external_uid()
     )
 ```
 

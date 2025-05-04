@@ -34,9 +34,9 @@ export const AppRoutes = () => {
           element={
             <ProtectedRoute>
               <WithAuthWrapper>
-                {(accessToken) => (
+                {() => (
                   <>
-                    <SyncUser accessToken={accessToken} />
+                    <SyncUser />
                     <HomePage />
                   </>
                 )}

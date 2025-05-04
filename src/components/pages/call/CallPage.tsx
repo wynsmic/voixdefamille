@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Auth0SupabaseClient } from "../../../supabase.client";
+import { Auth0SupabaseClient } from "../../../config/supabase.client";
 
 const iceServers = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 

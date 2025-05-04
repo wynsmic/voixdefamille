@@ -1,6 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { ProjectMetadata } from "../../../types/ProjectMetadata";
+import { axiosAuth } from "../../../config/axios";
 
 export const fetchProjectDetails = createAsyncThunk(
   "projects/fetchProjectDetails",
@@ -9,7 +10,7 @@ export const fetchProjectDetails = createAsyncThunk(
       if (!id) {
         throw new Error("id is missing");
       }
-      const response = await axios.get(
+      const response = await axiosAuth.get(
         `${process.env.REACT_APP_SERVER_URL}/projects/${id}`
       );
       return response.data as { status: "OK "; data: ProjectMetadata };
@@ -27,7 +28,7 @@ export const updateProjectDetails = createAsyncThunk(
       if (!project) {
         throw new Error("id is missing");
       }
-      const response = await axios.put(
+      const response = await axiosAuth.put(
         `${process.env.REACT_APP_SERVER_URL}/projects/${project.id}`,
         project
       );
