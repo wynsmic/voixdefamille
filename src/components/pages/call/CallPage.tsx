@@ -1,8 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Auth0SupabaseClient } from "../../../config/supabase.client";
-
-const iceServers = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
 const CallPage = () => {
   const [searchParams] = useSearchParams();
@@ -10,56 +7,11 @@ const CallPage = () => {
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
-  const peerRef = useRef<RTCPeerConnection | null>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const supabaseClient = Auth0SupabaseClient.getInstance().getClient();
+
   useEffect(() => {
     const initCall = async () => {
       // Get user media (camera + mic)
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
-      setStream(mediaStream);
-      if (localVideoRef.current) localVideoRef.current.srcObject = mediaStream;
-
-      // Create WebRTC peer connection
-      peerRef.current = new RTCPeerConnection(iceServers);
-      mediaStream
-        .getTracks()
-        .forEach((track) => peerRef.current!.addTrack(track, mediaStream));
-
-      // Handle remote stream
-      peerRef.current.ontrack = (event) => {
-        if (remoteVideoRef.current)
-          remoteVideoRef.current.srcObject = event.streams[0];
-      };
-
-      // Handle ICE candidates
-      peerRef.current.onicecandidate = async (event) => {
-        if (event.candidate) {
-          await supabaseClient.from("webrtc_signaling").insert({
-            type: "candidate",
-            candidate: JSON.stringify(event.candidate),
-          });
-        }
-      };
-
-      if (isInitiator) {
-        await createOffer();
-      }
-
-      // Subscribe to Supabase for real-time signaling updates
-      const channel = supabaseClient
-        .channel("webrtc-signaling")
-        .on(
-          "postgres_changes",
-          { event: "INSERT", schema: "public", table: "webrtc_signaling" },
-          handleIncomingMessage
-        )
-        .subscribe();
-
-      return channel;
+      throw new Error("Not implemented"); //
     };
 
     let subscription: any;
@@ -70,45 +22,10 @@ const CallPage = () => {
 
     return () => {
       if (subscription) {
-        supabaseClient.removeChannel(subscription);
+        throw new Error("Not implemented"); //
       }
     };
   }, []);
-
-  const createOffer = async () => {
-    if (!peerRef.current) return;
-    const offer = await peerRef.current.createOffer();
-    await peerRef.current.setLocalDescription(offer);
-    await supabaseClient
-      .from("webrtc_signaling")
-      .insert({ type: "offer", offer: JSON.stringify(offer) });
-  };
-
-  const handleIncomingMessage = async (payload: any) => {
-    const message = payload.new;
-
-    if (!peerRef.current) return;
-
-    if (message.type === "offer" && !isInitiator) {
-      const offer = JSON.parse(message.offer);
-      await peerRef.current.setRemoteDescription(
-        new RTCSessionDescription(offer)
-      );
-      const answer = await peerRef.current.createAnswer();
-      await peerRef.current.setLocalDescription(answer);
-      await supabaseClient
-        .from("webrtc_signaling")
-        .insert({ type: "answer", answer: JSON.stringify(answer) });
-    } else if (message.type === "answer" && isInitiator) {
-      const answer = JSON.parse(message.answer);
-      await peerRef.current.setRemoteDescription(
-        new RTCSessionDescription(answer)
-      );
-    } else if (message.type === "candidate") {
-      const candidate = new RTCIceCandidate(JSON.parse(message.candidate));
-      await peerRef.current.addIceCandidate(candidate);
-    }
-  };
 
   return (
     <div className="flex flex-col items-center">

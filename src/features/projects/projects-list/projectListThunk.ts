@@ -1,49 +1,17 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { User } from "../../../types/user";
-import { Auth0SupabaseClient } from "../../../config/supabase.client";
-import { ProjectMember } from "../../../types/Member";
 import { axiosAuth } from "../../../config/axios";
+import { ProjectMetadata } from "../../../types/ProjectMetadata";
 
 export const fetchProjects = createAsyncThunk(
   "projects/fetchProjects",
   async () => {
     try {
-      const supabaseClient = Auth0SupabaseClient.getInstance().getClient();
-      const { data, error } = await supabaseClient.from("Project").select(
-        `
-        id,
-        title,
-        createdAt,
-        members:ProjectMember (
-          id,
-          role,
-          invitationStatus,
-          user:User (
-            id,
-            firstname,
-            lastname,
-            email,
-            authProvider:AuthProvider (
-              id,
-              provider
-            )
-          )
-        ),
-        calls:Call (
-          id,
-          createdAt
-        ),
-        chapters:Chapter (
-          id
-        )
-  `
+      const response = await axiosAuth.get<ProjectMetadata[]>(
+        `${process.env.REACT_APP_SERVER_URL}/projects`
       );
 
-      if (error) {
-        throw error;
-      }
-
-      return { status: "OK ", data };
+      return { status: "OK ", data: response.data };
     } catch (error) {
       console.error("Error fetching projects:", error);
       throw error;

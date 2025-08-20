@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { CircularProgress, Box } from "@mui/material";
-import { createClient } from "@supabase/supabase-js";
-import { Auth0SupabaseClient } from "../../../config/supabase.client";
 import { setupAxiosInterceptors } from "../../../config/axios";
 
 export const WithAuthWrapper: React.FC<{
@@ -15,20 +13,6 @@ export const WithAuthWrapper: React.FC<{
   useEffect(() => {
     if (isAuthenticated) {
       const setup = async () => {
-        // supabase config
-        const supabaseClient = createClient(
-          process.env.REACT_APP_SUPABASE_URL,
-          process.env.REACT_APP_SUPABASE_ANON_KEY,
-          {
-            accessToken: async () => {
-              const token = await getAccessTokenSilently();
-              console.log("Access token: ", token);
-              return token;
-            },
-          }
-        );
-        Auth0SupabaseClient.getInstance().initializeClient(supabaseClient);
-
         //axios
         setupAxiosInterceptors(getAccessTokenSilently);
 
@@ -36,6 +20,7 @@ export const WithAuthWrapper: React.FC<{
       };
       setup();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
   if (loading) {

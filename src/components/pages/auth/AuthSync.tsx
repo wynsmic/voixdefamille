@@ -12,16 +12,11 @@ export const SyncUser: React.FC<{}> = ({}) => {
         const response = await axiosAuth.post(
           `${process.env.REACT_APP_SERVER_URL}/auth/sync`,
           {
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              sub: user.sub,
-              email: user.email,
-              firstname: user.given_name,
-              lastname: user.family_name,
-              phone: user.phone_number ?? "",
-            }),
+            sub: user.sub,
+            email: user.email,
+            firstname: user.given_name,
+            lastname: user.family_name,
+            phone: user.phone_number ?? "",
           }
         );
 

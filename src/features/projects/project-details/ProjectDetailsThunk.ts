@@ -1,5 +1,4 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
 import { ProjectMetadata } from "../../../types/ProjectMetadata";
 import { axiosAuth } from "../../../config/axios";
 
