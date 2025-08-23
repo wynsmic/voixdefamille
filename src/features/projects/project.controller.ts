@@ -15,6 +15,7 @@ import { Prisma } from '@prisma/client';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { AuthService } from '../../auth/auth.service';
 import { AuthenticatedRequest } from '../../auth/types/authenticated-request';
+import { ProjectMetadata } from './types/project.types';
 
 @Controller('projects')
 export class ProjectController {
@@ -86,7 +87,7 @@ export class ProjectController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)
-  async findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string): Promise<ProjectMetadata | null> {
     return await this.projectRepository.getProjectById(id);
   }
 

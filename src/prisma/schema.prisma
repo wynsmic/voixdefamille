@@ -58,15 +58,43 @@ model ProjectMember {
   user             User     @relation(fields: [userId], references: [id])
 }
 
+enum StatusEnum {
+  PENDING
+  COMPLETED
+  FAILED
+  PROCESSING
+}
+
+enum CallStatus {
+  INITIATED
+  RINGING
+  ANSWERED
+  COMPLETED
+  MISSED
+  REJECTED
+  BUSY
+}
+
 model Call {
-  id           String   @id @default(uuid())
+  id           String      @id @default(uuid())
   projectId    String
   createdBy    String
-  recordingUrl String?
-  createdAt    DateTime @default(now())
+  fromId       String
+  toId         String
+  dialId       String?     // the mobile conversation id
+  duration     Int?        // in seconds
+  recordPath   String?     // path to recording file
+  status       CallStatus?
+  title        String?
+  summary      String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  deletedAt    DateTime?
 
   project    Project     @relation(fields: [projectId], references: [id])
-  creator    User        @relation(fields: [createdBy], references: [id])
+  creator    User        @relation("CallCreator", fields: [createdBy], references: [id])
+  from       User        @relation("CallFrom", fields: [fromId], references: [id])
+  to         User        @relation("CallTo", fields: [toId], references: [id])
   transcript Transcript? @relation("CallTranscript")
 }
 
@@ -83,15 +111,17 @@ model Items {
 }
 
 model Transcript {
-  id                 String   @id @default(uuid())
-  createdAt          DateTime @default(now())
-  callId             String   @unique
-  call               Call     @relation("CallTranscript", fields: [callId], references: [id])
+  id                 String      @id @default(uuid())
+  createdAt          DateTime    @default(now())
+  callId             String      @unique
+  call               Call        @relation("CallTranscript", fields: [callId], references: [id])
   
+  status             StatusEnum  @default(PENDING)
+  text               String?     // the transcription text
   rawTranscript      String
   correctedTranscript String?
-  summary            String? // AI-generated summary
-  topics             String[] // List of topics identified by AI
+  summary            String?     // AI-generated summary
+  topics             String[]    // List of topics identified by AI
 
   speakerSegments    SpeakerSegment[]
   Items              Items[]

@@ -6,6 +6,7 @@ import { HealthModule } from './features/health/health.module';
 import { LoggerMiddleware } from './middleware/logger.middleware';
 import { CallGateway } from './features/gateway/call-gateway';
 import { UserModule } from './features/user/user.module';
+import { CallModule } from './features/calls/call.module';
 import { join } from 'path';
 
 @Module({
@@ -23,6 +24,7 @@ import { join } from 'path';
     AuthModule,
     ProjectsModule,
     UserModule,
+    CallModule,
   ],
   providers: [CallGateway],
 })
