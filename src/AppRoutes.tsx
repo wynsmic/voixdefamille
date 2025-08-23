@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Outlet } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import HomePage from "./components/pages/homepage/Homepage";
 import { ProjectPage } from "./components/pages/project/ProjectPage";
@@ -30,28 +30,23 @@ export const AppRoutes = () => {
 
         {/* Protected routes: Home and Project page */}
         <Route
-          path="/"
           element={
             <ProtectedRoute>
-              <WithAuthWrapper>
-                {() => (
-                  <>
-                    <SyncUser />
-                    <HomePage />
-                  </>
-                )}
-              </WithAuthWrapper>
+              <WithAuthWrapper>{() => <Outlet />}</WithAuthWrapper>
             </ProtectedRoute>
           }
-        />
-        <Route
-          path="/projects/:id"
-          element={
-            <ProtectedRoute>
-              <ProjectPage />
-            </ProtectedRoute>
-          }
-        />
+        >
+          <Route
+            path="/"
+            element={
+              <>
+                <SyncUser />
+                <HomePage />
+              </>
+            }
+          />
+          <Route path="/projects/:id" element={<ProjectPage />} />
+        </Route>
       </Route>
     </Routes>
   );

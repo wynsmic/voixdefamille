@@ -17,7 +17,7 @@ export const ProjectPage: React.FC = () => {
     (state: RootState) => state.projectDetails.status
   );
   const projectDetails = useSelector(
-    (state: RootState) => state.projectDetails.project
+    (state: RootState) => state.projectDetails.data
   );
   const callsStatus = useSelector(
     (state: RootState) => state.projectCalls.status
@@ -25,14 +25,18 @@ export const ProjectPage: React.FC = () => {
   const calls = useSelector((state: RootState) => state.projectCalls.calls);
 
   useEffect(() => {
+    console.log("projectStatus", projectStatus);
+    console.log("params.id", params);
+    console.log("projectDetails?.id", projectDetails?.id);
     if (
       projectStatus === StatusEnum.INITIAL ||
-      params.id !== projectDetails?.id
+      (projectDetails?.id && params.id !== projectDetails?.id)
     ) {
       dispatch(fetchProjectDetails(params.id ?? ""));
       dispatch(fetchProjectCalls(params.id ?? ""));
     }
-  }, [dispatch, params, projectStatus, callsStatus, projectDetails, calls]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.id, projectStatus, projectDetails?.id]);
 
   const [selectedTab, setSelectedTab] = useState<
     "calls" | "book" | "format" | "release"
@@ -52,12 +56,24 @@ export const ProjectPage: React.FC = () => {
       {projectStatus === "succeeded" && (
         <>
           {projectDetails && <ProjectDetailsHeader project={projectDetails} />}
-          <Tabs value={selectedTab} onChange={handleTabChange}>
-            <Tab label="Calls" value="calls" />
-            <Tab label="Book" value="book" />
-            <Tab label="Format" value="format" />
-            <Tab label="Release" value="release" />
-          </Tabs>
+          <Box
+            sx={{ display: "flex", justifyContent: "center", width: "100%" }}
+          >
+            <Tabs
+              value={selectedTab}
+              onChange={handleTabChange}
+              sx={{
+                "& .MuiTabs-flexContainer": {
+                  justifyContent: "center",
+                },
+              }}
+            >
+              <Tab label="Calls" value="calls" />
+              <Tab label="Book" value="book" />
+              <Tab label="Format" value="format" />
+              <Tab label="Release" value="release" />
+            </Tabs>
+          </Box>
           {selectedTab === "calls" && projectDetails && (
             <CallsTab
               calls={calls}

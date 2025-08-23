@@ -12,7 +12,7 @@ export const fetchProjectDetails = createAsyncThunk(
       const response = await axiosAuth.get(
         `${process.env.REACT_APP_SERVER_URL}/projects/${id}`
       );
-      return response.data as { status: "OK "; data: ProjectMetadata };
+      return response.data as ProjectMetadata;
     } catch (error) {
       console.error("Error fetching project details:", error);
       return thunkAPI.rejectWithValue("Error fetching project details");
@@ -31,7 +31,7 @@ export const updateProjectDetails = createAsyncThunk(
         `${process.env.REACT_APP_SERVER_URL}/projects/${project.id}`,
         project
       );
-      return response.data as { status: "OK "; data: ProjectMetadata };
+      return response.data as ProjectMetadata;
     } catch (error) {
       console.error("Error updating project:", error);
       return thunkAPI.rejectWithValue("Error updating project");

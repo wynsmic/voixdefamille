@@ -12,22 +12,29 @@ interface ProjectDetailsHeaderProps {
   project: ProjectMetadata;
 }
 
+const findInterviewee = (project) => {
+  if (!project) {
+    return null;
+  }
+  const interviewee = project.members.find(
+    (member) => member.role === "INTERVIEWEE"
+  );
+  if (interviewee) {
+    return interviewee.user;
+  } else {
+    return null;
+  }
+};
+
 export const ProjectDetailsHeader: React.FC<ProjectDetailsHeaderProps> = ({
   project,
 }) => {
   const dispatch: AppDispatch = useDispatch();
 
   const [projectTitle, setProjectTitle] = useState<string>(project.title);
-  const [interviewee, setInterviewee] = useState<User | null>(null);
-
-  useEffect(() => {
-    if (project) {
-      const interviewee = project.members.find(
-        (member) => member.role === "INTERVIEWEE"
-      );
-      setInterviewee(interviewee.user);
-    }
-  }, [project]);
+  const [interviewee, setInterviewee] = useState<User | null>(
+    findInterviewee(project)
+  );
 
   const handleSaveClick = () => {
     dispatch(

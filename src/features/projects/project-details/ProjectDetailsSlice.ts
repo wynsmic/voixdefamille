@@ -14,11 +14,11 @@ enum StatusEnum {
 }
 
 const initialState: {
-  project: ProjectMetadata | null;
+  data: ProjectMetadata | null;
   status: StatusEnum;
   error: string | null;
 } = {
-  project: null,
+  data: null,
   status: StatusEnum.INITIAL,
   error: null,
 };
@@ -34,7 +34,8 @@ const projectSlice = createSlice({
       })
       .addCase(fetchProjectDetails.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
-        state.project = action.payload.data;
+        state.data = action.payload;
+        console.log(action.payload);
       })
       .addCase(fetchProjectDetails.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
@@ -43,7 +44,7 @@ const projectSlice = createSlice({
 
       .addCase(updateProjectDetails.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
-        state.project = action.payload.data;
+        state.data = action.payload;
       })
       .addCase(updateProjectDetails.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
