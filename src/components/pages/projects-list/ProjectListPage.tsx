@@ -24,13 +24,15 @@ import { AddButton } from "./components/AddButton";
 
 const ProjectListPage: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
-  const { status } = useSelector((state: RootState) => state.projects);
+  const { status, needsRefetch } = useSelector(
+    (state: RootState) => state.projects
+  );
 
   React.useEffect(() => {
-    if (status === StatusEnum.INITIAL) {
+    if (status === StatusEnum.INITIAL || needsRefetch) {
       dispatch(fetchProjects());
     }
-  }, [dispatch, status]);
+  }, [dispatch, status, needsRefetch]);
   const projects = useSelector(
     (state: RootState) => state.projects.projects || [],
     shallowEqual
@@ -78,10 +80,6 @@ const ProjectListPage: React.FC = () => {
         </Box>
       ) : (
         <Box my={4}>
-          <Typography variant="h4" component="h1" gutterBottom>
-            Projects
-          </Typography>
-
           {projects.length === 0 ? (
             <Box>
               <Typography variant="h6" gutterBottom>

@@ -6,6 +6,7 @@ const initialState: ProjectList = {
   projects: [],
   status: StatusEnum.INITIAL,
   error: null,
+  needsRefetch: false,
 };
 
 const projectSlice = createSlice({
@@ -19,6 +20,7 @@ const projectSlice = createSlice({
       })
       .addCase(fetchProjects.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
+        state.needsRefetch = false;
         state.projects = action.payload.data.map((project: any) => ({
           ...project,
           calls: project.Call ?? [],
@@ -29,9 +31,13 @@ const projectSlice = createSlice({
         state.status = StatusEnum.FAILED;
         state.error = action.error.message ?? "Unknown error";
       })
+      .addCase(addProject.pending, (state) => {
+        state.status = StatusEnum.LOADING;
+      })
       .addCase(addProject.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
-        state.projects.push(action.payload.data);
+        state.needsRefetch = true;
+        // Set flag to trigger refetch instead of trying to add payload
       })
       .addCase(addProject.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;

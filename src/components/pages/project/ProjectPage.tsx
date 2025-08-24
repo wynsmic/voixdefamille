@@ -50,7 +50,9 @@ export const ProjectPage: React.FC = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", flex: "1 1 auto", flexDirection: "column" }}>
+    <Box
+      sx={{ display: "flex", flex: "1 1 auto", flexDirection: "column", p: 2 }}
+    >
       {projectStatus === "loading" && <p>Loading...</p>}
       {projectStatus === "failed" && <p>Error loading project details</p>}
       {projectStatus === "succeeded" && (

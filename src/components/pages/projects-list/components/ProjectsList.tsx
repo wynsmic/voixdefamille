@@ -10,7 +10,7 @@ export const ProjectsList: React.FC<{ projects: ProjectMetadata[] }> = ({
   return (
     <Grid container spacing={3}>
       {projects.map((project) => (
-        <Grid item xs={12} sm={6} md={4} key={project.id}>
+        <Grid item key={project.id}>
           <Link
             to={`/projects/${project.id}`}
             style={{ textDecoration: "none" }}
