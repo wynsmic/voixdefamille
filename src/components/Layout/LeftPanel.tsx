@@ -23,7 +23,6 @@ const LeftPanel: React.FC = () => {
       sx={{
         display: "flex",
         flexDirection: "column",
-        p: 3,
         bgcolor: "background.paper",
         borderRight: "1px solid",
         borderColor: "divider",
@@ -34,7 +33,7 @@ const LeftPanel: React.FC = () => {
       {/* User Profile */}
       <Box
         className="user-profile"
-        sx={{ mb: 3, display: "flex", alignItems: "center", gap: 2 }}
+        sx={{ p: 3, mb: 3, display: "flex", alignItems: "center", gap: 2 }}
       >
         {isLoading ? (
           <>
@@ -66,7 +65,7 @@ const LeftPanel: React.FC = () => {
       <Divider sx={{ mb: 2 }} />
 
       {/* Navigation */}
-      <List>
+      <List sx={{ px: 3 }}>
         <ListItem button component={Link} to="/">
           <ListItemText primary="Projects" />
         </ListItem>
@@ -77,7 +76,7 @@ const LeftPanel: React.FC = () => {
 
       {/* Logout - stick to bottom */}
       {isAuthenticated && (
-        <Box sx={{ mt: "auto" }}>
+        <Box sx={{ mt: "auto", p: 3 }}>
           <Divider sx={{ mt: 2, mb: 1 }} />
           <List>
             <ListItem

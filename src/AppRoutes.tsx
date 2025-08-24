@@ -1,12 +1,12 @@
 import { Routes, Route, Outlet } from "react-router-dom";
 import { lazy, Suspense } from "react";
-import HomePage from "./components/pages/homepage/Homepage";
 import { ProjectPage } from "./components/pages/project/ProjectPage";
 import AuthPage from "./components/pages/auth/AuthPage";
 import { ProtectedRoute } from "./components/pages/auth/ProtectedRoute";
 import { Layout } from "./Layout";
 import { SyncUser } from "./components/pages/auth/AuthSync";
 import { WithAuthWrapper } from "./components/pages/auth/WithAuthWrapper";
+import ProjectListPage from "./components/pages/projects-list/ProjectListPage";
 
 // Lazy-loaded call page for performance
 const CallPage = lazy(() => import("./components/pages/call/CallPage"));
@@ -41,7 +41,7 @@ export const AppRoutes = () => {
             element={
               <>
                 <SyncUser />
-                <HomePage />
+                <ProjectListPage />
               </>
             }
           />

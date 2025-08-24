@@ -21,7 +21,7 @@ export const Layout = () => {
           <LeftPanel />
         </Box>
       )}
-      <Box sx={{ flex: "1 1 auto", p: 2 }}>
+      <Box sx={{ flex: "1 1 auto", pt: 2, pr: 2, pb: 2 }}>
         <Outlet />
       </Box>
     </Box>
