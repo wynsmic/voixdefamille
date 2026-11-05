@@ -13,6 +13,8 @@ export class CallRepository {
       },
       include: {
         creator: true,
+        from: true,
+        to: true,
         transcript: true,
       },
       orderBy: {
@@ -23,12 +25,44 @@ export class CallRepository {
     return calls.map((call) => this.mapPrismaCallToCall(call));
   }
 
+  async findCallById(id: string): Promise<Call | null> {
+    const call = await this.prisma.call.findUnique({
+      where: { id },
+      include: {
+        creator: true,
+        from: true,
+        to: true,
+        transcript: true,
+      },
+    });
+
+    return call ? this.mapPrismaCallToCall(call) : null;
+  }
+
   private mapPrismaCallToCall(prismaCall: {
     id: string;
     projectId: string;
     createdAt: Date;
-    recordingUrl: string | null;
+    recordPath: string | null;
+    title: string | null;
+    summary: string | null;
+    duration: number | null;
+    status: string | null;
     creator: {
+      id: string;
+      firstname: string;
+      lastname: string;
+      email: string | null;
+      phone: string;
+    };
+    from: {
+      id: string;
+      firstname: string;
+      lastname: string;
+      email: string | null;
+      phone: string;
+    };
+    to: {
       id: string;
       firstname: string;
       lastname: string;
@@ -44,8 +78,14 @@ export class CallRepository {
       id: prismaCall.id,
       projectId: prismaCall.projectId,
       createdAt: prismaCall.createdAt.getTime(),
-      recordingUrl: prismaCall.recordingUrl || undefined,
+      recordingUrl: prismaCall.recordPath || undefined,
+      title: prismaCall.title || undefined,
+      summary: prismaCall.summary || undefined,
+      duration: prismaCall.duration ?? undefined,
+      status: prismaCall.status || undefined,
       creator: this.mapPrismaUserToUser(prismaCall.creator),
+      from: this.mapPrismaUserToUser(prismaCall.from),
+      to: this.mapPrismaUserToUser(prismaCall.to),
       transcription: prismaCall.transcript
         ? {
             status: 'COMPLETED', // Since the original schema doesn't have status, we'll default it

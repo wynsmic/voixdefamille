@@ -15,4 +15,8 @@ export class CallService {
 
     return calls;
   }
+
+  async getCallById(id: string): Promise<Call | null> {
+    return this.callRepository.findCallById(id);
+  }
 }

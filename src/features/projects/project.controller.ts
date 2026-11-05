@@ -79,10 +79,15 @@ export class ProjectController {
     return this.projectRepository.createProject(project);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
-  async findAllByMember(userId: string) {
-    const projects = await this.projectRepository.getProjectsByMember(userId);
-    return projects;
+  async findAllByMember(@Request() req: AuthenticatedRequest) {
+    const authProviderId = req.user.userId;
+    const user = await this.authService.findUser(authProviderId);
+    if (!user) {
+      throw new NotFoundException(`User with sub ${authProviderId} not found`);
+    }
+    return this.projectRepository.getProjectsByMember(user.id);
   }
 
   @Get(':id')
@@ -92,6 +97,7 @@ export class ProjectController {
   }
 
   @Put(':id')
+  @UseGuards(JwtAuthGuard)
   async update(
     @Param('id') id: string,
     @Body() data: Prisma.ProjectUpdateInput,
@@ -100,6 +106,7 @@ export class ProjectController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   async remove(@Param('id') id: string) {
     return this.projectRepository.deleteProject(id);
   }

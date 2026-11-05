@@ -1,9 +1,11 @@
 import {
   Controller,
   Get,
+  Param,
   Query,
   UseGuards,
   BadRequestException,
+  NotFoundException,
 } from '@nestjs/common';
 import { CallService } from './call.service';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
@@ -26,5 +28,15 @@ export class CallController {
     // This would typically involve checking if the user is a member of the project
 
     return this.callService.getCallsByProjectId(projectId);
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  async getCallById(@Param('id') id: string): Promise<Call> {
+    const call = await this.callService.getCallById(id);
+    if (!call) {
+      throw new NotFoundException(`Call ${id} not found`);
+    }
+    return call;
   }
 }

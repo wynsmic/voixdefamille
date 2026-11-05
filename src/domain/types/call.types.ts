@@ -11,7 +11,13 @@ export interface Call {
   projectId: string;
   createdAt: number;
   recordingUrl?: string;
+  title?: string;
+  summary?: string;
+  duration?: number;
+  status?: string;
   creator: User;
+  from?: User;
+  to?: User;
   transcription: {
     status: string;
     text?: string;

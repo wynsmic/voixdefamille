@@ -2,6 +2,7 @@ import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
+import { readFileSync } from 'fs';
 //import * as jwksRsa from 'jwks-rsa';
 
 @Injectable()
@@ -18,10 +19,14 @@ wbw0+kf0Sb0UhynFSCNgJ1aqF2INfU+7GhObmxhoywbKJHiK6ex0FSIbbxqHFNT3
 AQIDAQAB
 -----END PUBLIC KEY-----`;
 
+    // Local dev escape hatch: verify tokens minted by scripts/mint-dev-token.js
+    // instead of Auth0-issued ones (set AUTH_MOCK_PUBLIC_KEY_PATH in the env file).
+    const mockKeyPath = process.env.AUTH_MOCK_PUBLIC_KEY_PATH;
+
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: pem,
+      secretOrKey: mockKeyPath ? readFileSync(mockKeyPath, 'utf8') : pem,
       issuer: configService.get<string>('AUTH0_ISSUER') || '',
       algorithms: ['RS256'],
       /*secretOrKeyProvider: jwksRsa.passportJwtSecret({
@@ -31,6 +36,11 @@ AQIDAQAB
         jwksUri: `${configService.get<string>('AUTH0_ISSUER')}.well-known/jwks.json`,
       }),*/
     });
+    if (mockKeyPath) {
+      this.logger.warn(
+        `AUTH MOCK MODE: verifying JWTs with local key ${mockKeyPath} — never set AUTH_MOCK_PUBLIC_KEY_PATH outside local dev`,
+      );
+    }
     this.logger.log('JwtStrategy constructor');
     this.logger.log('Issuer:', configService.get<string>('AUTH0_ISSUER'));
   }

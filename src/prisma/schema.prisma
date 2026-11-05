@@ -15,7 +15,9 @@ model User {
   lastname      String
   email         String?          @unique
   phone         String          @unique
-  calls         Call[]
+  callsCreated  Call[]          @relation("CallCreator")
+  callsFrom     Call[]          @relation("CallFrom")
+  callsTo       Call[]          @relation("CallTo")
   ProjectMember ProjectMember[]
 }
 

@@ -25,5 +25,3 @@ async function bootstrap() {
 }
 
 void bootstrap();
-console.log('Loading env variables...');
-console.log(process.env);
