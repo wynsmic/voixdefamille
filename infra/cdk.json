@@ -1,0 +1,12 @@
+{
+  "app": "npx ts-node --prefer-ts-exts bin/memori.ts",
+  "context": {
+    "account": "REPLACE_WITH_AWS_ACCOUNT_ID",
+    "region": "eu-west-3",
+    "githubRepo": "wynsmic/memori",
+    "alertEmail": "REPLACE_WITH_ALERT_EMAIL",
+    "auth0Issuer": "https://REPLACE.eu.auth0.com/",
+    "auth0Audience": "SupApi",
+    "@aws-cdk/aws-ecs:enableImdsBlockingDeprecatedFeature": false
+  }
+}
