@@ -1,0 +1,17 @@
+{
+  "name": "@memori/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:staging": "E2E_TARGET=staging playwright test",
+    "e2e:prod-smoke": "E2E_TARGET=production playwright test --grep @smoke",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^22.10.7",
+    "jose": "^5.9.6",
+    "typescript": "^5.7.3"
+  }
+}
