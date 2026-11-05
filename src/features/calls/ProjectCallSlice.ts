@@ -57,7 +57,7 @@ const projectCallsSlice = createSlice({
       })
       .addCase(fetchProjectCalls.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
-        state.calls = action.payload.data;
+        state.calls = action.payload ?? [];
       })
       .addCase(fetchProjectCalls.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
@@ -86,8 +86,11 @@ const projectCallsSlice = createSlice({
         const calls: Call[] = state.calls.map((c) => {
           if (c.id === action.meta.arg) {
             return {
-              ...action.payload.call.data,
-              transcription: { status: StatusEnum.SUCCEEDED, text:  action.payload.call.data.rawTranscription},
+              ...action.payload.call,
+              transcription: {
+                status: StatusEnum.SUCCEEDED,
+                text: action.payload.call.transcription?.text,
+              },
             };
           } else return c;
         });

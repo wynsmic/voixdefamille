@@ -1,9 +1,9 @@
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth } from "../../../config/auth";
 import { useEffect, useState } from "react";
 import { axiosAuth } from "../../../config/axios";
 
 export const SyncUser: React.FC<{}> = ({}) => {
-  const { user } = useAuth0();
+  const { user } = useAuth();
   const [isSynced, setIsSynced] = useState(false);
 
   useEffect(() => {

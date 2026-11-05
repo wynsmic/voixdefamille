@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth } from "../../../config/auth";
 import { CircularProgress, Box } from "@mui/material";
 import { setupAxiosInterceptors } from "../../../config/axios";
 
@@ -8,7 +8,7 @@ export const WithAuthWrapper: React.FC<{
 }> = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
-  const { isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const { isAuthenticated, getAccessTokenSilently } = useAuth();
 
   useEffect(() => {
     if (isAuthenticated) {

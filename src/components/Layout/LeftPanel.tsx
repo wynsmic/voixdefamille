@@ -11,11 +11,11 @@ import {
 } from "@mui/material";
 import React from "react";
 import { Link } from "react-router-dom";
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth } from "../../config/auth";
 import Logout from "@mui/icons-material/Logout"; // Icon for better UX
 
 const LeftPanel: React.FC = () => {
-  const { user, isLoading, isAuthenticated, logout } = useAuth0();
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
 
   return (
     <Box
