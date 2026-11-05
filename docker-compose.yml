@@ -1,0 +1,21 @@
+# Local + CI dependencies. The API and web run on the host (fast reload);
+# `e2e` CI also builds the API image from apps/api/Dockerfile.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: memori
+      POSTGRES_PASSWORD: memori
+      POSTGRES_DB: memori
+    ports:
+      - '5433:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U memori']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - memori-db:/var/lib/postgresql/data
+
+volumes:
+  memori-db:
