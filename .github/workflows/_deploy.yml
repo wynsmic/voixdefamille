@@ -1,0 +1,137 @@
+# Reusable deployment: image → migrations → infra/API → web → e2e → auto-rollback on failure.
+name: _deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true } # GitHub environment: staging | production
+      stack: { type: string, required: true } # MemoriStaging | MemoriProd
+      image_tag: { type: string, required: true } # git sha
+      build_image: { type: boolean, default: false } # only staging builds images; prod promotes
+      e2e: { type: string, default: full } # full | smoke
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-${{ inputs.stack }}
+      cancel-in-progress: false
+    env:
+      AWS_REGION: eu-west-3
+      STACK: ${{ inputs.stack }}
+      TAG: ${{ inputs.image_tag }}
+      CDK_CONTEXT: >-
+        -c account=${{ vars.AWS_ACCOUNT_ID }} -c githubRepo=${{ github.repository }}
+        -c auth0Issuer=${{ vars.AUTH0_ISSUER }} -c auth0Audience=${{ vars.AUTH0_AUDIENCE }}
+        -c alertEmail=${{ vars.ALERT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.image_tag }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-3
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Image
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/memori-api:$TAG"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          if aws ecr describe-images --repository-name memori-api --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "Image $TAG already in ECR"
+          elif [ "${{ inputs.build_image }}" = "true" ]; then
+            docker build -f apps/api/Dockerfile -t "$IMAGE" .
+            docker push "$IMAGE"
+          else
+            echo "::error::Image $TAG not found in ECR. Production only promotes images that went through staging."
+            exit 1
+          fi
+
+      - name: Remember current version (rollback target)
+        run: echo "PREVIOUS_TAG=$(scripts/deploy/current-image-tag.sh "$STACK")" >> "$GITHUB_ENV"
+
+      - name: Database migrations (new image, before new code)
+        run: scripts/deploy/run-migrations.sh "$STACK" "$IMAGE"
+
+      - name: Deploy infrastructure + API
+        working-directory: infra
+        run: |
+          # shellcheck disable=SC2086 # CDK_CONTEXT is a list of flags
+          npx cdk deploy "$STACK" $CDK_CONTEXT -c imageTag="$TAG" --require-approval never
+
+      - name: First deploy only — migrations after stack creation
+        if: env.PREVIOUS_TAG == ''
+        run: scripts/deploy/run-migrations.sh "$STACK" "$IMAGE"
+
+      - name: Resolve URLs
+        run: |
+          echo "API_URL=$(scripts/deploy/stack-output.sh "$STACK" ApiUrl)" >> "$GITHUB_ENV"
+          echo "WEB_URL=$(scripts/deploy/stack-output.sh "$STACK" WebUrl)" >> "$GITHUB_ENV"
+
+      - name: Wait for the API to serve the new version
+        run: scripts/deploy/wait-for-version.sh "$API_URL" "$TAG"
+
+      - name: Build and publish the web app
+        env:
+          VITE_SERVER_URL: ${{ env.API_URL }}
+          VITE_AUTH0_DOMAIN: ${{ vars.AUTH0_DOMAIN }}
+          VITE_AUTH0_CLIENT_ID: ${{ vars.AUTH0_CLIENT_ID }}
+          VITE_AUTH0_AUDIENCE: ${{ vars.AUTH0_AUDIENCE }}
+          VITE_ALLOW_TEST_TOKEN: ${{ inputs.environment == 'staging' && 'true' || 'false' }}
+        run: |
+          npm run build --workspace apps/web
+          BUCKET="$(scripts/deploy/stack-output.sh "$STACK" WebBucketName)"
+          DIST="$(scripts/deploy/stack-output.sh "$STACK" WebDistributionId)"
+          aws s3 sync apps/web/build "s3://$BUCKET" --delete --cache-control "public,max-age=31536000,immutable" --exclude index.html
+          aws s3 cp apps/web/build/index.html "s3://$BUCKET/index.html" --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/index.html" >/dev/null
+
+      - name: End-to-end tests against ${{ inputs.environment }}
+        env:
+          E2E_TARGET: ${{ inputs.environment == 'staging' && 'staging' || 'production' }}
+          E2E_WEB_URL: ${{ env.WEB_URL }}
+          E2E_API_URL: ${{ env.API_URL }}
+          AUTH_TEST_PRIVATE_KEY: ${{ secrets.AUTH_TEST_PRIVATE_KEY }}
+          AUTH0_AUDIENCE: ${{ vars.AUTH0_AUDIENCE }}
+          CI: 'true'
+        run: |
+          npx --workspace e2e playwright install --with-deps chromium
+          if [ "${{ inputs.e2e }}" = "smoke" ]; then
+            npx --workspace e2e playwright test --grep @smoke
+          else
+            npm run e2e --workspace e2e
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-${{ inputs.environment }}
+          path: e2e/playwright-report
+          retention-days: 14
+
+      - name: Roll back the API to ${{ env.PREVIOUS_TAG }}
+        if: failure() && env.PREVIOUS_TAG != '' && env.PREVIOUS_TAG != inputs.image_tag
+        working-directory: infra
+        run: |
+          echo "::warning::Deploy of $TAG failed — rolling back API to $PREVIOUS_TAG (migrations are kept: they are backward compatible)."
+          # shellcheck disable=SC2086 # CDK_CONTEXT is a list of flags
+          npx cdk deploy "$STACK" $CDK_CONTEXT -c imageTag="$PREVIOUS_TAG" --require-approval never
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### ${{ inputs.environment }} — ${{ job.status }}"
+            echo "- version: $TAG (previous: ${PREVIOUS_TAG:-none})"
+            echo "- api: $API_URL"
+            echo "- web: $WEB_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

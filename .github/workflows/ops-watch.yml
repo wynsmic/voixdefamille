@@ -1,0 +1,74 @@
+# Every 30 minutes: cheap health probe of staging and production. Only when something is
+# wrong does Claude investigate (read-only AWS role) and open/update an incident issue.
+name: Ops watch
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.check.outputs.status }}
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_OPS_ROLE_ARN }}
+          aws-region: eu-west-3
+      - id: check
+        run: |
+          report=""; status=ok
+          for stack in MemoriStaging MemoriProd; do
+            url="$(scripts/deploy/stack-output.sh "$stack" ApiUrl || true)"
+            [ -z "$url" ] && continue
+            env_name=$([ "$stack" = MemoriProd ] && echo prod || echo staging)
+            if ! curl -sf --max-time 10 "$url/hb/ready" >/dev/null; then
+              status=alert; report+="$stack: /hb/ready failing. "
+            fi
+            alarms="$(aws cloudwatch describe-alarms --alarm-name-prefix "memori-$env_name" --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text)"
+            if [ -n "$alarms" ]; then status=alert; report+="$stack alarms: $alarms. "; fi
+          done
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "report=$report" >> "$GITHUB_OUTPUT"
+          echo "Status: $status $report"
+
+  investigate:
+    needs: probe
+    if: needs.probe.outputs.status == 'alert'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_OPS_ROLE_ARN }}
+          aws-region: eu-west-3
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Automated probe detected: ${{ needs.probe.outputs.report }}
+
+            Act as the `ops-monitor` agent (.claude/agents/ops-monitor.md) and follow the `monitor`
+            then `incident` skills (.claude/skills). AWS access is read-only (already configured).
+            1. Check for an open GitHub issue labelled `incident` about the same symptom
+               (`gh issue list --label incident --state open`). If one exists, add a comment with the
+               new evidence instead of opening a new issue.
+            2. Otherwise open an issue labelled `incident` with: environment, impact, timeline,
+               dominant error signatures (with the Logs Insights queries used), correlation with the
+               latest deploy (`gh run list --workflow deploy-prod.yml --limit 3`), most likely root
+               cause, and the recommended action (e.g. rollback command). Never change any resource.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 40
+            --allowedTools "Bash(aws logs:*),Bash(aws cloudwatch:*),Bash(aws ecs describe-*:*),Bash(aws ecs list-*:*),Bash(aws cloudformation describe-*:*),Bash(curl -s:*),Bash(gh issue:*),Bash(gh run list:*),Bash(gh run view:*),Bash(scripts/deploy/stack-output.sh:*),Read,Grep,Glob"

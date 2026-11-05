@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Format, lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run verify
+
+  integration:
+    name: API integration tests + migration drift
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: memori, POSTGRES_PASSWORD: memori, POSTGRES_DB: memori }
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U memori" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TEST_POSTGRES_URL: postgresql://memori:memori@localhost:5433/memori_test
+      SHADOW_DATABASE_URL: postgresql://memori:memori@localhost:5433/memori_shadow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run test:int --workspace apps/api
+      - name: Prisma schema and migrations agree
+        run: |
+          PGPASSWORD=memori psql -h localhost -p 5433 -U memori -d memori -c "CREATE DATABASE memori_shadow"
+          npm run db:drift --workspace apps/api
+
+  e2e:
+    name: End-to-end (local stack)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: memori, POSTGRES_PASSWORD: memori, POSTGRES_DB: memori }
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U memori" --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - name: Prepare API env, migrate, build
+        run: |
+          cp apps/api/.env.example apps/api/.env
+          (cd apps/api && npx prisma migrate deploy)
+          TOKEN="$(npm run -s token:dev --workspace apps/api -- --quiet)"
+          npm run build --workspace apps/api
+          VITE_SERVER_URL=http://localhost:3002 VITE_AUTH_MODE=mock VITE_MOCK_TOKEN="$TOKEN" npm run build --workspace apps/web
+      - run: npx --workspace e2e playwright install --with-deps chromium
+      - run: npm run e2e --workspace e2e
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: e2e/playwright-report, retention-days: 7 }
+
+  infra:
+    name: Infrastructure tests + synth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm test --workspace infra
+      - run: npx cdk synth --quiet -c account=123456789012
+        working-directory: infra
+
+  image:
+    name: API container image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,0 +1,25 @@
+# Production releases promote an image already validated on staging.
+# The `production` GitHub environment must require a human reviewer.
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Git sha already deployed and green on staging (or a previous prod sha to roll back)
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      environment: production
+      stack: MemoriProd
+      image_tag: ${{ inputs.image_tag }}
+      build_image: false
+      e2e: smoke
+    secrets: inherit

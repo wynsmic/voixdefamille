@@ -1,0 +1,28 @@
+name: Deploy staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Git sha to (re)deploy — e.g. to roll back staging
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      environment: staging
+      stack: MemoriStaging
+      image_tag: ${{ github.event.inputs.image_tag || github.event.workflow_run.head_sha }}
+      build_image: true
+      e2e: full
+    secrets: inherit
