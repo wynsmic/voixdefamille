@@ -14,7 +14,7 @@ model User {
   firstname     String
   lastname      String
   email         String?          @unique
-  phone         String          @unique
+  phone         String?         @unique // optional: users signing in without a phone (e.g. Google) must not collide
   callsCreated  Call[]          @relation("CallCreator")
   callsFrom     Call[]          @relation("CallFrom")
   callsTo       Call[]          @relation("CallTo")

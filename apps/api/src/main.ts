@@ -1,27 +1,18 @@
-import { ValidationPipe, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { ConfigService } from '@nestjs/config';
+import { configureApp } from './bootstrap';
+import { ENV } from './config/config.module';
+import type { Env } from './config/env';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    logger: ['log', 'error', 'warn'],
+  const app = await NestFactory.create(AppModule.forRoot(), {
+    bufferLogs: true,
   });
-  app.enableCors({
-    origin: ['https://memories-ui-jet.vercel.app', 'http://localhost:3000'],
-    credentials: true,
-  });
-
-  app.useGlobalPipes(new ValidationPipe());
-
-  const configService = app.get(ConfigService);
-  const port = configService.get<number>('SERVER_PORT') || 3002;
-
-  await app.listen(port);
-
-  const logger = new Logger('Bootstrap');
-  logger.warn(`App is running under ${process.env.NODE_ENV} environment`);
-  logger.log(`App is running on: http://localhost:${port}`);
+  configureApp(app);
+  const env = app.get<Env>(ENV);
+  await app.listen(env.SERVER_PORT, '0.0.0.0');
+  app.get(Logger).log(`memori-api listening on :${env.SERVER_PORT} (${env.NODE_ENV})`);
 }
 
 void bootstrap();

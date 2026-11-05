@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 // Local dev seed — safe to re-run (idempotent).
-// Usage: POSTGRES_URL=postgres://postgres:postgres@localhost:5432/memories node src/prisma/seed.js
+// Usage: npm run db:seed --workspace apps/api (uses POSTGRES_URL from apps/api/.env)
 // Re-run it after your first Auth0 login: it attaches every synced user
 // to the demo project as OWNER so the project shows up in the UI.
 const { PrismaClient } = require('@prisma/client');
@@ -15,7 +15,7 @@ async function ensureMember(projectId, userId, role) {
   });
   if (!existing) {
     await prisma.projectMember.create({
-      data: { projectId, userId, role, invitationStatus: 'accepted' },
+      data: { projectId, userId, role, invitationStatus: 'ACCEPTED' },
     });
     return true;
   }
@@ -87,8 +87,7 @@ async function main() {
         rawTranscript:
           "Jeanne: Bonjour Marcel, raconte-moi ton enfance.\nMarcel: Longtemps, je me suis couché de bonne heure...\nMarcel: Le dimanche, ma tante me donnait une madeleine trempée dans le thé.\nJeanne: Et le jardin, tu t'en souviens ?\nMarcel: Oui, les aubépines le long de l'allée, je les revois encore.",
         text: "Marcel évoque ses souvenirs d'enfance à Combray : les couchers tôt, la madeleine du dimanche et les aubépines du jardin.",
-        summary:
-          "Souvenirs d'enfance de Marcel : rituels familiaux, la madeleine, le jardin.",
+        summary: "Souvenirs d'enfance de Marcel : rituels familiaux, la madeleine, le jardin.",
         topics: ['enfance', 'famille', 'souvenirs'],
         speakerSegments: {
           create: [
