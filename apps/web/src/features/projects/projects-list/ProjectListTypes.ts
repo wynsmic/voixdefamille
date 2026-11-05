@@ -1,4 +1,4 @@
-import { ProjectMetadata } from "../../../types/ProjectMetadata";
+import { ProjectMetadata } from '../../../types/ProjectMetadata';
 
 export interface ProjectList {
   projects: ProjectMetadata[];
@@ -8,8 +8,8 @@ export interface ProjectList {
 }
 
 export enum StatusEnum {
-  INITIAL = "initial",
-  LOADING = "loading",
-  SUCCEEDED = "succeeded",
-  FAILED = "failed",
+  INITIAL = 'initial',
+  LOADING = 'loading',
+  SUCCEEDED = 'succeeded',
+  FAILED = 'failed',
 }

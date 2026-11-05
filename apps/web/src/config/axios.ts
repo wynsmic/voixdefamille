@@ -1,9 +1,9 @@
-import axios from "axios";
+import axios from 'axios';
 
 export const axiosAuth = axios.create({
-  baseURL: process.env.REACT_APP_SERVER_URL,
+  baseURL: import.meta.env.VITE_SERVER_URL,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 });
 
@@ -11,7 +11,6 @@ export const axiosAuth = axios.create({
 export const setupAxiosInterceptors = (getAccessTokenSilently) => {
   axiosAuth.interceptors.request.use(async (config) => {
     const token = await getAccessTokenSilently();
-    console.log("axios token: " + token);
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

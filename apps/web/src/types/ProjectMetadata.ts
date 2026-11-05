@@ -1,4 +1,4 @@
-import { ProjectMember } from "./Member";
+import { ProjectMember } from './Member';
 
 export interface ProjectMetadata {
   id: string;

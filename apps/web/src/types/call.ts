@@ -1,5 +1,5 @@
-import { StatusEnum } from "../features/projects/projects-list/ProjectListTypes";
-import { User } from "./user";
+import { StatusEnum } from '../features/projects/projects-list/ProjectListTypes';
+import { User } from './user';
 
 export interface Call {
   createdAt: number;
@@ -19,8 +19,8 @@ export interface Call {
 }
 
 export enum CallStatus {
-  CREATED = "CREATED",
-  ATTEMPTED = "ATTEMPTED",
-  ENDED = "ENDED",
-  TRANSCRIPTED = "TRANSCRIPTED",
+  CREATED = 'CREATED',
+  ATTEMPTED = 'ATTEMPTED',
+  ENDED = 'ENDED',
+  TRANSCRIPTED = 'TRANSCRIPTED',
 }

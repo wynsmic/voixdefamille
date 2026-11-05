@@ -1,6 +1,6 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { ProjectList, StatusEnum } from "./ProjectListTypes";
-import { addProject, fetchProjects } from "./projectListThunk";
+import { createSlice } from '@reduxjs/toolkit';
+import { ProjectList, StatusEnum } from './ProjectListTypes';
+import { addProject, fetchProjects } from './projectListThunk';
 
 const initialState: ProjectList = {
   projects: [],
@@ -10,7 +10,7 @@ const initialState: ProjectList = {
 };
 
 const projectSlice = createSlice({
-  name: "projects",
+  name: 'projects',
   initialState,
   reducers: {},
   extraReducers: (builder) => {
@@ -29,7 +29,7 @@ const projectSlice = createSlice({
       })
       .addCase(fetchProjects.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? "Unknown error";
+        state.error = action.error.message ?? 'Unknown error';
       })
       .addCase(addProject.pending, (state) => {
         state.status = StatusEnum.LOADING;
@@ -41,7 +41,7 @@ const projectSlice = createSlice({
       })
       .addCase(addProject.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? "Unknown error";
+        state.error = action.error.message ?? 'Unknown error';
       });
   },
 });

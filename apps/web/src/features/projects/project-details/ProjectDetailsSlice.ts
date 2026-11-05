@@ -1,16 +1,13 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice } from '@reduxjs/toolkit';
 
-import {
-  fetchProjectDetails,
-  updateProjectDetails,
-} from "./ProjectDetailsThunk";
-import { ProjectMetadata } from "../../../types/ProjectMetadata";
+import { fetchProjectDetails, updateProjectDetails } from './ProjectDetailsThunk';
+import { ProjectMetadata } from '../../../types/ProjectMetadata';
 
 enum StatusEnum {
-  INITIAL = "initial",
-  LOADING = "loading",
-  SUCCEEDED = "succeeded",
-  FAILED = "failed",
+  INITIAL = 'initial',
+  LOADING = 'loading',
+  SUCCEEDED = 'succeeded',
+  FAILED = 'failed',
 }
 
 const initialState: {
@@ -24,7 +21,7 @@ const initialState: {
 };
 
 const projectSlice = createSlice({
-  name: "projectDetails",
+  name: 'projectDetails',
   initialState,
   reducers: {},
   extraReducers: (builder) => {
@@ -35,11 +32,10 @@ const projectSlice = createSlice({
       .addCase(fetchProjectDetails.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
         state.data = action.payload;
-        console.log(action.payload);
       })
       .addCase(fetchProjectDetails.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? "Unknown error";
+        state.error = action.error.message ?? 'Unknown error';
       })
 
       .addCase(updateProjectDetails.fulfilled, (state, action) => {
@@ -48,7 +44,7 @@ const projectSlice = createSlice({
       })
       .addCase(updateProjectDetails.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? "Unknown error";
+        state.error = action.error.message ?? 'Unknown error';
       });
   },
 });

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { useAuth } from "../../../config/auth";
-import { CircularProgress, Box } from "@mui/material";
-import { setupAxiosInterceptors } from "../../../config/axios";
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../../config/auth';
+import { CircularProgress, Box } from '@mui/material';
+import { setupAxiosInterceptors } from '../../../config/axios';
 
 export const WithAuthWrapper: React.FC<{
   children: () => JSX.Element;
@@ -25,12 +25,7 @@ export const WithAuthWrapper: React.FC<{
 
   if (loading) {
     return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="100vh"
-      >
+      <Box display="flex" justifyContent="center" alignItems="center" height="100vh">
         <CircularProgress />
       </Box>
     );

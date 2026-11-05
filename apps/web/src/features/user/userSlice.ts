@@ -1,10 +1,10 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { User } from "../../types/user";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { User } from '../../types/user';
 
 const initialState: User | null = null;
 
 const userSlice = createSlice({
-  name: "user",
+  name: 'user',
 
   initialState,
   reducers: {

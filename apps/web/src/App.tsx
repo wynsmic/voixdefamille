@@ -1,9 +1,9 @@
-import React from "react";
-import { BrowserRouter as Router } from "react-router-dom";
-import { ThemeProvider } from "@mui/material";
-import { AuthProvider } from "./config/auth";
-import { theme } from "./theme";
-import { AppRoutes } from "./AppRoutes";
+import React from 'react';
+import { BrowserRouter as Router } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material';
+import { AuthProvider } from './config/auth';
+import { theme } from './theme';
+import { AppRoutes } from './AppRoutes';
 
 const App: React.FC = () => {
   return (

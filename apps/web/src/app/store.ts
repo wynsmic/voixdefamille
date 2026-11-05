@@ -1,12 +1,12 @@
 // app/store.ts
 
-import { configureStore } from "@reduxjs/toolkit";
-import projectListReducer from "../features/projects/projects-list/ProjectListSlice";
-import projectDetailsReducer from "../features/projects/project-details/ProjectDetailsSlice";
-import projectCallsReducer from "../features/calls/ProjectCallSlice";
+import { configureStore } from '@reduxjs/toolkit';
+import projectListReducer from '../features/projects/projects-list/ProjectListSlice';
+import projectDetailsReducer from '../features/projects/project-details/ProjectDetailsSlice';
+import projectCallsReducer from '../features/calls/ProjectCallSlice';
 
-import userReducer from "../features/user/userSlice";
-import uiReducer from "../features/ui/uiSlice";
+import userReducer from '../features/user/userSlice';
+import uiReducer from '../features/ui/uiSlice';
 
 const store = configureStore({
   reducer: {

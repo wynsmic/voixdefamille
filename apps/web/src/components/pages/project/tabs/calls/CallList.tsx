@@ -1,8 +1,8 @@
-import { List, ListItem, ListItemText, Typography } from "@mui/material";
-import { Call } from "../../../../../types/call";
-import { StatusEnum } from "../../../../../features/projects/projects-list/ProjectListTypes";
-import { LoaderComponent } from "../../../../common/laoding";
-import { ErrorComponent } from "../../../../common/error";
+import { List, ListItem, ListItemText, Typography } from '@mui/material';
+import { Call } from '../../../../../types/call';
+import { StatusEnum } from '../../../../../features/projects/projects-list/ProjectListTypes';
+import { LoaderComponent } from '../../../../common/laoding';
+import { ErrorComponent } from '../../../../common/error';
 
 export const CallsList: React.FC<{
   calls: Call[];
@@ -22,9 +22,7 @@ export const CallsList: React.FC<{
           <ListItemText
             primary={<Typography variant="h6">{call.title ?? <i>Tille</i>}</Typography>}
             secondary={
-              <Typography variant="body2">
-                {new Date(call.createdAt).toLocaleString()}
-              </Typography>
+              <Typography variant="body2">{new Date(call.createdAt).toLocaleString()}</Typography>
             }
           />
         </ListItem>

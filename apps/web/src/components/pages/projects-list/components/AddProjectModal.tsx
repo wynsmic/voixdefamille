@@ -1,6 +1,6 @@
-import "react-phone-number-input/style.css";
-import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
-import React, { useState } from "react";
+import 'react-phone-number-input/style.css';
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -11,61 +11,61 @@ import {
   Box,
   Divider,
   FormHelperText,
-} from "@mui/material";
-import { AddedUserType } from "../../../../features/projects/projects-list/projectListThunk";
-import "react-phone-number-input/style.css";
-import { styled } from "@mui/material/styles";
+} from '@mui/material';
+import { AddedUserType } from '../../../../features/projects/projects-list/projectListThunk';
+import 'react-phone-number-input/style.css';
+import { styled } from '@mui/material/styles';
 
 const StyledDialog = styled(Dialog)(({ theme }) => ({
-  "& .MuiPaper-root": {
-    borderRadius: "20px",
+  '& .MuiPaper-root': {
+    borderRadius: '20px',
     padding: theme.spacing(2),
-    background: "rgba(255, 255, 255, 0.9)",
-    backdropFilter: "blur(10px)",
-    boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+    background: 'rgba(255, 255, 255, 0.9)',
+    backdropFilter: 'blur(10px)',
+    boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
   },
 }));
 
 const StyledPhoneInput = styled(PhoneInput)(({ theme }) => ({
-  "& input": {
-    width: "100%",
-    padding: "18.5px 14px",
+  '& input': {
+    width: '100%',
+    padding: '18.5px 14px',
     borderRadius: 12,
     border: `1px solid ${theme.palette.divider}`,
     backgroundColor: theme.palette.background.paper,
-    fontSize: "16px",
-    transition: "border-color 0.2s",
-    "&:focus": {
+    fontSize: '16px',
+    transition: 'border-color 0.2s',
+    '&:focus': {
       borderColor: theme.palette.primary.main,
       boxShadow: `0 0 0 2px ${theme.palette.primary.main}22`,
-      outline: "none",
+      outline: 'none',
     },
   },
-  "& .PhoneInputCountry": {
-    marginRight: "8px",
+  '& .PhoneInputCountry': {
+    marginRight: '8px',
   },
 }));
 
-const InputWrapper = styled("input")(({ theme }) => ({
-  width: "100%",
-  padding: "18px 16px",
-  fontSize: "16px",
-  border: "1px solid rgba(0,0,0,0.1)",
-  borderRadius: "14px",
-  backgroundColor: "rgba(255,255,255,0.7)",
+const InputWrapper = styled('input')(({ theme }) => ({
+  width: '100%',
+  padding: '18px 16px',
+  fontSize: '16px',
+  border: '1px solid rgba(0,0,0,0.1)',
+  borderRadius: '14px',
+  backgroundColor: 'rgba(255,255,255,0.7)',
   fontFamily: `'Inter', sans-serif`,
   color: theme.palette.text.primary,
-  outline: "none",
-  transition: "border-color 0.2s ease, background-color 0.3s ease",
+  outline: 'none',
+  transition: 'border-color 0.2s ease, background-color 0.3s ease',
 
-  "&::placeholder": {
-    color: "rgba(0,0,0,0.4)",
+  '&::placeholder': {
+    color: 'rgba(0,0,0,0.4)',
     fontWeight: 400,
   },
 
-  "&:focus": {
+  '&:focus': {
     borderColor: theme.palette.primary.main,
-    backgroundColor: "rgba(255,255,255,0.5)",
+    backgroundColor: 'rgba(255,255,255,0.5)',
   },
 }));
 
@@ -75,23 +75,21 @@ interface AddProjectModalProps {
   onAddProject: (name: string, user: AddedUserType) => void;
 }
 
-const AddProjectModal: React.FC<AddProjectModalProps> = (
-  props: AddProjectModalProps
-) => {
+const AddProjectModal: React.FC<AddProjectModalProps> = (props: AddProjectModalProps) => {
   const { open, onClose, onAddProject } = props;
-  const [newProjectName, setNewProjectName] = useState("");
+  const [newProjectName, setNewProjectName] = useState('');
   const [newProjectUser, setNewProjectUser] = useState<AddedUserType>({
-    firstname: "",
-    lastname: "",
-    phone: "",
+    firstname: '',
+    lastname: '',
+    phone: '',
   });
   const [phoneError, setPhoneError] = useState(false);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     // Phone validation (assuming 'phone' is the name)
-    if (name === "phone") {
-      const valid = isValidPhoneNumber(value, "FR"); // or 'US', 'GB', etc.
+    if (name === 'phone') {
+      const valid = isValidPhoneNumber(value, 'FR'); // or 'US', 'GB', etc.
       setPhoneError(!valid);
     }
     setNewProjectUser((prevUser) => ({
@@ -103,7 +101,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = (
   const handlePhoneChange = (phone?: string) => {
     setNewProjectUser((prev) => ({
       ...prev,
-      phone: phone || "", // fallback if phone is undefined
+      phone: phone || '', // fallback if phone is undefined
     }));
   };
 
@@ -123,7 +121,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = (
       <DialogContent
         sx={{
           p: 3,
-          overflow: "visible",
+          overflow: 'visible',
         }}
       >
         <Box
@@ -131,9 +129,9 @@ const AddProjectModal: React.FC<AddProjectModalProps> = (
           flexDirection="column"
           gap={3}
           sx={{
-            width: "100%",
+            width: '100%',
             maxWidth: 480, // adjust as needed
-            mx: "auto",
+            mx: 'auto',
           }}
         >
           <Box>
@@ -168,7 +166,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = (
                 <StyledPhoneInput
                   international
                   defaultCountry="FR"
-                  countries={["FR", "BE", "CH", "US", "GB"]}
+                  countries={['FR', 'BE', 'CH', 'US', 'GB']}
                   value={newProjectUser.phone}
                   onChange={handlePhoneChange}
                 />
@@ -196,4 +194,3 @@ const AddProjectModal: React.FC<AddProjectModalProps> = (
 };
 
 export default AddProjectModal;
-

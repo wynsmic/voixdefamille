@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Box, IconButton, TextField, Typography, SxProps } from "@mui/material";
-import MoreVert from "@mui/icons-material/MoreVert";
+import { useState } from 'react';
+import { Box, IconButton, TextField, Typography, SxProps } from '@mui/material';
+import MoreVert from '@mui/icons-material/MoreVert';
 
 interface EditableFieldProps {
   label: string;
@@ -34,9 +34,9 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   return (
     <Box
       sx={{
-        display: "flex",
-        justifyContent: "space-between",
-        flexDirection: "row",
+        display: 'flex',
+        justifyContent: 'space-between',
+        flexDirection: 'row',
         mt: 1,
         ...settings,
       }}
@@ -44,7 +44,7 @@ export const EditableField: React.FC<EditableFieldProps> = ({
       <Box>
         <Typography variant="subtitle1">{label}</Typography>
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center" }}>
+      <Box sx={{ display: 'flex', alignItems: 'center' }}>
         {editMode ? (
           <TextField
             value={inputValue}
@@ -62,7 +62,7 @@ export const EditableField: React.FC<EditableFieldProps> = ({
         <IconButton
           aria-label="edit field"
           onClick={handleEditClick}
-          sx={{ ml: 1, color: "lightgrey" }}
+          sx={{ ml: 1, color: 'lightgrey' }}
         >
           <MoreVert />
         </IconButton>

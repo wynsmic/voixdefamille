@@ -1,5 +1,5 @@
 // src/features/ui/uiSlice.ts
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice } from '@reduxjs/toolkit';
 
 interface UIState {
   selectedProjectId: string | null;
@@ -11,7 +11,7 @@ const initialState: UIState = {
 };
 
 const uiSlice = createSlice({
-  name: "ui",
+  name: 'ui',
   initialState,
   reducers: {
     setSelectedProjectId(state, action) {

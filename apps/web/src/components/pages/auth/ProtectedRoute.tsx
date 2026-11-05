@@ -1,5 +1,5 @@
-import { Navigate } from "react-router-dom";
-import { useAuth } from "../../../config/auth";
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../../../config/auth';
 
 export const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const { isAuthenticated, isLoading } = useAuth();

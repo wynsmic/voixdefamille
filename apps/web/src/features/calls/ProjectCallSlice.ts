@@ -1,12 +1,12 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { fetchCall, fetchProjectCalls, makeCall } from "./ProjectCallsThunk";
-import { Call } from "../../types/call";
+import { createSlice } from '@reduxjs/toolkit';
+import { fetchCall, fetchProjectCalls, makeCall } from './ProjectCallsThunk';
+import { Call } from '../../types/call';
 
 enum StatusEnum {
-  INITIAL = "initial",
-  LOADING = "loading",
-  SUCCEEDED = "succeeded",
-  FAILED = "failed",
+  INITIAL = 'initial',
+  LOADING = 'loading',
+  SUCCEEDED = 'succeeded',
+  FAILED = 'failed',
 }
 
 interface CallState {
@@ -34,7 +34,7 @@ const initialState: CallState = {
 };
 
 const projectCallsSlice = createSlice({
-  name: "projectCalls",
+  name: 'projectCalls',
   initialState,
   reducers: {
     setActiveStream: (state, action) => {
@@ -48,7 +48,7 @@ const projectCallsSlice = createSlice({
     },
     resetActiveCall: (state) => {
       state.activeCall = initialState.activeCall;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -61,7 +61,7 @@ const projectCallsSlice = createSlice({
       })
       .addCase(fetchProjectCalls.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
-        state.error = action.error.message ?? "Unknown error";
+        state.error = action.error.message ?? 'Unknown error';
       })
       .addCase(makeCall.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
@@ -110,11 +110,7 @@ const projectCallsSlice = createSlice({
   },
 });
 
-export const { 
-  setActiveStream, 
-  updateTranscript, 
-  setTranscribing, 
-  resetActiveCall 
-} = projectCallsSlice.actions;
+export const { setActiveStream, updateTranscript, setTranscribing, resetActiveCall } =
+  projectCallsSlice.actions;
 
 export default projectCallsSlice.reducer;

@@ -1,47 +1,33 @@
-import React, { useState } from "react";
-import { useSelector, shallowEqual } from "react-redux";
-import { RootState } from "../../../app/store";
+import React, { useState } from 'react';
+import { useSelector, shallowEqual } from 'react-redux';
+import { RootState } from '../../../app/store';
 
-import {
-  Box,
-  Container,
-  Typography,
-  Alert,
-  AlertTitle,
-  Button,
-} from "@mui/material";
-import { useDispatch } from "react-redux";
+import { Box, Container, Typography, Alert, AlertTitle, Button } from '@mui/material';
+import { useDispatch } from 'react-redux';
 import {
   AddedUserType,
   addProject,
   fetchProjects,
-} from "../../../features/projects/projects-list/projectListThunk";
-import { AppDispatch } from "../../../app/store";
-import { StatusEnum } from "../../../features/projects/projects-list/ProjectListTypes";
-import AddProjectModal from "./components/AddProjectModal";
-import { ProjectsList } from "./components/ProjectsList";
-import { AddButton } from "./components/AddButton";
+} from '../../../features/projects/projects-list/projectListThunk';
+import { AppDispatch } from '../../../app/store';
+import { StatusEnum } from '../../../features/projects/projects-list/ProjectListTypes';
+import AddProjectModal from './components/AddProjectModal';
+import { ProjectsList } from './components/ProjectsList';
+import { AddButton } from './components/AddButton';
 
 const ProjectListPage: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
-  const { status, needsRefetch } = useSelector(
-    (state: RootState) => state.projects
-  );
+  const { status, needsRefetch } = useSelector((state: RootState) => state.projects);
 
   React.useEffect(() => {
     if (status === StatusEnum.INITIAL || needsRefetch) {
       dispatch(fetchProjects());
     }
   }, [dispatch, status, needsRefetch]);
-  const projects = useSelector(
-    (state: RootState) => state.projects.projects || [],
-    shallowEqual
-  );
+  const projects = useSelector((state: RootState) => state.projects.projects || [], shallowEqual);
 
   const [addProjectModalOpen, setAddProjectModalOpen] = useState(false);
-  const handleOpenAddProjectModal: React.MouseEventHandler<
-    HTMLButtonElement
-  > = () => {
+  const handleOpenAddProjectModal: React.MouseEventHandler<HTMLButtonElement> = () => {
     setAddProjectModalOpen(true);
   };
 
@@ -53,8 +39,8 @@ const ProjectListPage: React.FC = () => {
     dispatch(
       addProject({
         title,
-        interviewee: { ...user, id: "" },
-      })
+        interviewee: { ...user, id: '' },
+      }),
     );
     setAddProjectModalOpen(false);
   };
@@ -66,8 +52,7 @@ const ProjectListPage: React.FC = () => {
         <Box my={4} textAlign="center">
           <Alert severity="error">
             <AlertTitle>Error</AlertTitle>
-            Failed to fetch projects. Please check your connection and try
-            again.
+            Failed to fetch projects. Please check your connection and try again.
           </Alert>
           <Button
             variant="contained"
