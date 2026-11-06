@@ -10,8 +10,9 @@ The old `memories-api` repository contained a **TLS private key** (`certif_key.r
 
 1. Revoke/rotate that certificate at its issuer (Cloudflare origin certificate, judging from the old
    nginx setup) — consider it compromised.
-2. Decide whether to purge history (`git filter-repo --path apps/api/certif_key.rsa --invert-paths`)
-   before the monorepo is pushed anywhere. Rewriting history is irreversible: your call.
+2. Done for the monorepo: the key was purged from its history before the first push to
+   `wynsmic/memory` (2026-11-06). It is still in the history of the old `memories-api` repository:
+   archive or purge that repository too.
 3. The old workflows printed secrets in CI logs (`echo key: ${{ secrets.AWS_SSH_KEY }}`; GitHub masks
    them, but rotate `AWS_SSH_KEY` anyway) and the old Lightsail instance should be retired after the
    migration.
@@ -19,7 +20,8 @@ The old `memories-api` repository contained a **TLS private key** (`certif_key.r
 
 ## 1. GitHub
 
-1. Create the repository (e.g. `wynsmic/memori`, private) and push `main`.
+1. Repository: `wynsmic/memory` holds the monorepo. The 2024 prototype is archived in branch
+   `archive/prototype-2024` and tag `prototype-2024`.
 2. Branch protection on `main`: PR required, status checks `CI / *` and `Claude / review` required,
    no force push, linear history.
 3. Environments:
@@ -35,7 +37,7 @@ The old `memories-api` repository contained a **TLS private key** (`certif_key.r
 
 ```bash
 npx cdk bootstrap aws://<account>/eu-west-3           # once
-cd infra && npx cdk deploy MemoriShared -c account=<account> -c githubRepo=wynsmic/memori
+cd infra && npx cdk deploy MemoriShared -c account=<account> -c githubRepo=wynsmic/memory
 ```
 
 Then copy its outputs to the GitHub variables above. Staging and prod stacks are created by the

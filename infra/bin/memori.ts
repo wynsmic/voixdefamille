@@ -17,7 +17,7 @@ const env = { account, region: ctx('region') ?? 'eu-west-3' };
 
 const shared = new SharedStack(app, 'MemoriShared', {
   env,
-  githubRepo: ctx('githubRepo') ?? 'wynsmic/memori',
+  githubRepo: ctx('githubRepo') ?? 'wynsmic/memory',
 });
 
 const stackIds: Record<EnvName, string> = { staging: 'MemoriStaging', prod: 'MemoriProd' };
