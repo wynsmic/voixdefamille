@@ -32,3 +32,4 @@ e2e/.auth/
 # Claude Code local overrides
 .claude/settings.local.json
 CLAUDE.local.md
+apps/api/src/generated/

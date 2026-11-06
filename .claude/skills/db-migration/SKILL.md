@@ -23,6 +23,7 @@ Steps:
    `npm run db:up && npm run db:migrate:dev --workspace apps/api -- --name <snake_case_change>`
    (never on staging/prod; `migrate reset` and `db push` are forbidden). Prefer idempotent SQL
    (`IF NOT EXISTS`) for anything that may already exist somewhere.
+   Prisma 7: then run `npx prisma generate` (migrate dev no longer does it).
 3. Read the generated SQL. Add data backfills explicitly in the same migration if needed.
 4. `npm run db:drift --workspace apps/api` must report "No difference detected".
 5. `npm run test:int` (it rebuilds the test DB from all migrations — proves they apply on empty DB).

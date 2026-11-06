@@ -21,10 +21,10 @@ Ordered by priority. Claude: prefer picking from here; add items when you knowin
 - [ ] Socket.io Redis adapter (ElastiCache) so the API can run more than one task.
 - [ ] Shared wire types package (`packages/contracts`) consumed by API and web instead of duplicated types.
 - [ ] Web: `strict: true`, remove `any` in thunks, typed API client, unify FR/EN copy.
-- [ ] Prisma: move config to `prisma.config.ts` (package.json#prisma deprecated in Prisma 7); remove the
-      unused `Ride` model (expand/contract); add `onDelete` rules.
+- [ ] Prisma: remove the unused `Ride` model (expand/contract); add `onDelete` rules; tune the `pg`
+      pool size for Fargate + RDS t4g.micro (adapter defaults differ from Prisma 6).
 - [ ] `AuthProvider.provider` is hard-coded `'google'` for legacy rows: migrate to the real issuer.
-- [ ] Smaller API image (fresh `npm ci --omit=dev` stage; currently ~785 MB).
+- [ ] Smaller API image (fresh `npm ci --omit=dev` stage; ~880 MB after Prisma 7).
 - [ ] Web rollback: keep previous builds in S3 to roll back the SPA together with the API.
 - [ ] Custom domain + ACM certificates (currently CloudFront default domains).
 - [ ] Coverage thresholds in CI once the legacy web code has tests.

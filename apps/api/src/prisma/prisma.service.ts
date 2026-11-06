@@ -1,12 +1,19 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { ENV } from '../config/config.module';
+import type { Env } from '../config/env';
+import { PrismaClient } from '../generated/prisma/client';
 
 /**
- * Thin PrismaClient wrapper. Migrations are NOT applied here: they run as a
- * dedicated deploy step (`npm run db:migrate`) before new tasks start.
+ * PrismaClient (Prisma 7, driver adapter `pg`). Migrations are NOT applied here:
+ * they run as a dedicated deploy step (`npm run db:migrate`) before new tasks start.
  */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  constructor(@Inject(ENV) env: Env) {
+    super({ adapter: new PrismaPg({ connectionString: env.POSTGRES_URL }) });
+  }
+
   async onModuleInit() {
     await this.$connect();
   }

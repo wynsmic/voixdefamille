@@ -1,5 +1,6 @@
 import { execSync } from 'child_process';
-import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../src/generated/prisma/client';
 import { exportPKCS8, exportSPKI, generateKeyPair } from 'jose';
 
 export const TEST_DB_URL =
@@ -32,14 +33,16 @@ export default async function globalSetup() {
 
   const adminUrl = new URL(TEST_DB_URL);
   adminUrl.pathname = '/postgres';
-  const admin = new PrismaClient({ datasourceUrl: adminUrl.toString() });
+  const admin = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: adminUrl.toString() }),
+  });
   const exists = await admin.$queryRaw<
     unknown[]
   >`SELECT 1 FROM pg_database WHERE datname = ${dbName}`;
   if (exists.length === 0) await admin.$executeRawUnsafe(`CREATE DATABASE "${dbName}"`);
   await admin.$disconnect();
 
-  const test = new PrismaClient({ datasourceUrl: TEST_DB_URL });
+  const test = new PrismaClient({ adapter: new PrismaPg({ connectionString: TEST_DB_URL }) });
   await test.$executeRawUnsafe('DROP SCHEMA IF EXISTS public CASCADE');
   await test.$executeRawUnsafe('CREATE SCHEMA public');
   await test.$disconnect();

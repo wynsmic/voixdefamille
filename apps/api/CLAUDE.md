@@ -9,7 +9,8 @@ NestJS 11 + Prisma 6 on PostgreSQL. Entry: `src/main.ts` → `AppModule.forRoot(
 src/
   config/            env schema (zod) — the app refuses to boot on invalid config
   shared/            DomainError types + HTTP filter mapping them to status codes
-  prisma/            schema, migrations, PrismaService, seed
+  prisma/            schema, migrations, PrismaService, seed (Prisma 7, config in prisma.config.ts)
+  generated/prisma/  generated client (gitignored) — import types from here, never from @prisma/client
   modules/<name>/
     domain/          entities, policies, ports (interfaces + Symbol tokens). No Nest, no Prisma.
     application/     use cases (@Injectable services). Depend on ports only.
@@ -42,6 +43,14 @@ application layer. Do not throw Nest HTTP exceptions there. Use `NotFoundError` 
 
 `nestjs-pino`: JSON in deployed envs. Use `new Logger(Context)` from `@nestjs/common`.
 Log ids and outcomes, never tokens, bodies, transcripts or phone numbers.
+
+## Prisma 7 notes
+
+- `prisma.config.ts` holds schema/migrations paths, seed and datasource URL; `.env` is loaded there
+  for local CLI use only.
+- The client uses the `pg` driver adapter (`PrismaService`); connection pooling follows `pg` defaults.
+- `prisma migrate dev` no longer runs `prisma generate` nor the seed: run `npx prisma generate`
+  (or `npm run build`) and `npm run db:seed` explicitly.
 
 ## Config
 

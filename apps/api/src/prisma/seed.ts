@@ -1,15 +1,20 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+/* eslint-disable no-console -- CLI script */
 // Local dev seed — safe to re-run (idempotent).
 // Usage: npm run db:seed --workspace apps/api (uses POSTGRES_URL from apps/api/.env)
-// Re-run it after your first Auth0 login: it attaches every synced user
-// to the demo project as OWNER so the project shows up in the UI.
-const { PrismaClient } = require('@prisma/client');
+// Re-run it after your first login: it attaches every synced user to the demo
+// project as OWNER so the project shows up in the UI.
+import { existsSync } from 'node:fs';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient, type ProjectRole } from '../generated/prisma/client';
 
-const prisma = new PrismaClient();
+if (existsSync('.env')) process.loadEnvFile('.env');
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.POSTGRES_URL }),
+});
 
 const PROJECT_TITLE = 'Demo — Souvenirs de famille';
 
-async function ensureMember(projectId, userId, role) {
+async function ensureMember(projectId: string, userId: string, role: ProjectRole) {
   const existing = await prisma.projectMember.findFirst({
     where: { projectId, userId },
   });
@@ -124,8 +129,8 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
+  .catch((e: unknown) => {
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => void prisma.$disconnect());
