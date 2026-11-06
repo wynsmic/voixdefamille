@@ -85,7 +85,7 @@ jobs:
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm test --workspace infra
-      - run: npx cdk synth --quiet -c account=123456789012
+      - run: npx cdk synth --quiet
         working-directory: infra
 
   image:

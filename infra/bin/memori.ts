@@ -11,7 +11,9 @@ import { SharedStack } from '../lib/shared-stack';
  */
 const app = new App();
 const ctx = (key: string) => app.node.tryGetContext(key) as string | undefined;
-const env = { account: ctx('account'), region: ctx('region') ?? 'eu-west-3' };
+// Environment-agnostic synth (CI, tests) unless a real 12-digit account id is provided.
+const account = /^\d{12}$/.test(ctx('account') ?? '') ? ctx('account') : undefined;
+const env = { account, region: ctx('region') ?? 'eu-west-3' };
 
 const shared = new SharedStack(app, 'MemoriShared', {
   env,

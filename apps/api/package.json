@@ -8,6 +8,7 @@
     "seed": "node src/prisma/seed.js"
   },
   "scripts": {
+    "postinstall": "prisma generate",
     "build": "prisma generate && nest build",
     "dev": "prisma generate && nest start --watch",
     "start": "node dist/main.js",
