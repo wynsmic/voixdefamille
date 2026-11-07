@@ -723,11 +723,10 @@
         </p>
         <div class="summary">
           <div class="stat">
-            <b>M1 ≈ 80 %</b
-            ><span>code de vente prêt ; reste le webhook Stripe et la mise en ligne</span>
+            <b>M1 : code prêt</b><span>reste la mise en ligne : comptes AWS, DNS, Stripe</span>
           </div>
           <div class="stat">
-            <b>19 PR</b><span>fusionnées, relues par un relecteur indépendant</span>
+            <b>26 PR</b><span>fusionnées, relues par un relecteur indépendant</span>
           </div>
           <div class="stat"><b>0 €</b><span>encaissé · rien de déployé</span></div>
           <div class="stat"><b>11/11</b><span>décisions D1–D6 attendues</span></div>
@@ -745,7 +744,7 @@
         <span class="eyebrow">Avancement par thème</span>
         <h2>Fait, vient d'être fait, reste à faire</h2>
         <p class="muted">
-          15 fait précédemment (jusqu'au 6/11) · 20 vient d'être fait (7–8/11) · 24 reste à faire
+          15 fait précédemment (jusqu'au 6/11) · 23 vient d'être fait (7–8/11) · 21 reste à faire
         </p>
         <div class="scroll">
           <table class="status">
@@ -984,8 +983,8 @@
               <tr class="theme">
                 <td colspan="5">Front web</td>
                 <td class="c">1</td>
-                <td class="c">2</td>
-                <td class="c">2</td>
+                <td class="c">3</td>
+                <td class="c">1</td>
               </tr>
               <tr>
                 <td><b>Migration CRA → Vite, React + MUI</b></td>
@@ -1021,13 +1020,15 @@
               </tr>
               <tr>
                 <td><b>Bon cadeau imprimable</b></td>
-                <td class="muted">Carte à offrir le jour J, envoi programmé</td>
-                <td class="num">P10</td>
+                <td class="muted">
+                  Formulaire, page de confirmation, bon imprimable (lien secret), envoi programmé
+                </td>
+                <td class="num">#36 · #37</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Application mobile (PWA) complète</b></td>
@@ -1042,8 +1043,8 @@
               <tr class="theme">
                 <td colspan="5">Paiement</td>
                 <td class="c">1</td>
-                <td class="c">1</td>
                 <td class="c">2</td>
+                <td class="c">1</td>
               </tr>
               <tr>
                 <td><b>Port PaymentGateway</b></td>
@@ -1070,13 +1071,15 @@
               </tr>
               <tr>
                 <td><b>Webhook Stripe, bon cadeau émis, e-mails</b></td>
-                <td class="muted">Paiement confirmé une seule fois, commandes expirées</td>
-                <td class="num">P9 · P10</td>
+                <td class="muted">
+                  Paiement confirmé une seule fois, e-mails acheteur et destinataire, remboursements
+                </td>
+                <td class="num">#35</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Micro-entreprise et compte Stripe</b></td>
@@ -1091,8 +1094,8 @@
               <tr class="theme">
                 <td colspan="5">Infra et déploiement</td>
                 <td class="c">2</td>
-                <td class="c">3</td>
-                <td class="c">2</td>
+                <td class="c">4</td>
+                <td class="c">1</td>
               </tr>
               <tr>
                 <td><b>Infra AWS en code (CDK)</b></td>
@@ -1156,13 +1159,15 @@
               </tr>
               <tr>
                 <td><b>Domaine, certificat, SES</b></td>
-                <td class="muted">voixdefamille.fr sur CloudFront, e-mails signés</td>
-                <td class="num">P12</td>
+                <td class="muted">
+                  Prêt dans l&#x27;infra ; s&#x27;active quand le DNS est sur Route 53
+                </td>
+                <td class="num">#38</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
                 <td colspan="5">Domaine et messagerie</td>
@@ -1491,7 +1496,7 @@
             <div class="when"><b>M1</b>→ 20/11</div>
             <div>
               <h3>Vendre</h3>
-              <div class="bar"><i style="width: 75%"></i></div>
+              <div class="bar"><i style="width: 90%"></i></div>
               <p class="gate">
                 <b>Critère :</b> un achat de test de bout en bout en production sur
                 voixdefamille.fr. Repli si l'infra glisse après le 25/11 : lien de paiement Stripe
