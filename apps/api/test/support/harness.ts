@@ -37,6 +37,8 @@ export async function createHarness(): Promise<Harness> {
     MAIL_TRANSPORT: 'log',
     // Tests drive the outbox relay explicitly.
     APP_ROLE: 'api',
+    CHECKOUT_ENABLED: 'true',
+    PAYMENT_PROVIDER: 'fake',
     AUTH_TEST_PUBLIC_KEY: process.env.TEST_JWT_PUBLIC_KEY,
     AUTH_TEST_ISSUER: ISSUER,
   });

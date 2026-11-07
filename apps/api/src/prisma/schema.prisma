@@ -353,7 +353,12 @@ model Order {
   providerSessionId  String?     @unique
   /// Payment id at the provider (PaymentIntent).
   providerPaymentRef String?     @unique
+  /// Client idempotency key (double submit, retries): one order per key.
   idempotencyKey     String?     @unique
+  /// Hosted checkout page of the provider, returned again on an idempotent replay.
+  checkoutUrl        String?
+  /// Rate limiting of the public checkout endpoint.
+  requestIp          String?
   /// utm_*, referrer, landing variant: cost per channel without a tracking pixel.
   attribution        Json?
   paidAt             DateTime?   @db.Timestamptz(3)
@@ -361,7 +366,8 @@ model Order {
   updatedAt          DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
   lines              OrderLine[]
 
-  @@index([buyerEmail])
+  @@index([buyerEmail, createdAt])
+  @@index([requestIp, createdAt])
   @@index([status, createdAt])
   @@index([projectId])
   @@index([accountId])
@@ -388,6 +394,8 @@ model OrderLine {
 }
 
 enum GiftCardStatus {
+  /// Created with its order at checkout; becomes ISSUED when the payment is confirmed.
+  PENDING
   ISSUED
   REDEEMED
   CANCELLED

@@ -43,6 +43,18 @@ export const envSchema = z
      */
     MAIL_TRANSPORT: z.enum(['log', 'ses', 'disabled']).default('log'),
     MAIL_FROM: z.string().min(3).default('Voix de Famille <no-reply@voixdefamille.local>'),
+    /** Taking orders requires the reviewed CGV: off until the founder opens sales. */
+    CHECKOUT_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    PAYMENT_PROVIDER: z.enum(['fake', 'stripe']).default('fake'),
+    STRIPE_SECRET_KEY: z.string().optional(),
+    /** Requires accepting the terms URL configured in the Stripe dashboard. */
+    STRIPE_REQUIRE_TERMS: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
     /**
      * Optional second token issuer for local dev, CI and staging e2e.
      * PEM-encoded SPKI public key (or a path to one). Forbidden in production.
@@ -66,7 +78,28 @@ export const envSchema = z
         message: 'The log transport prints live sign-in links: local dev and tests only',
       });
     }
+    if (env.PAYMENT_PROVIDER === 'stripe' && !env.STRIPE_SECRET_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['STRIPE_SECRET_KEY'],
+        message: 'Required when PAYMENT_PROVIDER=stripe',
+      });
+    }
     if (env.NODE_ENV !== 'production') return;
+    if (env.CHECKOUT_ENABLED && !env.STRIPE_REQUIRE_TERMS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['STRIPE_REQUIRE_TERMS'],
+        message: 'Production checkout requires accepting the CGV',
+      });
+    }
+    if (env.CHECKOUT_ENABLED && env.PAYMENT_PROVIDER !== 'stripe') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['PAYMENT_PROVIDER'],
+        message: 'Production checkout takes real payments (stripe)',
+      });
+    }
     if (env.AUTH_TEST_PUBLIC_KEY) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

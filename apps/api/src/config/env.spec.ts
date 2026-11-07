@@ -8,6 +8,8 @@ const prod = {
   AUTH_JWT_SECRET: 'x'.repeat(32),
   NODE_ENV: 'production',
   MAIL_TRANSPORT: 'ses',
+  PAYMENT_PROVIDER: 'stripe',
+  STRIPE_SECRET_KEY: 'sk_test_x',
   WEB_APP_URL: 'https://app.memori.test',
 };
 
@@ -47,6 +49,15 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...base, AUTH_JWT_SECRET: 'short' })).toThrow(/AUTH_JWT_SECRET/);
     expect(() => validateEnv({ ...base, NODE_ENV: 'staging' })).toThrow(/AUTH_JWT_SECRET/);
     expect(validateEnv(base).AUTH_JWT_SECRET.length).toBeGreaterThanOrEqual(32);
+  });
+
+  it('refuses a fake payment provider once production checkout is open', () => {
+    expect(() =>
+      validateEnv({ ...prod, CHECKOUT_ENABLED: 'true', PAYMENT_PROVIDER: 'fake' }),
+    ).toThrow(/PAYMENT_PROVIDER/);
+    expect(() => validateEnv({ ...prod, STRIPE_SECRET_KEY: undefined })).toThrow(
+      /STRIPE_SECRET_KEY/,
+    );
   });
 
   it('refuses log-only email and http sign-in links in production', () => {

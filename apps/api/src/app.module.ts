@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AppConfigModule, loadEnv } from './config/config.module';
 import type { Env } from './config/env';
 import { SessionsModule } from './modules/sessions/sessions.module';
+import { CommerceModule } from './modules/commerce/commerce.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ProjectsModule } from './modules/projects/projects.module';
@@ -59,6 +60,7 @@ export class AppModule {
         IdentityModule,
         ProjectsModule,
         SessionsModule,
+        CommerceModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
     };
