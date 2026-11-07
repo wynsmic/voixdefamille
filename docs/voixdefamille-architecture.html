@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Voix de Famille architecture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      /* Layout: single-column product brief, sticky section nav; a book-like reading measure for prose, wider tables. */
+      :root {
+        --bg: #f3f4f7;
+        --paper: #ffffff;
+        --ink: #18202e;
+        --muted: #5a6475;
+        --line: #d9dde5;
+        --sunk: #eceef3;
+        --accent: #2f4b8f;
+        --accent-soft: #e3e9f7;
+        --good: #2c7a50;
+        --warn: #a4670f;
+        --bad: #a53b31;
+        --f-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+        --f-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --f-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #11151d;
+          --paper: #181e29;
+          --ink: #e6e9ef;
+          --muted: #9aa4b4;
+          --line: #2b3442;
+          --sunk: #1e2532;
+          --accent: #8fa9ec;
+          --accent-soft: #232f4a;
+          --good: #63c08a;
+          --warn: #e2a54e;
+          --bad: #e27b70;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #11151d;
+        --paper: #181e29;
+        --ink: #e6e9ef;
+        --muted: #9aa4b4;
+        --line: #2b3442;
+        --sunk: #1e2532;
+        --accent: #8fa9ec;
+        --accent-soft: #232f4a;
+        --good: #63c08a;
+        --warn: #e2a54e;
+        --bad: #e27b70;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.6 var(--f-body);
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding-inline: clamp(16px, 4vw, 40px);
+        padding-block: 40px 80px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--f-display);
+        font-weight: 600;
+        line-height: 1.2;
+        text-wrap: balance;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+      }
+      h2 {
+        font-size: 28px;
+        margin-bottom: 6px;
+      }
+      h3 {
+        font-size: 19px;
+      }
+      p {
+        margin: 0;
+      }
+      .eyebrow {
+        font: 500 12px/1 var(--f-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lede {
+        font-size: 19px;
+        max-width: 62ch;
+        color: var(--ink);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .mono {
+        font-family: var(--f-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      header.hero {
+        display: grid;
+        gap: 16px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+      .promise {
+        font-family: var(--f-display);
+        font-size: clamp(22px, 3vw, 28px);
+        font-style: italic;
+        color: var(--accent);
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font: 500 12.5px/1 var(--f-mono);
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper);
+      }
+
+      nav.toc {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        background: var(--bg);
+        display: flex;
+        gap: 4px 16px;
+        flex-wrap: wrap;
+        padding-block: 12px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      nav.toc a {
+        text-decoration: none;
+        color: var(--muted);
+      }
+      nav.toc a:hover,
+      nav.toc a:focus-visible {
+        color: var(--accent);
+      }
+
+      section {
+        padding-block: 36px 8px;
+        scroll-margin-top: 56px;
+        display: grid;
+        gap: 18px;
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px 20px;
+        min-width: 0;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 14px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 14px;
+      }
+
+      ol.steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        counter-reset: s;
+      }
+      ol.steps li {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 14px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        counter-increment: s;
+      }
+      ol.steps li::before {
+        content: counter(s);
+        font: 600 22px/1 var(--f-display);
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        height: 44px;
+      }
+      ol.steps b {
+        display: block;
+      }
+      .who {
+        font: 500 12px/1.4 var(--f-mono);
+        color: var(--muted);
+      }
+      .lifts {
+        font-size: 14px;
+        color: var(--good);
+        margin-top: 4px;
+      }
+
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        background: var(--paper);
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font: 500 12px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        background: var(--sunk);
+      }
+      td.num {
+        font-family: var(--f-mono);
+        white-space: nowrap;
+      }
+      .tag {
+        display: inline-block;
+        font: 500 11.5px/1 var(--f-mono);
+        padding: 4px 7px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      .keep {
+        background: color-mix(in oklab, var(--good) 16%, var(--paper));
+        color: var(--good);
+      }
+      .adapt {
+        background: color-mix(in oklab, var(--warn) 16%, var(--paper));
+        color: var(--warn);
+      }
+      .drop {
+        background: color-mix(in oklab, var(--bad) 14%, var(--paper));
+        color: var(--bad);
+      }
+      .new {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .arch {
+        display: grid;
+        gap: 10px;
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 12px;
+      }
+      .lname {
+        font: 500 12px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        border-right: 2px solid var(--accent);
+        padding: 10px 10px 10px 0;
+        text-align: right;
+      }
+      .boxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+        gap: 8px;
+      }
+      .box {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 9px 11px;
+        font-size: 14px;
+      }
+      .box b {
+        display: block;
+        font-size: 14.5px;
+      }
+      .box span {
+        color: var(--muted);
+      }
+      .box.ext {
+        border-style: dashed;
+      }
+      @media (max-width: 620px) {
+        .layer {
+          grid-template-columns: 1fr;
+        }
+        .lname {
+          border-right: 0;
+          border-bottom: 2px solid var(--accent);
+          text-align: left;
+          padding: 0 0 4px;
+        }
+      }
+
+      .phases {
+        display: grid;
+        gap: 14px;
+      }
+      .phase {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 18px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--accent);
+        border-radius: 8px;
+        padding: 18px 20px;
+      }
+      .phase .when {
+        font: 500 13px/1.4 var(--f-mono);
+        color: var(--muted);
+      }
+      .phase .when b {
+        display: block;
+        font: 600 22px/1.1 var(--f-display);
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .phase ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+      .gate {
+        margin-top: 10px;
+        font-size: 14.5px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: var(--sunk);
+      }
+      .gate b {
+        color: var(--accent);
+      }
+      @media (max-width: 700px) {
+        .phase {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .risk {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .risk:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 620px) {
+        .risk {
+          grid-template-columns: 1fr;
+        }
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      /* Board: three status columns; stacks on phones. */
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 10px;
+      }
+      .stat {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+      .stat b {
+        display: block;
+        font: 600 24px/1.1 var(--f-display);
+      }
+      .stat span {
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .board {
+          grid-template-columns: 1fr;
+        }
+      }
+      .col {
+        background: var(--sunk);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .col > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 4px 6px;
+        border-bottom: 2px solid var(--line);
+      }
+      .col.done > header {
+        border-color: var(--good);
+      }
+      .col.now > header {
+        border-color: var(--accent);
+      }
+      .col.todo > header {
+        border-color: var(--warn);
+      }
+      .col h3 {
+        font-size: 18px;
+      }
+      .count {
+        font: 500 12px/1 var(--f-mono);
+        color: var(--muted);
+      }
+      .group {
+        font: 500 11.5px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 6px 4px 0;
+      }
+      .item {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 9px 11px;
+        font-size: 14.5px;
+        display: grid;
+        gap: 4px;
+      }
+      .item b {
+        font-weight: 600;
+      }
+      .item .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        font: 500 11.5px/1 var(--f-mono);
+        color: var(--muted);
+      }
+      .t-code {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .t-doc {
+        background: var(--sunk);
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+      .t-founder {
+        background: color-mix(in oklab, var(--warn) 18%, var(--paper));
+        color: var(--warn);
+      }
+      .t-decision {
+        background: color-mix(in oklab, var(--bad) 14%, var(--paper));
+        color: var(--bad);
+      }
+      .t-infra {
+        background: color-mix(in oklab, var(--good) 16%, var(--paper));
+        color: var(--good);
+      }
+      .bar {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .flow span {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 9px;
+      }
+      .flow em {
+        font-style: normal;
+        color: var(--muted);
+      }
+      ul.tight {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+      table.status td,
+      table.status th {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      table.status .c {
+        text-align: center;
+        white-space: nowrap;
+      }
+      table.status tr.theme td {
+        background: var(--sunk);
+        font: 600 12px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        padding-top: 12px;
+      }
+      .ck {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .ck.P {
+        color: var(--muted);
+      }
+      .ck.N {
+        color: var(--good);
+      }
+      .ck.R {
+        color: var(--warn);
+      }
+      table.status td:nth-child(2) {
+        min-width: 220px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <span class="eyebrow"
+          >Voix de Famille · architecture · 7 novembre 2026 · ADR 0004 à 0007</span
+        >
+        <h1>L'architecture</h1>
+        <p class="lede">
+          Un système de travail asynchrone, piloté par des événements, avec un portail web simple
+          devant. La charge ne viendra pas du web mais des appels simultanés, des quotas d'IA et des
+          heures d'édition : c'est là que l'architecture garde de la marge, sans tout construire
+          maintenant.
+        </p>
+        <div class="facts">
+          <span class="chip">AWS Paris (eu-west-3)</span>
+          <span class="chip">NestJS + PostgreSQL + Prisma 7</span>
+          <span class="chip">ECS Fargate · CloudFront · S3</span>
+          <span class="chip">Fournisseurs derrière des ports</span>
+          <span class="chip">Production réduite ≈ 54 €/mois</span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Sommaire">
+        <a href="#charge">Charge</a><a href="#cible">Vue d'ensemble</a
+        ><a href="#etat">Construit vs cible</a><a href="#flux">Flux</a><a href="#choix">Choix</a
+        ><a href="#coutures">Coutures</a><a href="#donnees">Données</a
+        ><a href="#exploitation">Exploitation</a><a href="#securite">Sécurité</a
+        ><a href="#qualite">Qualité</a>
+      </nav>
+
+      <section id="charge">
+        <span class="eyebrow">Dimensionnement</span>
+        <h2>Où sera vraiment la charge, à 10 000 projets actifs</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Ordre</th>
+                <th>Goulot</th>
+                <th>Ordre de grandeur</th>
+                <th>Réponse prévue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">1</td>
+                <td>Appels simultanés aux créneaux du matin</td>
+                <td class="num">150–250 appels · 300–500 canaux</td>
+                <td>
+                  Planificateur avec plafond par opérateur ; LiveKit Cloud puis auto-hébergé ;
+                  second opérateur
+                </td>
+              </tr>
+              <tr>
+                <td class="num">2</td>
+                <td>Quotas IA (transcription, LLM, voix)</td>
+                <td class="num">milliers d'heures/mois</td>
+                <td>Files avec reprise, ports pour changer de fournisseur, quotas demandés tôt</td>
+              </tr>
+              <tr>
+                <td class="num">3</td>
+                <td>Heures d'édition humaine</td>
+                <td class="num">3–12 h par livre</td>
+                <td>Outil d'édition, rédaction citée, évaluations</td>
+              </tr>
+              <tr>
+                <td class="num">4</td>
+                <td>Connexions base de données</td>
+                <td class="num">quand les workers se multiplient</td>
+                <td>Pool réglé, puis RDS Proxy et réplicas</td>
+              </tr>
+              <tr>
+                <td class="num">5</td>
+                <td>Écritures de transcriptions</td>
+                <td class="num">millions de segments</td>
+                <td>Index et partition par projet si besoin</td>
+              </tr>
+              <tr>
+                <td class="num">6</td>
+                <td>Portail web</td>
+                <td class="num">&lt; 20 requêtes/s</td>
+                <td>Rien de spécial : CloudFront + un monolithe suffisent</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="cible">
+        <span class="eyebrow">Architecture cible</span>
+        <h2>Vue d'ensemble</h2>
+        <div class="arch">
+          <div class="layer">
+            <div class="lname">Canaux</div>
+            <div class="boxes">
+              <div class="box">
+                <b>Téléphones de l'aîné</b><span>Fixe ou mobile ; ligne souvenirs avec code</span>
+              </div>
+              <div class="box">
+                <b>Portail web mobile</b
+                ><span
+                  >Vente, bon cadeau, récap, photos, épreuve, back-office intervieweur et
+                  éditeur</span
+                >
+              </div>
+              <div class="box ext">
+                <b>E-mail, SMS, courrier</b><span>SES, liens signés, envois postaux</span>
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Entrée</div>
+            <div class="boxes">
+              <div class="box">
+                <b>voixdefamille.fr · une distribution CloudFront</b
+                ><span
+                  >/ → S3 ; /api/v1 → ALB privé (origine VPC) ; WAF ; cookie HttpOnly ; CSP ; /q/:id
+                  liens permanents des QR</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Voix</div>
+            <div class="boxes">
+              <div class="box ext">
+                <b>Opérateur SIP avec API</b><span>Numéros français, appels pilotés par API</span>
+              </div>
+              <div class="box ext">
+                <b>LiveKit Cloud (UE)</b><span>Pont téléphone ↔ téléphone, une piste par voix</span>
+              </div>
+              <div class="box">
+                <b>Double enregistrement</b><span>Pistes LiveKit + copie opérateur, vérifiées</span>
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Cœur</div>
+            <div class="boxes">
+              <div class="box">
+                <b>Monolithe modulaire NestJS</b
+                ><span
+                  >API et workers dans la même image ; modules reliés par façades ou
+                  événements</span
+                >
+              </div>
+              <div class="box">
+                <b>Outbox / inbox</b
+                ><span
+                  >Événements écrits dans la transaction ; webhooks traités une seule fois</span
+                >
+              </div>
+              <div class="box">
+                <b>Files SQS + erreurs</b><span>Port JobQueue ; planificateur à la minute</span>
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">IA</div>
+            <div class="boxes">
+              <div class="box ext">
+                <b>Transcription</b><span>Moteur choisi par comparaison sur de vrais appels</span>
+              </div>
+              <div class="box ext">
+                <b>Claude sur Bedrock UE</b><span>Extraction, récaps, rédaction citée</span>
+              </div>
+              <div class="box">
+                <b>Exécutions d'étapes versionnées</b
+                ><span>Entrées + version de prompt + modèle ; relances sûres</span>
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Données</div>
+            <div class="boxes">
+              <div class="box">
+                <b>PostgreSQL RDS</b
+                ><span
+                  >Clé KMS dédiée, UUIDv7, journal d'audit ; Multi-AZ au premier
+                  enregistrement</span
+                >
+              </div>
+              <div class="box">
+                <b>Audio S3</b
+                ><span>Brut et dérivé séparés, KMS, cycle de vie, suppression par projet</span>
+              </div>
+              <div class="box">
+                <b>Registre de faits</b
+                ><span>Personnes, histoires, dates floues, reliés au passage audio</span>
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Sortie</div>
+            <div class="boxes">
+              <div class="box"><b>Typst depuis JSON</b><span>PDF A5, photos, frise, QR</span></div>
+              <div class="box ext">
+                <b>Imprimeur à la demande</b><span>Devis et délais à valider</span>
+              </div>
+              <div class="box ext">
+                <b>Stripe</b><span>Checkout, bons cadeaux, webhooks vérifiés</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="muted">
+          Bordure pointillée : prestataire externe, toujours derrière un port remplaçable.
+        </p>
+      </section>
+
+      <section id="etat">
+        <span class="eyebrow">État</span>
+        <h2>Ce qui est construit, ce qui est prévu</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Brique</th>
+                <th>Aujourd'hui</th>
+                <th>Cible</th>
+                <th>Quand</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Dépôt, CI/CD, tests</td>
+                <td>
+                  <span class="tag keep">construit</span> monorepo, CI complète, déploiements avec
+                  retour arrière
+                </td>
+                <td>+ garde de fusion, relecteurs indépendants, contrat OpenAPI</td>
+                <td class="num">M0 · M2</td>
+              </tr>
+              <tr>
+                <td>Identité</td>
+                <td><span class="tag keep">construit</span> lien magique, jetons tournants</td>
+                <td>Jeton de rafraîchissement en cookie HttpOnly</td>
+                <td class="num">M2</td>
+              </tr>
+              <tr>
+                <td>Modèle de données</td>
+                <td><span class="tag keep">construit</span> modèle MVP</td>
+                <td>
+                  Remise à plat : UUIDv7, comptes, commandes et bons cadeaux, entretiens, registre
+                  de faits
+                </td>
+                <td class="num">M1 · M2</td>
+              </tr>
+              <tr>
+                <td>Paiement</td>
+                <td><span class="tag adapt">port seul</span></td>
+                <td>Stripe Checkout, webhook, bons cadeaux</td>
+                <td class="num">M1</td>
+              </tr>
+              <tr>
+                <td>Entrée web</td>
+                <td><span class="tag adapt">2 CloudFront, ALB public en HTTP</span></td>
+                <td>1 CloudFront, ALB privé, WAF, domaine</td>
+                <td class="num">M1</td>
+              </tr>
+              <tr>
+                <td>Asynchrone</td>
+                <td><span class="tag new">absent</span></td>
+                <td>Outbox, inbox, JobQueue, worker, SQS</td>
+                <td class="num">M1 · M2</td>
+              </tr>
+              <tr>
+                <td>Téléphonie</td>
+                <td><span class="tag new">absent</span></td>
+                <td>Opérateur SIP + LiveKit Cloud, appels placés par un humain</td>
+                <td class="num">Étape 2</td>
+              </tr>
+              <tr>
+                <td>Pipeline IA</td>
+                <td><span class="tag new">absent</span></td>
+                <td>Transcription, registre cité, récaps, évaluations</td>
+                <td class="num">Étape 3</td>
+              </tr>
+              <tr>
+                <td>Livre</td>
+                <td><span class="tag new">absent</span></td>
+                <td>Photos, édition, épreuve, Typst, impression</td>
+                <td class="num">Étape 4</td>
+              </tr>
+              <tr>
+                <td>Intervieweur IA</td>
+                <td><span class="tag new">absent</span></td>
+                <td>LiveKit Agents, numéro Arcep, protocole de détresse</td>
+                <td class="num">Étape 6</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="flux">
+        <span class="eyebrow">Flux principaux</span>
+        <h2>Trois chemins à connaître</h2>
+        <div class="card">
+          <h3>Achat d'un bon cadeau</h3>
+          <div class="flow">
+            <span>Page « Offrir »</span><em>→</em><span>Stripe Checkout</span><em>→</em
+            ><span>Webhook signé</span><em>→</em><span>Inbox (une seule fois)</span><em>→</em
+            ><span>Commande payée + bon cadeau</span><em>→</em><span>Outbox</span><em>→</em
+            ><span>E-mail et carte imprimable</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Un entretien</h3>
+          <div class="flow">
+            <span>Intervieweur clique « Appeler »</span><em>→</em><span>Tentative d'appel</span
+            ><em>→</em><span>Opérateur SIP</span><em>→</em><span>Salle LiveKit</span><em>→</em
+            ><span>Deux enregistrements vérifiés</span><em>→</em
+            ><span>Événement « séance terminée »</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Du son au livre</h3>
+          <div class="flow">
+            <span>Transcription</span><em>→</em><span>Registre de noms, histoires, faits cités</span
+            ><em>→</em><span>Récap + micro-confirmations</span><em>→</em
+            ><span>Plan par histoires</span><em>→</em><span>Rédaction citée</span><em>→</em
+            ><span>Éditeur humain</span><em>→</em><span>Épreuve signée</span><em>→</em
+            ><span>Impression</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="choix">
+        <span class="eyebrow">Revue des choix</span>
+        <h2>Garder, ajuster, plus tard, changer</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Brique</th>
+                <th>Verdict</th>
+                <th>Pourquoi, et seuil de bascule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Monorepo, CI/CD, OIDC, retour arrière</td>
+                <td><span class="tag keep">garder</span></td>
+                <td>Au niveau d'une équipe.</td>
+              </tr>
+              <tr>
+                <td>NestJS, monolithe modulaire</td>
+                <td><span class="tag keep">garder</span></td>
+                <td>Un module devient un service quand sa charge le justifie.</td>
+              </tr>
+              <tr>
+                <td>PostgreSQL RDS + Prisma 7</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Pool et délais, clé KMS, Multi-AZ au premier enregistrement ; RDS Proxy au-delà de
+                  ~100 connexions.
+                </td>
+              </tr>
+              <tr>
+                <td>ECS Fargate</td>
+                <td><span class="tag keep">garder</span></td>
+                <td>ARM64, 0,25 vCPU au départ ; App Runner fermé aux nouveaux clients.</td>
+              </tr>
+              <tr>
+                <td>Entrée web</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Une distribution, ALB privé : IP client fiable, cookie sécurisé, QR permanents.
+                </td>
+              </tr>
+              <tr>
+                <td>Ligne OVH « illimitée »</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>Limites de numéros, 1 h max, pas d'API : opérateur SIP piloté par API.</td>
+              </tr>
+              <tr>
+                <td>LiveKit auto-hébergé</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>LiveKit Cloud UE d'abord ; auto-hébergé au-delà de ~5 000 h/mois.</td>
+              </tr>
+              <tr>
+                <td>Amazon Transcribe par défaut</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>Comparaison de 5 moteurs sur des voix âgées réelles.</td>
+              </tr>
+              <tr>
+                <td>pgvector</td>
+                <td><span class="tag adapt">plus tard</span></td>
+                <td>
+                  Un livre tient dans le contexte de Claude ; utile pour la recherche multi-livres.
+                </td>
+              </tr>
+              <tr>
+                <td>Step Functions, Temporal</td>
+                <td><span class="tag adapt">plus tard</span></td>
+                <td>
+                  Une table d'exécutions suffit ; à revoir au-delà de ~5 étapes avec attentes
+                  humaines.
+                </td>
+              </tr>
+              <tr>
+                <td>Multi-région, réplicas</td>
+                <td><span class="tag adapt">plus tard</span></td>
+                <td>Sur mesures de latence, d'appels simultanés et de coût.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="coutures">
+        <span class="eyebrow">Ce qui rend l'évolution bon marché</span>
+        <h2>Les coutures posées avant la croissance</h2>
+        <div class="grid3">
+          <div class="card">
+            <h3>Événements</h3>
+            <p>
+              Outbox écrite dans la transaction, inbox d'idempotence, identifiant de corrélation de
+              la requête à la tâche.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Ports</h3>
+            <p>
+              Téléphonie, transcription, LLM, stockage média, paiement, e-mail : un adaptateur par
+              fournisseur, des faux pour les tests.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Tâches</h3>
+            <p>Port JobQueue (en mémoire puis SQS), worker dans la même image, files d'erreurs.</p>
+          </div>
+          <div class="card">
+            <h3>Contrat</h3>
+            <p>/api/v1 et contrat OpenAPI vérifié en CI ; types du web générés.</p>
+          </div>
+          <div class="card">
+            <h3>Multi-clients</h3>
+            <p>
+              Compte/organisation sur projets et commandes, rôles internes (intervieweur, éditeur) :
+              le B2B sans refonte.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Traçabilité</h3>
+            <p>
+              Journal d'audit, version de modèle et de prompt sur chaque production d'IA, drapeaux
+              de fonctionnalités.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="donnees">
+        <span class="eyebrow">Modèle de données cible</span>
+        <h2>Les entités, par domaine</h2>
+        <div class="grid2">
+          <div class="card">
+            <h3>Comptes et accès</h3>
+            <p class="muted">
+              Account (famille ou organisation) · User · rôles internes · LoginToken ·
+              RefreshSession · AuditEvent
+            </p>
+          </div>
+          <div class="card">
+            <h3>Projet et consentement</h3>
+            <p class="muted">
+              Project · Storyteller · ProjectMember (rôles choisis par l'aîné) · ConsentRecord
+              (script versionné, enregistrement) · GlossaryTerm
+            </p>
+          </div>
+          <div class="card">
+            <h3>Commerce</h3>
+            <p class="muted">
+              Order · OrderLine · GiftCard (envoi programmé) · attribution des campagnes
+            </p>
+          </div>
+          <div class="card">
+            <h3>Entretiens</h3>
+            <p class="muted">
+              InterviewSession · CallAttempt · Recording (plusieurs par voix) · Transcript (moteur
+              et version) · Segment (horodatage des mots)
+            </p>
+          </div>
+          <div class="card">
+            <h3>Récit</h3>
+            <p class="muted">
+              Personne · Histoire · Fait (date floue) · SourceSpan (lien vers le passage audio) ·
+              Chapter · ChapterRevision
+            </p>
+          </div>
+          <div class="card">
+            <h3>Mécanique</h3>
+            <p class="muted">
+              OutboxEvent · InboxMessage · StageRun (clé = entrées + prompt + modèle)
+            </p>
+          </div>
+        </div>
+        <p class="muted">
+          Identifiants UUIDv7. La remise à plat se fait par une migration gardée tant qu'aucune
+          vraie commande n'existe ; ensuite, migrations « expand/contract » strictes.
+        </p>
+      </section>
+
+      <section id="exploitation">
+        <span class="eyebrow">Environnements et coûts</span>
+        <h2>Une production réduite jusqu'à la décision du 20/12</h2>
+        <div class="grid2">
+          <div class="card">
+            <h3>Environnements</h3>
+            <ul class="tight">
+              <li>
+                Production unique et réduite : tâche ARM 0,25 vCPU, base t4g.micro, ALB privé.
+              </li>
+              <li>
+                Staging créé pour un test puis détruit ; pas d'environnements de prévisualisation.
+              </li>
+              <li>
+                DNS du domaine géré par Route 53 ; certificats, DKIM et alias créés par l'infra en
+                code.
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Coût mensuel estimé</h3>
+            <ul class="tight">
+              <li>
+                ≈ 54 € (≈ 63 € avec WAF), largement couverts par les crédits AWS des nouveaux
+                comptes.
+              </li>
+              <li>Budget AWS à 60 $ avec alertes ; plafond de dépense GitHub Actions.</li>
+              <li>Multi-AZ (+ ≈ 27 $) activé au premier enregistrement réel.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Surveillance</h3>
+            <ul class="tight">
+              <li>Alarmes CloudWatch et sondes de santé vers alerts@voixdefamille.fr.</li>
+              <li>Suivi des erreurs du web (Sentry UE, gratuit) ; journaux JSON côté API.</li>
+              <li>Exercice de restauration mensuel ; accès de Claude à AWS en lecture seule.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Déploiement</h3>
+            <ul class="tight">
+              <li>main → staging automatique, tests e2e, retour arrière automatique.</li>
+              <li>Production : train hebdomadaire, approbation du fondateur.</li>
+              <li>Infra modifiée uniquement par la CI, jamais à la main.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="securite">
+        <span class="eyebrow">Sécurité et conformité</span>
+        <h2>Le socle avant d'encaisser et d'enregistrer</h2>
+        <div class="grid2">
+          <div class="card">
+            <h3>Technique</h3>
+            <ul class="tight">
+              <li>WAF avec règles gérées et limites par IP ; ALB inaccessible hors CloudFront.</li>
+              <li>
+                CSP stricte, HSTS, cookie HttpOnly ; clés KMS dédiées pour la base et l'audio.
+              </li>
+              <li>
+                Webhooks Stripe vérifiés sur le corps brut, traités une seule fois, commande payée
+                seulement sur paiement confirmé.
+              </li>
+              <li>CloudTrail, journaux sans données personnelles, secrets dans Secrets Manager.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Conformité</h3>
+            <ul class="tight">
+              <li>Consentement de l'aîné, enregistré et versionné ; veto « hors livre ».</li>
+              <li>
+                Annonce d'enregistrement à chaque appel ; l'IA se présente comme IA (AI Act art.
+                50).
+              </li>
+              <li>
+                Appels automatisés uniquement depuis les tranches Arcep ; v1 placée par un humain.
+              </li>
+              <li>Données en UE ; suppression par projet ; AIPD et CGV relues par un juriste.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="qualite">
+        <span class="eyebrow">Qualité</span>
+        <h2>Comment un développeur IA seul reste fiable</h2>
+        <div class="grid3">
+          <div class="card">
+            <h3>Tests par couche</h3>
+            <p>
+              Domaine et application avec des faux partagés, intégration sur vraie base, contrat
+              d'API, enregistrements de fournisseurs, 10 parcours e2e au plus, sondes en production.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Revue indépendante</h3>
+            <p>
+              Relecteur au contexte vierge, plus sécurité et migrations sur les sujets sensibles ;
+              la relecture en CI sert de second avis.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Évaluations IA</h3>
+            <p>
+              Jeu de référence annoté, contrôles automatiques (citations, noms, citations exactes)
+              avant tout juge automatique.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Références : <span class="mono">docs/adr/0004</span> à <span class="mono">0007</span>,
+        <span class="mono">docs/team/staff.md</span> (schéma et signatures),
+        <span class="mono">docs/team/sre.md</span> (infra, coûts, DNS),
+        <span class="mono">docs/team/qa.md</span>, <span class="mono">docs/council/</span>. Roadmap
+        : document séparé « Voix de Famille roadmap ».
+      </footer>
+    </div>
+  </body>
+</html>
