@@ -17,8 +17,8 @@ jobs:
     name: Format, lint, typecheck, unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run verify
@@ -37,8 +37,8 @@ jobs:
       TEST_POSTGRES_URL: postgresql://memori:memori@localhost:5433/memori_test
       SHADOW_DATABASE_URL: postgresql://memori:memori@localhost:5433/memori_shadow
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run test:int --workspace apps/api
@@ -59,8 +59,8 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U memori" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - name: Prepare API env, migrate, build
@@ -75,7 +75,7 @@ jobs:
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       # Browsers are cached per Playwright version; the ubuntu runner image already
       # ships Chromium's system libraries, so apt (slow, flaky) only runs on a cache miss.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: pw-cache
         with:
           path: ~/.cache/ms-playwright
@@ -86,7 +86,7 @@ jobs:
         run: npx --workspace e2e playwright install --with-deps chromium
       - run: npm run e2e --workspace e2e
         env: { CI: 'true' }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-report, path: e2e/playwright-report, retention-days: 7 }
 
@@ -94,8 +94,8 @@ jobs:
     name: Infrastructure tests + synth
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm test --workspace infra
@@ -106,9 +106,9 @@ jobs:
     name: API container image builds
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/api/Dockerfile
