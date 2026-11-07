@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Memori — MVP et roadmap</title>
+    <title>Memori MVP roadmap</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -413,99 +413,292 @@
   <body>
     <div class="wrap">
       <header class="hero">
-        <span class="eyebrow">Memori · document produit · 6 novembre 2026</span>
+        <span class="eyebrow"
+          >Memori · document produit v2 · 7 novembre 2026 · revu par un conseil de 8 profils</span
+        >
         <h1>Le MVP Memori et la roadmap technique</h1>
-        <p class="promise">« On appelle, il raconte, vous recevez le livre. »</p>
+        <p class="promise">« Une vraie voix l'appelle, il raconte, vous recevez le livre. »</p>
         <p class="lede">
-          Une biographie familiale construite au téléphone : l'aîné n'a qu'à décrocher. Douze
-          rendez-vous de vingt minutes, menés d'abord par un proche puis par une IA, deviennent un
-          livre relié avec la voix en QR codes. La famille ne fait que valider chaque chapitre par
-          SMS.
+          Une biographie familiale construite au téléphone : l'aîné n'a qu'à décrocher. Huit à douze
+          conversations menées par un intervieweur humain deviennent un livre relié, avec les photos
+          de famille et la voix en QR codes. La famille confirme les noms et les dates au fil de
+          l'eau ; un éditeur relit tout avant l'impression.
         </p>
         <div class="facts">
-          <span class="chip">Cible : aînés sans smartphone, capacités réduites</span>
+          <span class="chip">Cible : aînés sans smartphone</span>
           <span class="chip">Acheteur : enfants 45–65 ans</span>
-          <span class="chip">Prix : 129 / 249 / 590 € TTC</span>
-          <span class="chip">Capital de test : &lt; 2 000 €</span>
+          <span class="chip">Offre de lancement : 349 € TTC (290 € pour 20 fondateurs)</span>
+          <span class="chip">Exemplaire en plus : 39 €</span>
+          <span class="chip">Test : &lt; 2 000 €, décision le 20/12</span>
           <span class="chip">Infra : AWS Paris</span>
         </div>
       </header>
 
       <nav class="toc" aria-label="Sommaire">
-        <a href="#parcours">Parcours</a><a href="#offre">Offre</a
-        ><a href="#ecart">Code actuel vs cible</a><a href="#archi">Architecture</a
-        ><a href="#roadmap">Roadmap</a><a href="#risques">Risques</a
-        ><a href="#decisions">Décisions</a>
+        <a href="#conseil">Le conseil</a><a href="#parcours">Parcours</a><a href="#offre">Offre</a
+        ><a href="#test">Test à 30 jours</a><a href="#archi">Architecture</a
+        ><a href="#choix">Choix techniques</a><a href="#roadmap">Roadmap</a
+        ><a href="#risques">Risques</a><a href="#decisions">À trancher</a>
       </nav>
+
+      <section id="conseil">
+        <span class="eyebrow">Revue du 7 novembre</span>
+        <h2>Ce que le conseil a dit, et ce qui change</h2>
+        <p class="muted" style="max-width: 72ch">
+          Huit profils ont relu la v1 séparément, sources à l'appui : une aînée de 83 ans, une
+          acheteuse de 52 ans, un biographe-éditeur, un investisseur Silver Economy, un architecte
+          téléphonie et IA vocale, un architecte cloud, une responsable conformité, un ingénieur IA
+          appliquée. Verdict commun : la promesse est bonne, l'ordre de construction ne l'est pas.
+        </p>
+        <div class="grid2">
+          <div class="card">
+            <h3>L'aînée, 83 ans</h3>
+            <p>
+              « Je décroche si une voix que je connais parle dans les deux secondes. Une annonce
+              enregistrée avant, je raccroche : c'est une arnaque. Et je veux recevoir quelque chose
+              chaque semaine, pas être écartée de mon propre livre. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>L'acheteuse, 52 ans</h3>
+            <p>
+              « Me faire interviewer ma mère, c'est des devoirs. J'achète pour déléguer. 249 € pour
+              une grande occasion, oui, si j'ai quelque chose de physique à offrir le jour J. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>Le biographe-éditeur</h3>
+            <p>
+              « Sans photos, pas de livre. Les temps de relecture sont sous-estimés d'un facteur 3 à
+              6. Un “OK” par SMS ne prouve pas que quelqu'un a lu. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>L'investisseur</h3>
+            <p>
+              « Vous construisez LiveKit avant de savoir si un inconnu paie. Noël est dans sept
+              semaines : vendez un bon cadeau maintenant, livrez à la main, mesurez. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>L'architecte téléphonie</h3>
+            <p>
+              « Un appel déclenché par un automate doit afficher un 0162/0948, que les aînés
+              apprennent à bloquer. Le forfait OVH “illimité” ne tient pas ce trafic. Un
+              enregistrement perdu ne se rattrape jamais. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>L'architecte cloud</h3>
+            <p>
+              « Le socle est sain. Mais le web ne sera jamais le goulot : ce seront les appels
+              simultanés, les quotas IA et les heures d'édition. Corrigez le modèle de données tant
+              que les tables sont vides. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>La conformité</h3>
+            <p>
+              « C'est l'aîné qui consent, pas l'enfant qui paie. Consentement oral enregistré, veto,
+              rôles familiaux choisis par lui, et un plan si il décède en cours de projet. »
+            </p>
+          </div>
+          <div class="card">
+            <h3>L'ingénieur IA</h3>
+            <p>
+              « Un chapitre par appel est la mauvaise unité : un livre se construit par histoires.
+              Chaque phrase doit citer son passage d'enregistrement. Pas de base vectorielle
+              aujourd'hui. »
+            </p>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sujet</th>
+                <th>v1</th>
+                <th>v2</th>
+                <th>Demandé par</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Qui interviewe</td>
+                <td>Le proche (v1), puis l'IA</td>
+                <td>
+                  Un intervieweur humain (le fondateur, puis des biographes pigistes) pour les 20–30
+                  premiers livres ; formule « Duo » avec le proche testée ensuite ; IA seulement
+                  après ~30 livres
+                </td>
+                <td class="muted">Acheteuse, investisseur, éditeur</td>
+              </tr>
+              <tr>
+                <td>Déclenchement des appels</td>
+                <td>Memori compose automatiquement au créneau</td>
+                <td>
+                  L'intervieweur clique « Appeler » : appel placé par un humain, numéro fixe normal
+                  (avis juridique à confirmer) ; automate seulement pour l'IA, avec le numéro imposé
+                </td>
+                <td class="muted">Téléphonie, conformité</td>
+              </tr>
+              <tr>
+                <td>Consentement</td>
+                <td>Implicite, porté par l'acheteur</td>
+                <td>
+                  Appel d'accueil humain et enregistré avec l'aîné ; veto « hors livre » à tout
+                  moment ; rôles payeur / relecteur / lecteur choisis par l'aîné
+                </td>
+                <td class="muted">Conformité, aînée</td>
+              </tr>
+              <tr>
+                <td>Rythme</td>
+                <td>12 × 20 min fixes</td>
+                <td>8 à 12 conversations de 10 à 40 min, semaines sautables</td>
+                <td class="muted">Aînée, éditeur</td>
+              </tr>
+              <tr>
+                <td>Validation</td>
+                <td>Chapitre de la semaine, « OK / Corriger » par SMS</td>
+                <td>
+                  Récap hebdo (2–3 citations + micro-confirmations noms/dates par lien) ; page
+                  imprimée mensuelle à l'aîné ; épreuve PDF finale avec 2 tours de corrections
+                </td>
+                <td class="muted">Éditeur, IA, aînée</td>
+              </tr>
+              <tr>
+                <td>Contenu du livre</td>
+                <td>Texte + QR audio</td>
+                <td>
+                  + photos de famille, titre et dédicace, frise chronologique, exemplaires en plus,
+                  audio complet téléchargeable ; QR vers notre propre domaine
+                </td>
+                <td class="muted">Éditeur, acheteuse</td>
+              </tr>
+              <tr>
+                <td>Offre</td>
+                <td>129 / 249 / 590 €</td>
+                <td>
+                  Une seule offre à 349 € (290 € fondateurs) + exemplaires à 39 € + bon cadeau
+                </td>
+                <td class="muted">Investisseur, acheteuse, éditeur</td>
+              </tr>
+              <tr>
+                <td>Ordre de construction</td>
+                <td>Téléphonie d'abord, prévente ensuite</td>
+                <td>
+                  Bon cadeau et livraison manuelle d'abord ; on n'automatise que les goulots prouvés
+                </td>
+                <td class="muted">Investisseur, unanime</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Désaccords tranchés</h3>
+          <ul>
+            <li>
+              <b>Le proche, bon ou mauvais intervieweur ?</b> L'aînée préfère son enfant ;
+              l'acheteuse n'en a pas le temps ; l'éditeur juge les proches peu efficaces. → Un
+              professionnel par défaut, le proche en option « Duo » moins chère, à tester sur
+              demande réelle.
+            </li>
+            <li>
+              <b>Noël ou Fête des mères ?</b> → Les deux : bon cadeau de Noël comme test à bas coût,
+              Fête des mères (30 mai 2027) comme vrai test avec livre d'exemple en main.
+            </li>
+            <li>
+              <b>Architecture « prête pour le très grand trafic » vs budget de 2 000 €.</b> → Les
+              coutures (événements, files, ports, modèle de données) maintenant, car elles coûtent
+              peu tables vides ; la capacité (multi-région, réplicas, auto-hébergement LiveKit) plus
+              tard, sur seuils mesurés.
+            </li>
+          </ul>
+        </div>
+      </section>
 
       <section id="parcours">
         <span class="eyebrow">Le produit</span>
-        <h2>Le parcours en six étapes</h2>
-        <p class="muted" style="max-width: 70ch">
-          Principe repris de Mon Livre de Vie : tout est fixé d'avance et la famille n'a qu'une
-          tâche. La différence : le téléphone fixe au lieu de WhatsApp, et l'humain déplacé de
-          l'entretien vers la relecture.
-        </p>
+        <h2>Le parcours en sept étapes</h2>
         <ol class="steps">
           <li>
             <div>
-              <b>Commande, 5 minutes</b><span class="who">Un proche · portail web</span>
+              <b>Commande ou bon cadeau, 5 minutes</b
+              ><span class="who">Un proche · web mobile</span>
               <p>
-                Prix unique selon le niveau. Prénom de l'aîné, créneau d'appel hebdomadaire, 10 à 20
-                noms propres (famille, lieux), sujets à éviter.
+                Prénom de l'aîné, date cible (anniversaire, fête), 10 à 20 noms propres, sujets à
+                éviter, audition au téléphone. Bon cadeau imprimable immédiatement, partage du
+                paiement entre frères et sœurs.
               </p>
-              <p class="lifts">La liste de noms corrige la transcription dès le départ.</p>
+              <p class="lifts">Un cadeau à offrir le jour J, même si le livre arrive après.</p>
             </div>
           </li>
           <li>
             <div>
-              <b>Kit postal de bienvenue</b><span class="who">Memori · courrier</span>
+              <b>Appel d'accueil et consentement</b
+              ><span class="who">Intervieweur humain · aîné</span>
               <p>
-                Lettre et carte aimantée : « Mel vous appelle le mardi à 10 h », plus un numéro
-                gratuit pour appeler quand un souvenir revient.
+                Présentation, test du son, explication de l'enregistrement, consentement oral
+                enregistré, choix de qui relit. Si l'aîné ne peut pas consentir seul : tuteur légal.
               </p>
-              <p class="lifts">L'aîné sait qui appelle ; rien à installer.</p>
+              <p class="lifts">L'aîné est l'auteur et garde la main sur son récit.</p>
             </div>
           </li>
           <li>
             <div>
-              <b>Douze rendez-vous téléphoniques de 20 minutes</b
-              ><span class="who"
-                >Proche au téléphone (v1) puis IA qui se présente comme IA (v2)</span
-              >
+              <b>Kit postal</b><span class="who">Memori · courrier</span>
               <p>
-                Memori appelle le proche, puis l'aîné, et relie les deux téléphones : personne n'a
-                besoin d'un ordinateur. Une question à la fois, un thème par semaine, une piste
-                enregistrée par voix.
+                Lettre signée et carte aimantée : le prénom réel de l'intervieweur, le jour, et un
+                numéro fixe unique à enregistrer dans le téléphone ; une ligne « souvenirs » à
+                appeler avec un code.
               </p>
-              <p class="lifts">Plus besoin d'un intervieweur qualifié.</p>
+              <p class="lifts">On sait qui appelle : on décroche.</p>
             </div>
           </li>
           <li>
             <div>
-              <b>Le chapitre de la semaine</b><span class="who">La famille · SMS</span>
+              <b>Huit à douze conversations</b
+              ><span class="who">Intervieweur humain au téléphone (IA plus tard)</span>
               <p>
-                Brouillon généré, noms propres surlignés, deux boutons : « OK » ou « Corriger ».
+                L'intervieweur parle en premier, puis rappelle que l'appel est enregistré. 10 à 40
+                minutes selon la forme, une piste par voix, semaine sautable, « hors livre »
+                respecté sans relance.
               </p>
-              <p class="lifts">Les erreurs sont rattrapées tôt, en continu.</p>
+              <p class="lifts">Aucun appareil à installer, aucune compétence demandée.</p>
             </div>
           </li>
           <li>
             <div>
-              <b>Relecture finale</b
-              ><span class="who">Éditeur humain, 30 min à 4 h selon le niveau</span>
-              <p>Réécriture, chronologie, cohérence ; PDF validé par la famille.</p>
-              <p class="lifts">La qualité ne dépend plus de l'enregistrement.</p>
+              <b>Le récap de la semaine</b
+              ><span class="who">Famille · lien e-mail/SMS · aîné · courrier</span>
+              <p>
+                Une page courte avec deux ou trois citations exactes et des questions en un geste («
+                Tante Mimi = Michèle Le Goff ? Oui / Non »), transférable aux frères et sœurs.
+                Chaque mois, une page imprimée envoyée à l'aîné.
+              </p>
+              <p class="lifts">Les noms sont justes avant d'écrire, et chacun suit l'histoire.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Photos, plan et relecture</b><span class="who">Famille · éditeur humain</span>
+              <p>
+                10 à 30 photos téléversées, titre et dédicace. Le livre est organisé par histoires
+                et par époques, chaque phrase rattachée à son passage enregistré ; épreuve PDF,
+                jusqu'à trois relecteurs, deux tours, validation signée.
+              </p>
+              <p class="lifts">Aucun fait inventé n'arrive à l'impression.</p>
             </div>
           </li>
           <li>
             <div>
               <b>Le livre</b><span class="who">Imprimeur à la demande</span>
               <p>
-                Livre relié et une douzaine de QR codes vers des extraits audio débruités
-                (débruitage seulement pour l'écoute, jamais avant transcription).
+                Livre relié de 100 à 150 pages, photos, frise, QR codes vers des extraits de la
+                vraie voix (liens permanents sur notre domaine), audio complet téléchargeable,
+                exemplaires supplémentaires livrés à plusieurs adresses.
               </p>
-              <p class="lifts">L'audio est un bonus, pas la promesse.</p>
+              <p class="lifts">Un objet qui dure des décennies, et une voix qui reste.</p>
             </div>
           </li>
         </ol>
@@ -513,431 +706,620 @@
 
       <section id="offre">
         <span class="eyebrow">Offre et économie unitaire</span>
-        <h2>Trois niveaux, un coût dominé par l'humain et l'impression</h2>
+        <h2>Une seule offre, des coûts mesurés pendant la phase manuelle</h2>
         <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th>Niveau</th>
-                <th>Contenu</th>
-                <th>Entretiens</th>
-                <th>Livre</th>
-                <th>Coût variable*</th>
-                <th>Prix TTC</th>
+                <th>Poste (HT)</th>
+                <th>20 premiers livres, à la main</th>
+                <th>Cible outillée (après ~30 livres)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><b>Basique</b></td>
-                <td>Le fil de la vie, les grands choix, la famille</td>
-                <td class="num">2–4 h</td>
-                <td class="num">40–60 p.</td>
-                <td class="num">≈ 55 €</td>
-                <td class="num">129 €</td>
+                <td>Prix</td>
+                <td class="num">242 € (290 € TTC)</td>
+                <td class="num">291 € (349 € TTC)</td>
               </tr>
               <tr>
-                <td><b>Raconté</b></td>
-                <td>On s'attarde sur des moments de vie</td>
-                <td class="num">6–10 h</td>
-                <td class="num">70–130 p.</td>
-                <td class="num">≈ 110–120 €</td>
-                <td class="num">249 €</td>
+                <td>Intervieweur (préparation + appels)</td>
+                <td class="num">8–10 h fondateur</td>
+                <td class="num">≈ 60–90 € (pigiste) ou 3–5 € (IA)</td>
               </tr>
               <tr>
-                <td><b>Introspection</b></td>
-                <td>Sentiments, sens, on démêle</td>
-                <td class="num">12–20 h</td>
-                <td class="num">120–230 p.</td>
-                <td class="num">≈ 220–245 €</td>
-                <td class="num">590 €</td>
+                <td>Édition et relecture</td>
+                <td class="num">8–12 h fondateur</td>
+                <td class="num">≈ 60–90 € (3–4 h)</td>
+              </tr>
+              <tr>
+                <td>Impression + envoi + kit + page mensuelle</td>
+                <td class="num">≈ 45–55 €</td>
+                <td class="num">≈ 40–50 €</td>
+              </tr>
+              <tr>
+                <td>Technique (téléphonie, transcription, LLM)</td>
+                <td class="num">≈ 15–25 €</td>
+                <td class="num">≈ 10–20 €</td>
+              </tr>
+              <tr>
+                <td>Marge avant acquisition</td>
+                <td class="num">≈ 160 € + 16–22 h de travail</td>
+                <td class="num">≈ 70–180 €</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="muted" style="font-size: 14px">
-          * Estimations hors acquisition, entretiens par les proches ou par l'IA. La technique coûte
-          2 à 4 € de l'heure d'entretien (téléphonie ≈ 0,7 €, transcription ≈ 0,6 €, LLM ≈ 0,6 €, IA
-          vocale ≈ 1,5 €). Un animateur humain (≈ 21 €/h) fait passer la marge sous zéro aux prix
-          proposés : c'est une option premium, pas le cœur. Référence marché : Mon Livre de Vie à 99
-          € (WhatsApp), Tell Mel 39–219 $ (IA, pas de livre annoncé).
+        <p class="muted" style="max-width: 72ch">
+          Coût d'acquisition payant réaliste : 80 à 150 € par commande. L'offre tient si un tiers
+          des commandes ajoutent un exemplaire (39 €) et si le bouche-à-oreille familial (deuxième
+          livre pour les autres grands-parents) fait baisser le coût d'acquisition. Plus tard : «
+          Duo » à 199 € (le proche interviewe), « Signature » à 790–990 € (biographe à domicile), et
+          290–390 € HT par bénéficiaire pour les caisses de retraite, mutuelles et services d'aide à
+          domicile. Référence de prix : les biographes facturent 700 à 2 500 €, pas les applis à 99
+          €.
         </p>
       </section>
 
-      <section id="ecart">
-        <span class="eyebrow">Point de départ</span>
-        <h2>Le code actuel face à la cible</h2>
-        <p class="muted" style="max-width: 72ch">
-          Le dépôt hérite d'un prototype « appel vidéo de navigateur à navigateur » (WebRTC). La
-          direction a changé : l'aîné décroche un vrai téléphone. Le socle technique est sain et
-          testé ; une partie du métier est à remplacer.
-        </p>
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Brique</th>
-                <th>Aujourd'hui</th>
-                <th>Décision</th>
-                <th>Cible MVP</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><b>Socle</b></td>
-                <td>
-                  Monorepo, CI, tests (unitaires, intégration Postgres, e2e), infra CDK, pipelines
-                  avec retour arrière, outillage Claude
-                </td>
-                <td><span class="tag keep">garder</span></td>
-                <td>Inchangé</td>
-              </tr>
-              <tr>
-                <td><b>Identité</b></td>
-                <td>Auth0 + émetteur de test, synchronisation utilisateur</td>
-                <td><span class="tag keep">garder</span></td>
-                <td>Auth0 rétabli pour les familles</td>
-              </tr>
-              <tr>
-                <td><b>Projets</b></td>
-                <td>Projet, membres, rôles, règle d'accès (404 aux non-membres)</td>
-                <td><span class="tag adapt">adapter</span></td>
-                <td>Projet = une commande : niveau, créneau, liste de noms, statut</td>
-              </tr>
-              <tr>
-                <td><b>Appels</b></td>
-                <td>Modèle « Call » lu seulement, transcription globale</td>
-                <td><span class="tag adapt">adapter</span></td>
-                <td>Rendez-vous planifiés, enregistrements par piste, transcription par piste</td>
-              </tr>
-              <tr>
-                <td><b>Signalisation WebRTC</b></td>
-                <td>Passerelle socket.io pair à pair</td>
-                <td><span class="tag drop">retirer</span></td>
-                <td>Remplacée par LiveKit + ligne SIP</td>
-              </tr>
-              <tr>
-                <td><b>Web</b></td>
-                <td>Liste et détail de projets, page d'appel, appels API inexistants</td>
-                <td><span class="tag adapt">adapter</span></td>
-                <td>Tunnel de commande, suivi, relecture des chapitres, PDF</td>
-              </tr>
-              <tr>
-                <td><b>Modèle Ride, seed démo</b></td>
-                <td>Restes d'anciens projets</td>
-                <td><span class="tag drop">retirer</span></td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td><b>Pipeline post-appel</b></td>
-                <td>Absent</td>
-                <td><span class="tag new">créer</span></td>
-                <td>Transcription, « graphe de vie », chapitres, SMS</td>
-              </tr>
-              <tr>
-                <td><b>Livre et paiement</b></td>
-                <td>Absents</td>
-                <td><span class="tag new">créer</span></td>
-                <td>Typst → PDF A5, QR audio, impression, Stripe</td>
-              </tr>
-            </tbody>
-          </table>
+      <section id="test">
+        <span class="eyebrow">Avant de construire</span>
+        <h2>Le test à 30 jours, sous 2 000 €</h2>
+        <div class="grid3">
+          <div class="card">
+            <h3>Vendre</h3>
+            <p>
+              Domaine, page de vente avec un vrai extrait audio à côté de la page qu'il est devenu,
+              paiement Stripe, bon cadeau imprimable, garantie « remboursé si le premier appel ne
+              plaît pas ». ≈ 800 € de publicités ciblées sur les enfants d'aînés.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Livrer à la main</h3>
+            <p>
+              Un livre d'exemple réalisé avec un proche du fondateur. Les premières commandes sont
+              conduites par le fondateur ; chaque heure et chaque correction est notée.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Ouvrir un canal B2B</h3>
+            <p>
+              Deux ou trois rendez-vous avec un service d'aide à domicile, une caisse de retraite ou
+              un CCAS en Bretagne : un pilote payant présenté comme un programme de lien social.
+            </p>
+          </div>
+        </div>
+        <div class="gate">
+          <b>Décision le 20/12/2026 :</b> on continue si au moins 15 commandes viennent d'inconnus à
+          290 € ou plus, avec un coût d'acquisition ≤ 120 €. Sinon : nouvelle tentative pour la Fête
+          des mères avec le livre d'exemple en main, ou pivot vers le B2B. Budget : publicités ≈ 800
+          €, relecture juridique des CGV et du script de consentement ≈ 500–800 €, domaine et infra
+          ≤ 40 € par mois, livre d'exemple ≈ 60 €.
         </div>
       </section>
 
       <section id="archi">
         <span class="eyebrow">Architecture cible</span>
-        <h2>Tout sur AWS Paris, sauf la ligne téléphonique</h2>
+        <h2>Où sera vraiment la charge</h2>
+        <p class="muted" style="max-width: 72ch">
+          À 10 000 projets actifs, le portail reste sous 20 requêtes par seconde. La charge réelle :
+          150 à 250 appels simultanés aux créneaux du matin (300 à 500 canaux téléphoniques), les
+          quotas des fournisseurs d'IA, puis les heures d'édition. L'architecture est donc pensée
+          comme un système de travail asynchrone, piloté par des événements, avec un portail web
+          simple devant.
+        </p>
         <div class="arch">
           <div class="layer">
             <div class="lname">Canaux</div>
             <div class="boxes">
-              <div class="box ext">
-                <b>Téléphones de l'aîné et du proche</b
-                ><span>Fixe ou mobile, rien à installer</span>
-              </div>
-              <div class="box"><b>Portail famille</b><span>React sur S3 + CloudFront</span></div>
               <div class="box">
-                <b>SMS, e-mail, courrier</b><span>End User Messaging, SES, kit postal</span>
+                <b>Téléphones</b><span>Fixe ou mobile de l'aîné ; ligne souvenirs avec code</span>
+              </div>
+              <div class="box">
+                <b>Portail web mobile (PWA)</b
+                ><span>Commande, récap, photos, épreuve, back-office intervieweur et éditeur</span>
+              </div>
+              <div class="box ext">
+                <b>E-mail, SMS, courrier</b
+                ><span>SES, liens signés (pas de réponse SMS), envois postaux</span>
               </div>
             </div>
           </div>
           <div class="layer">
-            <div class="lname">Temps réel</div>
+            <div class="lname">Entrée</div>
             <div class="boxes">
-              <div class="box ext">
-                <b>Ligne SIP OVH</b
-                ><span
-                  >Numéro français, forfait illimité ; 2 canaux par appel téléphone ↔
-                  téléphone</span
-                >
-              </div>
               <div class="box">
-                <b>LiveKit + SIP</b
+                <b>Notre domaine + une distribution CloudFront</b
                 ><span
-                  >EC2 Paris ; relie deux téléphones (ou téléphone ↔ IA) ; une piste par voix</span
-                >
-              </div>
-              <div class="box">
-                <b>Intervieweur IA</b
-                ><span
-                  >LiveKit Agents ; transcription temps réel ; Claude (Bedrock UE) ; voix française
-                  lente</span
+                  >/ → S3 ; /api/v1 → ALB en HTTPS privé ; cookie HttpOnly ; CSP ; /q/:id liens
+                  permanents des QR</span
                 >
               </div>
             </div>
           </div>
           <div class="layer">
-            <div class="lname">Traitement</div>
+            <div class="lname">Voix</div>
             <div class="boxes">
-              <div class="box">
-                <b>API + workers</b><span>NestJS sur ECS Fargate, files SQS</span>
+              <div class="box ext">
+                <b>Opérateur SIP avec API</b
+                ><span
+                  >Numéros français, appels pilotés par API ; un second opérateur en secours à
+                  l'échelle</span
+                >
+              </div>
+              <div class="box ext">
+                <b>LiveKit Cloud (UE)</b
+                ><span
+                  >Pont téléphone ↔ téléphone, une piste par voix ; auto-hébergé au-delà de ~5 000
+                  h/mois</span
+                >
               </div>
               <div class="box">
+                <b>Double enregistrement</b
+                ><span
+                  >Pistes LiveKit + copie opérateur ; séance « terminée » seulement si les deux sont
+                  vérifiées</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Cœur</div>
+            <div class="boxes">
+              <div class="box">
+                <b>Monolithe modulaire NestJS</b
+                ><span
+                  >API et workers, même image ; modules qui ne se parlent que par façades ou
+                  événements</span
+                >
+              </div>
+              <div class="box">
+                <b>Outbox / inbox</b
+                ><span
+                  >Événements écrits dans la transaction ; webhooks et messages traités une seule
+                  fois</span
+                >
+              </div>
+              <div class="box">
+                <b>SQS + files d'erreur</b
+                ><span
+                  >Tâches derrière un port JobQueue ; planificateur à la minute, SKIP LOCKED,
+                  plafond d'appels</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">IA</div>
+            <div class="boxes">
+              <div class="box ext">
                 <b>Transcription</b
-                ><span>Amazon Transcribe fr-FR, 2 canaux, vocabulaire de noms</span>
+                ><span
+                  >Moteur choisi par comparaison sur de vrais appels (Speechmatics, Gladia, Voxtral,
+                  Deepgram, Transcribe)</span
+                >
+              </div>
+              <div class="box ext">
+                <b>Claude sur Bedrock UE</b
+                ><span
+                  >Haiku nettoyage, Sonnet extraction, récaps et rédaction (Opus si disponible en
+                  UE) ; citations obligatoires</span
+                >
               </div>
               <div class="box">
-                <b>Graphe de vie</b><span>RDS PostgreSQL + pgvector (Prisma 7)</span>
+                <b>Exécutions d'étapes versionnées</b
+                ><span
+                  >Clé = entrées + version de prompt + modèle ; relances sûres, évaluations dès le
+                  premier jour</span
+                >
               </div>
-              <div class="box"><b>Rédaction</b><span>Claude sur Bedrock, profils UE</span></div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Données</div>
+            <div class="boxes">
+              <div class="box">
+                <b>PostgreSQL RDS</b
+                ><span>Multi-AZ en prod, clé KMS dédiée, UUIDv7, journal d'audit</span>
+              </div>
+              <div class="box">
+                <b>Audio S3</b
+                ><span
+                  >Brut et dérivé séparés, KMS, cycle de vie, suppression par projet, liens d'écoute
+                  courts</span
+                >
+              </div>
+              <div class="box">
+                <b>Registre de faits</b
+                ><span>Noms, histoires, dates floues, chaque fait relié à son passage audio</span>
+              </div>
             </div>
           </div>
           <div class="layer">
             <div class="lname">Sortie</div>
             <div class="boxes">
-              <div class="box"><b>Livre</b><span>Typst → PDF A5, QR codes audio</span></div>
-              <div class="box ext">
-                <b>Impression</b><span>Imprimeur à la demande (devis à obtenir)</span>
+              <div class="box">
+                <b>Typst depuis JSON</b><span>PDF A5 à fonds perdus, photos, frise, QR</span>
               </div>
-              <div class="box ext"><b>Paiement</b><span>Stripe Checkout</span></div>
+              <div class="box ext">
+                <b>Imprimeur à la demande</b><span>Devis et délais de décembre à valider</span>
+              </div>
+              <div class="box ext">
+                <b>Stripe</b
+                ><span>Derrière le port PaymentGateway ; bons cadeaux, paiement partagé</span>
+              </div>
             </div>
           </div>
         </div>
-        <p class="muted" style="font-size: 14px">
-          Bordure pointillée : prestataire externe. Contraintes : l'IA annonce qu'elle est une IA
-          (AI Act art. 50, en vigueur depuis le 2/08/2026) ; appels automatisés depuis une tranche
-          de numéros réservée par l'Arcep ; consentement et information d'enregistrement à chaque
-          appel ; données hébergées en UE.
+        <p class="muted">
+          Bordure pointillée : prestataire externe, toujours derrière un port (adaptateur
+          remplaçable). Contraintes : consentement de l'aîné ; annonce d'enregistrement à chaque
+          appel ; l'IA dit qu'elle est une IA (AI Act art. 50) ; appels automatisés uniquement
+          depuis les tranches Arcep ; données en UE ; hébergement HDS seulement pour le canal
+          soin/EHPAD.
         </p>
+      </section>
+
+      <section id="choix">
+        <span class="eyebrow">Revue des choix techniques</span>
+        <h2>Garder, ajuster maintenant, plus tard sur seuil, changer</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Brique</th>
+                <th>Verdict</th>
+                <th>Pourquoi, et seuil de bascule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Monorepo, CI/CD, migrations, OIDC, retour arrière</td>
+                <td><span class="tag keep">garder</span></td>
+                <td>Déjà au niveau d'une équipe ; rien à remplacer.</td>
+              </tr>
+              <tr>
+                <td>NestJS, monolithe modulaire hexagonal</td>
+                <td><span class="tag keep">garder</span></td>
+                <td>
+                  Un module se sépare en service quand sa charge le justifie ; règle ajoutée :
+                  façades ou événements seulement.
+                </td>
+              </tr>
+              <tr>
+                <td>PostgreSQL RDS + Prisma 7</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Pool et délais d'attente configurés, Multi-AZ en prod, clé KMS dédiée. RDS Proxy
+                  et réplicas quand les workers dépassent ~100 connexions.
+                </td>
+              </tr>
+              <tr>
+                <td>Modèle de données</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Tables vides : UUIDv7, tentatives d'appel, plusieurs enregistrements et
+                  transcriptions par séance, versions de chapitres, lignes de commande,
+                  compte/organisation, rôles internes, consentements, audit.
+                </td>
+              </tr>
+              <tr>
+                <td>Deux CloudFront, pas de domaine, ALB en HTTP</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Un domaine, une distribution, ALB en HTTPS privé (VPC origin) : cookie HttpOnly,
+                  pas de CORS, IP client non falsifiable, QR permanents.
+                </td>
+              </tr>
+              <tr>
+                <td>Files SQS (prévues)</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Outbox + inbox + port JobQueue avant le premier worker ; FIFO pour la
+                  numérotation, files d'erreur partout.
+                </td>
+              </tr>
+              <tr>
+                <td>Step Functions, Temporal, EventBridge bus</td>
+                <td><span class="tag adapt">plus tard</span></td>
+                <td>
+                  Une table d'exécutions d'étapes suffit ; à revoir au-delà de ~5 étapes avec
+                  attentes humaines longues.
+                </td>
+              </tr>
+              <tr>
+                <td>pgvector</td>
+                <td><span class="tag adapt">plus tard</span></td>
+                <td>
+                  La transcription d'un livre tient dans le contexte de Claude ; à ajouter pour la
+                  recherche multi-livres.
+                </td>
+              </tr>
+              <tr>
+                <td>Ligne OVH « illimitée »</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>
+                  Limites de numéros, appels plafonnés à 1 h, pas d'API ni de webhooks : opérateur
+                  SIP piloté par API.
+                </td>
+              </tr>
+              <tr>
+                <td>LiveKit auto-hébergé sur EC2</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>
+                  LiveKit Cloud UE au départ ; mêmes API, auto-hébergement au-delà de ~5 000 h par
+                  mois.
+                </td>
+              </tr>
+              <tr>
+                <td>Amazon Transcribe par défaut</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>
+                  ≈ 1,44 $/h et non mesuré sur des voix âgées : comparaison de 5 moteurs sur de
+                  vrais appels.
+                </td>
+              </tr>
+              <tr>
+                <td>Chapitre par appel + SMS « OK »</td>
+                <td><span class="tag drop">changer</span></td>
+                <td>
+                  Livre construit par histoires ; récap et micro-confirmations par liens signés.
+                </td>
+              </tr>
+              <tr>
+                <td>Refresh token en localStorage</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>Cookie HttpOnly dès la distribution unique, plus une politique CSP.</td>
+              </tr>
+              <tr>
+                <td>Coût plancher (~150 €/mois prod + staging)</td>
+                <td><span class="tag adapt">ajuster</span></td>
+                <td>
+                  Une seule production allégée jusqu'à la décision ; staging éteint entre deux CI.
+                </td>
+              </tr>
+              <tr>
+                <td>Multi-région, réplicas, auto-scaling fin</td>
+                <td><span class="tag adapt">plus tard</span></td>
+                <td>Sur mesure : latence, appels simultanés, coût par heure d'entretien.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Les coutures posées dès maintenant</h3>
+          <p>
+            Événements de domaine et outbox · inbox d'idempotence · port JobQueue et worker · ports
+            Téléphonie, Transcription, LLM, Stockage média, Paiement, Mailer · version de prompt et
+            de modèle sur chaque production d'IA · identifiant de compte/organisation · /api/v1 et
+            contrat OpenAPI · drapeaux de fonctionnalité · identifiant de corrélation des requêtes
+            aux tâches. Passer à l'échelle devient un changement de configuration ou d'adaptateur,
+            pas une réécriture.
+          </p>
+        </div>
       </section>
 
       <section id="roadmap">
         <span class="eyebrow">Roadmap technique</span>
         <h2>Six étapes, chacune avec un critère pour continuer</h2>
         <div class="phases">
-          <article class="phase">
-            <div class="when"><b>Étape 0</b>novembre 2026<br />~1 semaine</div>
+          <div class="phase">
+            <div class="when"><b>Étape 0</b>novembre 2026<br />fait</div>
             <div>
-              <h3>Dépôt propre et staging en ligne</h3>
+              <h3>Dépôt propre</h3>
               <ul>
-                <li>Fusionner #14 (CI), #1 (Prisma 7), #3 ; fermer les PR Dependabot</li>
+                <li>CI complète, Prisma 7, modèle de domaine MVP, connexion par lien magique</li>
+              </ul>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="when"><b>Étape 1</b>nov.–déc. 2026<br />~2 semaines</div>
+            <div>
+              <h3>Vendre et poser les fondations</h3>
+              <ul>
+                <li>Domaine, page de vente, bons cadeaux et paiement Stripe ; livre d'exemple</li>
                 <li>
-                  Application Claude GitHub + secret ; AWS bootstrap,
-                  <span class="mono">MemoriShared</span>, staging déployé
+                  Refonte du modèle de données (tables vides), outbox, inbox, JobQueue, worker
                 </li>
-                <li>
-                  Retirer la signalisation WebRTC, le modèle Ride, la page d'appel et les appels API
-                  inexistants du web
-                </li>
-                <li>
-                  Nouveau modèle de données : commande, rendez-vous, enregistrement par piste,
-                  glossaire de noms, chapitre, livre
-                </li>
+                <li>Distribution unique, HTTPS privé vers l'ALB, cookie HttpOnly, CSP</li>
+                <li>Production allégée, Multi-AZ, KMS ; staging éteint entre les CI</li>
               </ul>
               <p class="gate">
-                <b>On continue si</b> la CI est verte sur main et que staging passe ses tests e2e.
+                <b>Critère :</b> ≥ 15 commandes d'inconnus à ≥ 290 € au 20/12, coût d'acquisition ≤
+                120 €.
               </p>
             </div>
-          </article>
-          <article class="phase">
-            <div class="when"><b>Étape 1</b>décembre 2026<br />~3 semaines</div>
+          </div>
+          <div class="phase">
+            <div class="when"><b>Étape 2</b>déc. 2026–janv. 2027<br />~3 semaines</div>
             <div>
-              <h3>Capture téléphonique et prévente</h3>
+              <h3>Appels menés par un humain</h3>
               <ul>
+                <li>Opérateur SIP + LiveKit Cloud UE ; bouton « Appeler » pour l'intervieweur</li>
+                <li>Appel d'accueil et consentement enregistrés ; ligne souvenirs avec code</li>
                 <li>
-                  Ligne SIP OVH + LiveKit : au créneau (ou sur un clic du proche), Memori appelle le
-                  proche puis l'aîné et relie les deux téléphones
+                  Double enregistrement vérifié ; back-office intervieweur (fiche, questions, notes)
                 </li>
-                <li>
-                  Annonce d'enregistrement, enregistrement par piste vers S3, rendez-vous planifiés
-                </li>
-                <li>Page de prévente + Stripe (149–249 €) avec un vrai chapitre en exemple</li>
+                <li>Comparaison des moteurs de transcription sur 3 vrais appels</li>
               </ul>
               <p class="gate">
-                <b>On continue si</b> au moins 10 préventes au 15/12/2026, et des enregistrements
-                exploitables sur 3 appels réels.
+                <b>Critère :</b> ≥ 90 % de premiers appels décrochés, 100 % des enregistrements
+                vérifiés.
               </p>
             </div>
-          </article>
-          <article class="phase">
-            <div class="when"><b>Étape 2</b>janvier 2027<br />~4 semaines</div>
+          </div>
+          <div class="phase">
+            <div class="when"><b>Étape 3</b>janv.–févr. 2027<br />~4 semaines</div>
             <div>
               <h3>Pipeline après l'appel</h3>
               <ul>
                 <li>
-                  Transcription par piste avec vocabulaire de noms ; comparaison de 3 moteurs sur
-                  les enregistrements réels
+                  Exécutions d'étapes versionnées ; registre de noms, d'histoires et de faits cités
                 </li>
-                <li>
-                  Graphe de vie (personnes, lieux, dates, épisodes) et questions de relance pour
-                  l'appel suivant
-                </li>
-                <li>Chapitre de la semaine rédigé par Claude, validation par SMS à deux boutons</li>
+                <li>Récap hebdo et micro-confirmations ; page mensuelle imprimée pour l'aîné</li>
+                <li>Banc d'évaluation : 5 séances annotées, contrôles automatiques en CI</li>
               </ul>
               <p class="gate">
-                <b>On continue si</b> les familles valident sans correction au moins 70 % des
-                chapitres, et si les erreurs de noms restent rares grâce au glossaire.
+                <b>Critère :</b> &lt; 2 % de phrases non sourcées, minutes d'édition par page en
+                baisse.
               </p>
             </div>
-          </article>
-          <article class="phase">
-            <div class="when"><b>Étape 3</b>février 2027<br />~3 semaines</div>
+          </div>
+          <div class="phase">
+            <div class="when"><b>Étape 4</b>févr.–mars 2027<br />~4 semaines</div>
             <div>
               <h3>Le livre</h3>
               <ul>
+                <li>Photos, plan par histoires, rédaction citée et passe de cohérence</li>
                 <li>
-                  Mise en page Typst (A5, fonds perdus), QR codes vers des extraits audio débruités
+                  Outil d'édition, épreuve PDF multi-relecteurs, Typst depuis JSON, QR permanents
                 </li>
-                <li>Outil de relecture pour l'éditeur humain, PDF validé par la famille</li>
-                <li>
-                  Partenaire d'impression et d'envoi ; premiers livres livrés aux clients de la
-                  prévente
-                </li>
+                <li>Imprimeur, exemplaires supplémentaires, envois à plusieurs adresses</li>
               </ul>
               <p class="gate">
-                <b>On continue si</b> les premiers livres sont livrés et que la satisfaction des
-                familles justifie le prix.
+                <b>Critère :</b> 10 livres livrés, « ça sonne comme lui » ≥ 8/10, zéro fait inventé
+                imprimé.
               </p>
             </div>
-          </article>
-          <article class="phase">
-            <div class="when"><b>Étape 4</b>mars 2027<br />~4 semaines</div>
+          </div>
+          <div class="phase">
+            <div class="when"><b>Étape 5</b>avril–mai 2027</div>
+            <div>
+              <h3>Fête des mères, B2B, offre Duo</h3>
+              <ul>
+                <li>Campagne Fête des mères (30 mai) avec livres réels ; pilote payant B2B</li>
+                <li>Test de l'offre Duo ; recrutement de biographes pigistes</li>
+                <li>Pile téléphonie dans sa propre pile CDK, traces OpenTelemetry</li>
+              </ul>
+              <p class="gate">
+                <b>Critère :</b> coût d'acquisition &lt; marge par livre sur un canal reproductible.
+              </p>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="when"><b>Étape 6</b>après ~30 livres</div>
             <div>
               <h3>Pilote de l'intervieweur IA</h3>
               <ul>
                 <li>
-                  LiveKit Agents : transcription temps réel, Claude, voix française lente, fin de
-                  tour longue (1,2–2 s)
+                  D'abord en appel entrant (l'aîné appelle) ; sortant depuis le numéro Arcep imprimé
+                  sur la carte
                 </li>
                 <li>
-                  Annonce « je suis une IA », numéro dans la tranche Arcep, numéro gratuit entrant
-                </li>
-                <li>Pilote de 4 semaines avec 5 aînés</li>
-              </ul>
-              <p class="gate">
-                <b>On arrête l'IA</b> si moins de 60 % des appels vont au bout, ou moins de 8
-                minutes de récit utilisable par appel. Le service reste alors mené par les proches.
-              </p>
-            </div>
-          </article>
-          <article class="phase">
-            <div class="when"><b>Étape 5</b>avril 2027 et après</div>
-            <div>
-              <h3>Qualité, coûts, distribution</h3>
-              <ul>
-                <li>
-                  Évaluations continues (récit utilisable par appel, erreurs de noms, coût par
-                  livre), tableaux de bord d'exploitation
-                </li>
-                <li>Trois niveaux d'offre, option animateur premium</li>
-                <li>
-                  Espace B2B pour financeurs : caisses de retraite, services d'aide à domicile,
-                  soins palliatifs
+                  Annonce « je suis une IA », protocole de détresse, alimenté par le registre de
+                  faits
                 </li>
               </ul>
               <p class="gate">
-                <b>Objectif</b> : coût d'acquisition inférieur à la marge par livre, sur un canal
-                reproductible.
+                <b>Critère :</b> ≥ 80 % atteignent la 8e conversation, ≥ 10 min de récit utile par
+                appel, ≥ 70 % des aînés « attendent l'appel ».
               </p>
             </div>
-          </article>
+          </div>
         </div>
       </section>
 
       <section id="risques">
         <span class="eyebrow">Risques</span>
-        <h2>Ce qui peut faire échouer le MVP</h2>
+        <h2>Ce qui peut encore faire échouer le projet</h2>
         <div class="card">
           <div class="risk">
-            <b>Tell Mel ou Storyworth se lancent en France</b
+            <b>Les inconnus n'achètent pas à ce prix</b
+            ><span>Test à 30 jours avant toute construction lourde ; pivot B2B prêt.</span>
+          </div>
+          <div class="risk">
+            <b>Le temps du fondateur (16–22 h par livre au début)</b
             ><span
-              >La différence tient au français natif, au livre imprimé et au kit postal : vendre
-              vite, apprendre des premiers clients.</span
+              >Plafonner à 20 livres manuels ; mesurer ; outiller d'abord l'édition, qui coûte le
+              plus.</span
             >
           </div>
           <div class="risk">
-            <b>L'IA ne convient pas aux aînés</b
+            <b>Projets interrompus (maladie, décès, appels manqués : 15–30 %)</b
             ><span
-              >Malentendants, débit lent, accents : le pilote de l'étape 4 tranche ; le service par
-              les proches reste viable sans IA.</span
+              >Livre partiel prévu au contrat, contact désigné par l'aîné, semaines sautables.</span
             >
           </div>
           <div class="risk">
-            <b>Acquisition trop chère</b
+            <b>Erreurs dans un objet permanent</b
             ><span
-              >Achat cadeau saisonnier (Noël, anniversaires) : tester la prévente avant de
-              construire le reste.</span
+              >Citations obligatoires, micro-confirmations, épreuve signée, zéro fait inventé comme
+              critère.</span
             >
           </div>
           <div class="risk">
-            <b>Transcription des voix âgées au téléphone</b
+            <b>Peur des arnaques, audition au téléphone</b
             ><span
-              >Aucun benchmark public en français : mesurer sur les enregistrements réels dès
-              l'étape 1.</span
+              >Voix humaine d'abord, numéro unique enregistré, test du son à l'accueil, débit
+              lent.</span
             >
           </div>
           <div class="risk">
-            <b>Données personnelles</b
+            <b>Tell Mel, Storyworth ou Memorygram arrivent en France</b
             ><span
-              >Récits de vie = données de santé implicites : consentement explicite, AIPD,
-              hébergement UE, politique de suppression.</span
+              >Se battre sur l'humain, le livre, la confiance et le B2B local, pas sur la
+              technologie.</span
             >
+          </div>
+          <div class="risk">
+            <b>Décembre : impression et envoi saturés</b
+            ><span>Bon cadeau le jour J, livraison promise après la période des fêtes.</span>
           </div>
         </div>
       </section>
 
       <section id="decisions">
-        <span class="eyebrow">À trancher</span>
+        <span class="eyebrow">À trancher par le fondateur</span>
         <h2>Décisions ouvertes</h2>
-        <div class="grid3">
+        <div class="grid2">
           <div class="card">
             <h3>Nom et domaine</h3>
-            <p class="muted">Memori, ou un nom qui évoque le téléphone et le livre.</p>
-          </div>
-          <div class="card">
-            <h3>Offre de lancement</h3>
-            <p class="muted">
-              Commencer par un seul niveau (Raconté, 249 €) pour simplifier la prévente.
+            <p>
+              À acheter maintenant : les QR imprimés pointeront vers ce domaine pendant des
+              décennies.
             </p>
           </div>
           <div class="card">
-            <h3>Imprimeur</h3>
-            <p class="muted">Trois devis réels pour un exemplaire relié de 100–150 pages.</p>
-          </div>
-          <div class="card">
-            <h3>Auth0 ou plus simple</h3>
-            <p class="muted">
-              Le tenant est bloqué : le rétablir ou passer à une connexion par lien magique.
+            <h3>Qui interviewe les premiers livres</h3>
+            <p>
+              Le fondateur seul (soirs et week-ends), ou un biographe pigiste rémunéré dès le
+              départ.
             </p>
           </div>
           <div class="card">
-            <h3>Statut juridique</h3>
-            <p class="muted">
-              Micro-entreprise pour la prévente ; contrat de travail à relire (exclusivité,
-              propriété intellectuelle).
+            <h3>Opérateur téléphonique</h3>
+            <p>
+              Fournisseur SIP avec API et numéros français ; vérifier la tranche Arcep pour l'IA et
+              le prix à la minute.
             </p>
           </div>
           <div class="card">
-            <h3>Compte de développement</h3>
-            <p class="muted">Suite du projet uniquement sur le compte Claude personnel.</p>
+            <h3>Prix de lancement</h3>
+            <p>
+              349 € (290 € pour 20 fondateurs), exemplaire à 39 € ; garantie après le premier appel.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Budget juridique</h3>
+            <p>
+              500–800 € de relecture des CGV, du script de consentement et de l'AIPD : le meilleur
+              usage du budget.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Statut et contrat de travail</h3>
+            <p>
+              Micro-entreprise pour la prévente ; relire les clauses d'exclusivité et de propriété
+              intellectuelle.
+            </p>
           </div>
         </div>
       </section>
 
       <footer>
-        Sources : études de marché, de coûts et d'architecture réalisées en octobre–novembre 2026
-        (notes dans <span class="mono">research_notes/</span>). Les coûts sont des estimations ; les
-        prix d'impression et de transcription restent à confirmer par devis et mesures.
+        Sources : revue d'un conseil de huit profils le 7 novembre 2026 (notes et sources détaillées
+        dans le dépôt, <span class="mono">docs/council/</span>), études de marché, de coûts et
+        d'architecture d'octobre–novembre 2026. Les coûts sont des estimations à confirmer par devis
+        et mesures pendant la phase manuelle.
       </footer>
     </div>
   </body>
