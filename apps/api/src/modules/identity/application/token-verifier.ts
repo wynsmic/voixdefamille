@@ -17,7 +17,7 @@ export class InvalidTokenError extends Error {}
 /**
  * Verifies RS256 access tokens from Auth0 (JWKS) and, outside production,
  * from the test issuer used by local dev, CI and staging e2e.
- * Shared by the HTTP guard and the WebSocket gateway.
+ * Used by the HTTP guard.
  */
 @Injectable()
 export class TokenVerifier {

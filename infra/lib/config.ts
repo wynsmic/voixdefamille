@@ -9,7 +9,7 @@ export interface EnvConfig {
     deletionProtection: boolean;
     multiAz: boolean;
   };
-  /** One task until the signaling gateway gets a shared (Redis) adapter. */
+  /** API tasks (one is enough for the MVP). */
   desiredCount: number;
   /** Staging accepts tokens from the e2e test issuer; production never does. */
   allowTestIssuer: boolean;

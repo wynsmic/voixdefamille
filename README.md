@@ -4,7 +4,7 @@ Life stories captured over the phone, turned into a family book.
 
 |            |                                                                |
 | ---------- | -------------------------------------------------------------- |
-| `apps/api` | NestJS API (HTTP + WebSocket signaling), Prisma/PostgreSQL     |
+| `apps/api` | NestJS API, Prisma/PostgreSQL                                  |
 | `apps/web` | React + Vite web app for families                              |
 | `e2e`      | Playwright end-to-end tests (local, staging, production smoke) |
 | `infra`    | AWS CDK: ECS Fargate, RDS, S3/CloudFront, alarms               |

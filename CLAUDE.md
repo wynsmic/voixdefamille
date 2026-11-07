@@ -12,7 +12,7 @@ monitor production. Humans approve production deploys.
 
 | Path       | What                                                     | Stack                                              |
 | ---------- | -------------------------------------------------------- | -------------------------------------------------- |
-| `apps/api` | HTTP + WebSocket API                                     | NestJS 11, Prisma 6, PostgreSQL, hexagonal modules |
+| `apps/api` | HTTP API                                                 | NestJS 11, Prisma 7, PostgreSQL, hexagonal modules |
 | `apps/web` | Family web app (SPA)                                     | React 18, Vite, MUI, Redux Toolkit                 |
 | `e2e`      | End-to-end tests (local, staging, prod smoke)            | Playwright                                         |
 | `infra`    | AWS (eu-west-3): ECS Fargate, RDS, S3/CloudFront, alarms | CDK v2                                             |
@@ -40,7 +40,7 @@ npm run db:drift --workspace apps/api    # schema.prisma vs migrations (needs SH
 
 - Every project-scoped read/write goes through `ProjectsService` / `ProjectAccessPolicy`.
   Non-members get **404**, never 403, so ids cannot be probed. Add an integration test for every new endpoint proving another user is denied.
-- Identity comes from the verified token (`CurrentPrincipal`) — never from the request body or a socket payload.
+- Identity comes from the verified token (`CurrentPrincipal`) — never from the request body.
 - Never log tokens, `Authorization` headers, request or response bodies, transcripts or phone numbers.
 - The test token issuer (`AUTH_TEST_PUBLIC_KEY`) must never reach production (enforced by config validation and an infra test — keep both).
 - Never read or print `.env*`, `*.pem`, `*.key`, `apps/api/config/*`. Never commit secrets.

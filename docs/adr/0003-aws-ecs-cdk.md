@@ -14,4 +14,4 @@ e2e suite; production promotes the same image after human approval and runs smok
 back automatically on failure. Claude gets a read-only ops role for monitoring.
 
 Trade-offs: no NAT gateway (tasks in public subnets, locked down by security groups) to keep costs
-low; one API task until WebSocket state is shared.
+low; one API task for the MVP.

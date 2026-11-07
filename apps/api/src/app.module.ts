@@ -7,7 +7,6 @@ import { CallsModule } from './modules/calls/calls.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ProjectsModule } from './modules/projects/projects.module';
-import { SignalingModule } from './modules/signaling/signaling.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { DomainErrorFilter } from './shared/http/domain-error.filter';
 
@@ -46,7 +45,6 @@ export class AppModule {
         IdentityModule,
         ProjectsModule,
         CallsModule,
-        SignalingModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
     };

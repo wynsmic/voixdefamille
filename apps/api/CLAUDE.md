@@ -17,7 +17,6 @@ src/
     adapters/http/   controllers + DTOs (class-validator)
     adapters/persistence/  Prisma repositories implementing the ports
     <name>.module.ts wires ports to adapters
-  modules/signaling/ socket.io gateway (WebRTC signaling), authenticated at handshake
 ```
 
 ## Adding behavior

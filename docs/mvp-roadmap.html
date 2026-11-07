@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Memori — MVP et roadmap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      /* Layout: single-column product brief, sticky section nav; a book-like reading measure for prose, wider tables. */
+      :root {
+        --bg: #f3f4f7;
+        --paper: #ffffff;
+        --ink: #18202e;
+        --muted: #5a6475;
+        --line: #d9dde5;
+        --sunk: #eceef3;
+        --accent: #2f4b8f;
+        --accent-soft: #e3e9f7;
+        --good: #2c7a50;
+        --warn: #a4670f;
+        --bad: #a53b31;
+        --f-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+        --f-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --f-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #11151d;
+          --paper: #181e29;
+          --ink: #e6e9ef;
+          --muted: #9aa4b4;
+          --line: #2b3442;
+          --sunk: #1e2532;
+          --accent: #8fa9ec;
+          --accent-soft: #232f4a;
+          --good: #63c08a;
+          --warn: #e2a54e;
+          --bad: #e27b70;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #11151d;
+        --paper: #181e29;
+        --ink: #e6e9ef;
+        --muted: #9aa4b4;
+        --line: #2b3442;
+        --sunk: #1e2532;
+        --accent: #8fa9ec;
+        --accent-soft: #232f4a;
+        --good: #63c08a;
+        --warn: #e2a54e;
+        --bad: #e27b70;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.6 var(--f-body);
+      }
+      a {
+        color: var(--accent);
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding-inline: clamp(16px, 4vw, 40px);
+        padding-block: 40px 80px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--f-display);
+        font-weight: 600;
+        line-height: 1.2;
+        text-wrap: balance;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+      }
+      h2 {
+        font-size: 28px;
+        margin-bottom: 6px;
+      }
+      h3 {
+        font-size: 19px;
+      }
+      p {
+        margin: 0;
+      }
+      .eyebrow {
+        font: 500 12px/1 var(--f-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lede {
+        font-size: 19px;
+        max-width: 62ch;
+        color: var(--ink);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .mono {
+        font-family: var(--f-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      header.hero {
+        display: grid;
+        gap: 16px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+      .promise {
+        font-family: var(--f-display);
+        font-size: clamp(22px, 3vw, 28px);
+        font-style: italic;
+        color: var(--accent);
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font: 500 12.5px/1 var(--f-mono);
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper);
+      }
+
+      nav.toc {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        background: var(--bg);
+        display: flex;
+        gap: 4px 16px;
+        flex-wrap: wrap;
+        padding-block: 12px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      nav.toc a {
+        text-decoration: none;
+        color: var(--muted);
+      }
+      nav.toc a:hover,
+      nav.toc a:focus-visible {
+        color: var(--accent);
+      }
+
+      section {
+        padding-block: 36px 8px;
+        scroll-margin-top: 56px;
+        display: grid;
+        gap: 18px;
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px 20px;
+        min-width: 0;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 14px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 14px;
+      }
+
+      ol.steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+        counter-reset: s;
+      }
+      ol.steps li {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 14px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        counter-increment: s;
+      }
+      ol.steps li::before {
+        content: counter(s);
+        font: 600 22px/1 var(--f-display);
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        height: 44px;
+      }
+      ol.steps b {
+        display: block;
+      }
+      .who {
+        font: 500 12px/1.4 var(--f-mono);
+        color: var(--muted);
+      }
+      .lifts {
+        font-size: 14px;
+        color: var(--good);
+        margin-top: 4px;
+      }
+
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        background: var(--paper);
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font: 500 12px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        background: var(--sunk);
+      }
+      td.num {
+        font-family: var(--f-mono);
+        white-space: nowrap;
+      }
+      .tag {
+        display: inline-block;
+        font: 500 11.5px/1 var(--f-mono);
+        padding: 4px 7px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      .keep {
+        background: color-mix(in oklab, var(--good) 16%, var(--paper));
+        color: var(--good);
+      }
+      .adapt {
+        background: color-mix(in oklab, var(--warn) 16%, var(--paper));
+        color: var(--warn);
+      }
+      .drop {
+        background: color-mix(in oklab, var(--bad) 14%, var(--paper));
+        color: var(--bad);
+      }
+      .new {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .arch {
+        display: grid;
+        gap: 10px;
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 12px;
+      }
+      .lname {
+        font: 500 12px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        border-right: 2px solid var(--accent);
+        padding: 10px 10px 10px 0;
+        text-align: right;
+      }
+      .boxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+        gap: 8px;
+      }
+      .box {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 9px 11px;
+        font-size: 14px;
+      }
+      .box b {
+        display: block;
+        font-size: 14.5px;
+      }
+      .box span {
+        color: var(--muted);
+      }
+      .box.ext {
+        border-style: dashed;
+      }
+      @media (max-width: 620px) {
+        .layer {
+          grid-template-columns: 1fr;
+        }
+        .lname {
+          border-right: 0;
+          border-bottom: 2px solid var(--accent);
+          text-align: left;
+          padding: 0 0 4px;
+        }
+      }
+
+      .phases {
+        display: grid;
+        gap: 14px;
+      }
+      .phase {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 18px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--accent);
+        border-radius: 8px;
+        padding: 18px 20px;
+      }
+      .phase .when {
+        font: 500 13px/1.4 var(--f-mono);
+        color: var(--muted);
+      }
+      .phase .when b {
+        display: block;
+        font: 600 22px/1.1 var(--f-display);
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .phase ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+      .gate {
+        margin-top: 10px;
+        font-size: 14.5px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: var(--sunk);
+      }
+      .gate b {
+        color: var(--accent);
+      }
+      @media (max-width: 700px) {
+        .phase {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .risk {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .risk:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 620px) {
+        .risk {
+          grid-template-columns: 1fr;
+        }
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <span class="eyebrow">Memori · document produit · 6 novembre 2026</span>
+        <h1>Le MVP Memori et la roadmap technique</h1>
+        <p class="promise">« On appelle, il raconte, vous recevez le livre. »</p>
+        <p class="lede">
+          Une biographie familiale construite au téléphone : l'aîné n'a qu'à décrocher. Douze
+          rendez-vous de vingt minutes, menés d'abord par un proche puis par une IA, deviennent un
+          livre relié avec la voix en QR codes. La famille ne fait que valider chaque chapitre par
+          SMS.
+        </p>
+        <div class="facts">
+          <span class="chip">Cible : aînés sans smartphone, capacités réduites</span>
+          <span class="chip">Acheteur : enfants 45–65 ans</span>
+          <span class="chip">Prix : 129 / 249 / 590 € TTC</span>
+          <span class="chip">Capital de test : &lt; 2 000 €</span>
+          <span class="chip">Infra : AWS Paris</span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Sommaire">
+        <a href="#parcours">Parcours</a><a href="#offre">Offre</a
+        ><a href="#ecart">Code actuel vs cible</a><a href="#archi">Architecture</a
+        ><a href="#roadmap">Roadmap</a><a href="#risques">Risques</a
+        ><a href="#decisions">Décisions</a>
+      </nav>
+
+      <section id="parcours">
+        <span class="eyebrow">Le produit</span>
+        <h2>Le parcours en six étapes</h2>
+        <p class="muted" style="max-width: 70ch">
+          Principe repris de Mon Livre de Vie : tout est fixé d'avance et la famille n'a qu'une
+          tâche. La différence : le téléphone fixe au lieu de WhatsApp, et l'humain déplacé de
+          l'entretien vers la relecture.
+        </p>
+        <ol class="steps">
+          <li>
+            <div>
+              <b>Commande, 5 minutes</b><span class="who">Un proche · portail web</span>
+              <p>
+                Prix unique selon le niveau. Prénom de l'aîné, créneau d'appel hebdomadaire, 10 à 20
+                noms propres (famille, lieux), sujets à éviter.
+              </p>
+              <p class="lifts">La liste de noms corrige la transcription dès le départ.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Kit postal de bienvenue</b><span class="who">Memori · courrier</span>
+              <p>
+                Lettre et carte aimantée : « Mel vous appelle le mardi à 10 h », plus un numéro
+                gratuit pour appeler quand un souvenir revient.
+              </p>
+              <p class="lifts">L'aîné sait qui appelle ; rien à installer.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Douze rendez-vous téléphoniques de 20 minutes</b
+              ><span class="who"
+                >Proche au téléphone (v1) puis IA qui se présente comme IA (v2)</span
+              >
+              <p>
+                Memori appelle le proche, puis l'aîné, et relie les deux téléphones : personne n'a
+                besoin d'un ordinateur. Une question à la fois, un thème par semaine, une piste
+                enregistrée par voix.
+              </p>
+              <p class="lifts">Plus besoin d'un intervieweur qualifié.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Le chapitre de la semaine</b><span class="who">La famille · SMS</span>
+              <p>
+                Brouillon généré, noms propres surlignés, deux boutons : « OK » ou « Corriger ».
+              </p>
+              <p class="lifts">Les erreurs sont rattrapées tôt, en continu.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Relecture finale</b
+              ><span class="who">Éditeur humain, 30 min à 4 h selon le niveau</span>
+              <p>Réécriture, chronologie, cohérence ; PDF validé par la famille.</p>
+              <p class="lifts">La qualité ne dépend plus de l'enregistrement.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <b>Le livre</b><span class="who">Imprimeur à la demande</span>
+              <p>
+                Livre relié et une douzaine de QR codes vers des extraits audio débruités
+                (débruitage seulement pour l'écoute, jamais avant transcription).
+              </p>
+              <p class="lifts">L'audio est un bonus, pas la promesse.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="offre">
+        <span class="eyebrow">Offre et économie unitaire</span>
+        <h2>Trois niveaux, un coût dominé par l'humain et l'impression</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Niveau</th>
+                <th>Contenu</th>
+                <th>Entretiens</th>
+                <th>Livre</th>
+                <th>Coût variable*</th>
+                <th>Prix TTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Basique</b></td>
+                <td>Le fil de la vie, les grands choix, la famille</td>
+                <td class="num">2–4 h</td>
+                <td class="num">40–60 p.</td>
+                <td class="num">≈ 55 €</td>
+                <td class="num">129 €</td>
+              </tr>
+              <tr>
+                <td><b>Raconté</b></td>
+                <td>On s'attarde sur des moments de vie</td>
+                <td class="num">6–10 h</td>
+                <td class="num">70–130 p.</td>
+                <td class="num">≈ 110–120 €</td>
+                <td class="num">249 €</td>
+              </tr>
+              <tr>
+                <td><b>Introspection</b></td>
+                <td>Sentiments, sens, on démêle</td>
+                <td class="num">12–20 h</td>
+                <td class="num">120–230 p.</td>
+                <td class="num">≈ 220–245 €</td>
+                <td class="num">590 €</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size: 14px">
+          * Estimations hors acquisition, entretiens par les proches ou par l'IA. La technique coûte
+          2 à 4 € de l'heure d'entretien (téléphonie ≈ 0,7 €, transcription ≈ 0,6 €, LLM ≈ 0,6 €, IA
+          vocale ≈ 1,5 €). Un animateur humain (≈ 21 €/h) fait passer la marge sous zéro aux prix
+          proposés : c'est une option premium, pas le cœur. Référence marché : Mon Livre de Vie à 99
+          € (WhatsApp), Tell Mel 39–219 $ (IA, pas de livre annoncé).
+        </p>
+      </section>
+
+      <section id="ecart">
+        <span class="eyebrow">Point de départ</span>
+        <h2>Le code actuel face à la cible</h2>
+        <p class="muted" style="max-width: 72ch">
+          Le dépôt hérite d'un prototype « appel vidéo de navigateur à navigateur » (WebRTC). La
+          direction a changé : l'aîné décroche un vrai téléphone. Le socle technique est sain et
+          testé ; une partie du métier est à remplacer.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Brique</th>
+                <th>Aujourd'hui</th>
+                <th>Décision</th>
+                <th>Cible MVP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Socle</b></td>
+                <td>
+                  Monorepo, CI, tests (unitaires, intégration Postgres, e2e), infra CDK, pipelines
+                  avec retour arrière, outillage Claude
+                </td>
+                <td><span class="tag keep">garder</span></td>
+                <td>Inchangé</td>
+              </tr>
+              <tr>
+                <td><b>Identité</b></td>
+                <td>Auth0 + émetteur de test, synchronisation utilisateur</td>
+                <td><span class="tag keep">garder</span></td>
+                <td>Auth0 rétabli pour les familles</td>
+              </tr>
+              <tr>
+                <td><b>Projets</b></td>
+                <td>Projet, membres, rôles, règle d'accès (404 aux non-membres)</td>
+                <td><span class="tag adapt">adapter</span></td>
+                <td>Projet = une commande : niveau, créneau, liste de noms, statut</td>
+              </tr>
+              <tr>
+                <td><b>Appels</b></td>
+                <td>Modèle « Call » lu seulement, transcription globale</td>
+                <td><span class="tag adapt">adapter</span></td>
+                <td>Rendez-vous planifiés, enregistrements par piste, transcription par piste</td>
+              </tr>
+              <tr>
+                <td><b>Signalisation WebRTC</b></td>
+                <td>Passerelle socket.io pair à pair</td>
+                <td><span class="tag drop">retirer</span></td>
+                <td>Remplacée par LiveKit + ligne SIP</td>
+              </tr>
+              <tr>
+                <td><b>Web</b></td>
+                <td>Liste et détail de projets, page d'appel, appels API inexistants</td>
+                <td><span class="tag adapt">adapter</span></td>
+                <td>Tunnel de commande, suivi, relecture des chapitres, PDF</td>
+              </tr>
+              <tr>
+                <td><b>Modèle Ride, seed démo</b></td>
+                <td>Restes d'anciens projets</td>
+                <td><span class="tag drop">retirer</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><b>Pipeline post-appel</b></td>
+                <td>Absent</td>
+                <td><span class="tag new">créer</span></td>
+                <td>Transcription, « graphe de vie », chapitres, SMS</td>
+              </tr>
+              <tr>
+                <td><b>Livre et paiement</b></td>
+                <td>Absents</td>
+                <td><span class="tag new">créer</span></td>
+                <td>Typst → PDF A5, QR audio, impression, Stripe</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="archi">
+        <span class="eyebrow">Architecture cible</span>
+        <h2>Tout sur AWS Paris, sauf la ligne téléphonique</h2>
+        <div class="arch">
+          <div class="layer">
+            <div class="lname">Canaux</div>
+            <div class="boxes">
+              <div class="box ext">
+                <b>Téléphones de l'aîné et du proche</b
+                ><span>Fixe ou mobile, rien à installer</span>
+              </div>
+              <div class="box"><b>Portail famille</b><span>React sur S3 + CloudFront</span></div>
+              <div class="box">
+                <b>SMS, e-mail, courrier</b><span>End User Messaging, SES, kit postal</span>
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Temps réel</div>
+            <div class="boxes">
+              <div class="box ext">
+                <b>Ligne SIP OVH</b
+                ><span
+                  >Numéro français, forfait illimité ; 2 canaux par appel téléphone ↔
+                  téléphone</span
+                >
+              </div>
+              <div class="box">
+                <b>LiveKit + SIP</b
+                ><span
+                  >EC2 Paris ; relie deux téléphones (ou téléphone ↔ IA) ; une piste par voix</span
+                >
+              </div>
+              <div class="box">
+                <b>Intervieweur IA</b
+                ><span
+                  >LiveKit Agents ; transcription temps réel ; Claude (Bedrock UE) ; voix française
+                  lente</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Traitement</div>
+            <div class="boxes">
+              <div class="box">
+                <b>API + workers</b><span>NestJS sur ECS Fargate, files SQS</span>
+              </div>
+              <div class="box">
+                <b>Transcription</b
+                ><span>Amazon Transcribe fr-FR, 2 canaux, vocabulaire de noms</span>
+              </div>
+              <div class="box">
+                <b>Graphe de vie</b><span>RDS PostgreSQL + pgvector (Prisma 7)</span>
+              </div>
+              <div class="box"><b>Rédaction</b><span>Claude sur Bedrock, profils UE</span></div>
+            </div>
+          </div>
+          <div class="layer">
+            <div class="lname">Sortie</div>
+            <div class="boxes">
+              <div class="box"><b>Livre</b><span>Typst → PDF A5, QR codes audio</span></div>
+              <div class="box ext">
+                <b>Impression</b><span>Imprimeur à la demande (devis à obtenir)</span>
+              </div>
+              <div class="box ext"><b>Paiement</b><span>Stripe Checkout</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="muted" style="font-size: 14px">
+          Bordure pointillée : prestataire externe. Contraintes : l'IA annonce qu'elle est une IA
+          (AI Act art. 50, en vigueur depuis le 2/08/2026) ; appels automatisés depuis une tranche
+          de numéros réservée par l'Arcep ; consentement et information d'enregistrement à chaque
+          appel ; données hébergées en UE.
+        </p>
+      </section>
+
+      <section id="roadmap">
+        <span class="eyebrow">Roadmap technique</span>
+        <h2>Six étapes, chacune avec un critère pour continuer</h2>
+        <div class="phases">
+          <article class="phase">
+            <div class="when"><b>Étape 0</b>novembre 2026<br />~1 semaine</div>
+            <div>
+              <h3>Dépôt propre et staging en ligne</h3>
+              <ul>
+                <li>Fusionner #14 (CI), #1 (Prisma 7), #3 ; fermer les PR Dependabot</li>
+                <li>
+                  Application Claude GitHub + secret ; AWS bootstrap,
+                  <span class="mono">MemoriShared</span>, staging déployé
+                </li>
+                <li>
+                  Retirer la signalisation WebRTC, le modèle Ride, la page d'appel et les appels API
+                  inexistants du web
+                </li>
+                <li>
+                  Nouveau modèle de données : commande, rendez-vous, enregistrement par piste,
+                  glossaire de noms, chapitre, livre
+                </li>
+              </ul>
+              <p class="gate">
+                <b>On continue si</b> la CI est verte sur main et que staging passe ses tests e2e.
+              </p>
+            </div>
+          </article>
+          <article class="phase">
+            <div class="when"><b>Étape 1</b>décembre 2026<br />~3 semaines</div>
+            <div>
+              <h3>Capture téléphonique et prévente</h3>
+              <ul>
+                <li>
+                  Ligne SIP OVH + LiveKit : au créneau (ou sur un clic du proche), Memori appelle le
+                  proche puis l'aîné et relie les deux téléphones
+                </li>
+                <li>
+                  Annonce d'enregistrement, enregistrement par piste vers S3, rendez-vous planifiés
+                </li>
+                <li>Page de prévente + Stripe (149–249 €) avec un vrai chapitre en exemple</li>
+              </ul>
+              <p class="gate">
+                <b>On continue si</b> au moins 10 préventes au 15/12/2026, et des enregistrements
+                exploitables sur 3 appels réels.
+              </p>
+            </div>
+          </article>
+          <article class="phase">
+            <div class="when"><b>Étape 2</b>janvier 2027<br />~4 semaines</div>
+            <div>
+              <h3>Pipeline après l'appel</h3>
+              <ul>
+                <li>
+                  Transcription par piste avec vocabulaire de noms ; comparaison de 3 moteurs sur
+                  les enregistrements réels
+                </li>
+                <li>
+                  Graphe de vie (personnes, lieux, dates, épisodes) et questions de relance pour
+                  l'appel suivant
+                </li>
+                <li>Chapitre de la semaine rédigé par Claude, validation par SMS à deux boutons</li>
+              </ul>
+              <p class="gate">
+                <b>On continue si</b> les familles valident sans correction au moins 70 % des
+                chapitres, et si les erreurs de noms restent rares grâce au glossaire.
+              </p>
+            </div>
+          </article>
+          <article class="phase">
+            <div class="when"><b>Étape 3</b>février 2027<br />~3 semaines</div>
+            <div>
+              <h3>Le livre</h3>
+              <ul>
+                <li>
+                  Mise en page Typst (A5, fonds perdus), QR codes vers des extraits audio débruités
+                </li>
+                <li>Outil de relecture pour l'éditeur humain, PDF validé par la famille</li>
+                <li>
+                  Partenaire d'impression et d'envoi ; premiers livres livrés aux clients de la
+                  prévente
+                </li>
+              </ul>
+              <p class="gate">
+                <b>On continue si</b> les premiers livres sont livrés et que la satisfaction des
+                familles justifie le prix.
+              </p>
+            </div>
+          </article>
+          <article class="phase">
+            <div class="when"><b>Étape 4</b>mars 2027<br />~4 semaines</div>
+            <div>
+              <h3>Pilote de l'intervieweur IA</h3>
+              <ul>
+                <li>
+                  LiveKit Agents : transcription temps réel, Claude, voix française lente, fin de
+                  tour longue (1,2–2 s)
+                </li>
+                <li>
+                  Annonce « je suis une IA », numéro dans la tranche Arcep, numéro gratuit entrant
+                </li>
+                <li>Pilote de 4 semaines avec 5 aînés</li>
+              </ul>
+              <p class="gate">
+                <b>On arrête l'IA</b> si moins de 60 % des appels vont au bout, ou moins de 8
+                minutes de récit utilisable par appel. Le service reste alors mené par les proches.
+              </p>
+            </div>
+          </article>
+          <article class="phase">
+            <div class="when"><b>Étape 5</b>avril 2027 et après</div>
+            <div>
+              <h3>Qualité, coûts, distribution</h3>
+              <ul>
+                <li>
+                  Évaluations continues (récit utilisable par appel, erreurs de noms, coût par
+                  livre), tableaux de bord d'exploitation
+                </li>
+                <li>Trois niveaux d'offre, option animateur premium</li>
+                <li>
+                  Espace B2B pour financeurs : caisses de retraite, services d'aide à domicile,
+                  soins palliatifs
+                </li>
+              </ul>
+              <p class="gate">
+                <b>Objectif</b> : coût d'acquisition inférieur à la marge par livre, sur un canal
+                reproductible.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="risques">
+        <span class="eyebrow">Risques</span>
+        <h2>Ce qui peut faire échouer le MVP</h2>
+        <div class="card">
+          <div class="risk">
+            <b>Tell Mel ou Storyworth se lancent en France</b
+            ><span
+              >La différence tient au français natif, au livre imprimé et au kit postal : vendre
+              vite, apprendre des premiers clients.</span
+            >
+          </div>
+          <div class="risk">
+            <b>L'IA ne convient pas aux aînés</b
+            ><span
+              >Malentendants, débit lent, accents : le pilote de l'étape 4 tranche ; le service par
+              les proches reste viable sans IA.</span
+            >
+          </div>
+          <div class="risk">
+            <b>Acquisition trop chère</b
+            ><span
+              >Achat cadeau saisonnier (Noël, anniversaires) : tester la prévente avant de
+              construire le reste.</span
+            >
+          </div>
+          <div class="risk">
+            <b>Transcription des voix âgées au téléphone</b
+            ><span
+              >Aucun benchmark public en français : mesurer sur les enregistrements réels dès
+              l'étape 1.</span
+            >
+          </div>
+          <div class="risk">
+            <b>Données personnelles</b
+            ><span
+              >Récits de vie = données de santé implicites : consentement explicite, AIPD,
+              hébergement UE, politique de suppression.</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section id="decisions">
+        <span class="eyebrow">À trancher</span>
+        <h2>Décisions ouvertes</h2>
+        <div class="grid3">
+          <div class="card">
+            <h3>Nom et domaine</h3>
+            <p class="muted">Memori, ou un nom qui évoque le téléphone et le livre.</p>
+          </div>
+          <div class="card">
+            <h3>Offre de lancement</h3>
+            <p class="muted">
+              Commencer par un seul niveau (Raconté, 249 €) pour simplifier la prévente.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Imprimeur</h3>
+            <p class="muted">Trois devis réels pour un exemplaire relié de 100–150 pages.</p>
+          </div>
+          <div class="card">
+            <h3>Auth0 ou plus simple</h3>
+            <p class="muted">
+              Le tenant est bloqué : le rétablir ou passer à une connexion par lien magique.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Statut juridique</h3>
+            <p class="muted">
+              Micro-entreprise pour la prévente ; contrat de travail à relire (exclusivité,
+              propriété intellectuelle).
+            </p>
+          </div>
+          <div class="card">
+            <h3>Compte de développement</h3>
+            <p class="muted">Suite du projet uniquement sur le compte Claude personnel.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Sources : études de marché, de coûts et d'architecture réalisées en octobre–novembre 2026
+        (notes dans <span class="mono">research_notes/</span>). Les coûts sont des estimations ; les
+        prix d'impression et de transcription restent à confirmer par devis et mesures.
+      </footer>
+    </div>
+  </body>
+</html>

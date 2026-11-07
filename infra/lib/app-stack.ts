@@ -29,7 +29,7 @@ export interface AppStackProps extends StackProps {
 
 /**
  * One environment (staging or prod):
- *  API on ECS Fargate behind an ALB, fronted by CloudFront (HTTPS + WebSocket
+ *  API on ECS Fargate behind an ALB, fronted by CloudFront (HTTPS
  *  without a custom domain), PostgreSQL on RDS, web SPA on S3 + CloudFront,
  *  JSON logs in CloudWatch, alarms to SNS.
  */
@@ -132,8 +132,6 @@ export class AppStack extends Stack {
       interval: Duration.seconds(15),
     });
     api.targetGroup.setAttribute('deregistration_delay.timeout_seconds', '15');
-    // Socket.io falls back to long-polling: keep a client on the same task.
-    api.targetGroup.enableCookieStickiness(Duration.hours(1));
     db.connections.allowDefaultPortFrom(api.service, 'API tasks to PostgreSQL');
 
     // HTTPS (and WSS) for the API without owning a domain: CloudFront in front of the ALB.

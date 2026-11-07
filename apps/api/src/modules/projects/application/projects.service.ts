@@ -49,7 +49,7 @@ export class ProjectsService {
   }
 
   /**
-   * Used by other modules (calls, signaling). Non-members get NotFound so that
+   * Used by other modules (calls). Non-members get NotFound so that
    * project ids cannot be probed.
    */
   async assertCanView(userId: string, projectId: string): Promise<void> {

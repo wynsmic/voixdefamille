@@ -12,7 +12,7 @@ Check, in this order:
 
 1. **Correctness** — logic errors, unhandled cases, async mistakes (missing `await`, unhandled promise),
    wrong status codes, broken wire compatibility with `apps/web/src/types`.
-2. **Security** — every project-scoped endpoint or socket event goes through `ProjectsService`/
+2. **Security** — every project-scoped endpoint goes through `ProjectsService`/
    `ProjectAccessPolicy`; identity only from the verified token; non-members get 404; DTO validation on
    every input; nothing logs tokens, headers, bodies, transcripts or phone numbers; no secrets committed;
    test issuer still impossible in production.

@@ -9,5 +9,4 @@ Stacks (`bin/memori.ts`): `MemoriShared` (ECR, GitHub OIDC deploy role, read-onl
 - Do not weaken: DB deletion protection in prod, deployment circuit breaker rollback, the rule that the
   test token issuer exists only in staging, alarms. Each is covered by a test in `test/app-stack.test.ts`.
 - Stateful resources (RDS, S3, ECR) need an explicit migration plan in the PR before any replacement.
-- Cost matters (solo project): no NAT gateways, t4g instances, one API task until the signaling
-  gateway has a Redis adapter.
+- Cost matters (solo project): no NAT gateways, t4g instances, one API task to start with.

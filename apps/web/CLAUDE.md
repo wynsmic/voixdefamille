@@ -11,5 +11,4 @@ React 18 + Vite + MUI 5 + Redux Toolkit. Migrated from Create React App in Nov 2
 - Tests: Vitest + Testing Library (`*.test.ts(x)` next to the code). User journeys belong in `/e2e`.
 - Prefer stable, accessible selectors (roles, labels) so Playwright tests stay robust.
 
-Legacy debt (see `docs/backlog.md`): `strict: false`, `any` in thunks, mixed French/English UI copy,
-`/calls/make-call` and socket events `join-call` / `transcription` are called but not implemented by the API.
+Legacy debt (see `docs/backlog.md`): `strict: false`, `any` in thunks, mixed French/English UI copy.

@@ -13,12 +13,9 @@ Ordered by priority. Claude: prefer picking from here; add items when you knowin
 
 - [ ] Telephony bridge (SIP trunk + LiveKit) and per-speaker recording to S3 (see research notes).
 - [ ] Post-call pipeline: transcription, chapter drafting (Claude via Bedrock EU), SMS validation.
-- [ ] `/calls/make-call` and socket events `join-call` / `transcription` are used by the web app but not
-      implemented by the API (legacy of the WebRTC prototype): implement or remove from the client.
 
 ## P2 — quality and scale
 
-- [ ] Socket.io Redis adapter (ElastiCache) so the API can run more than one task.
 - [ ] Shared wire types package (`packages/contracts`) consumed by API and web instead of duplicated types.
 - [ ] Web: `strict: true`, remove `any` in thunks, typed API client, unify FR/EN copy.
 - [ ] Prisma: remove the unused `Ride` model (expand/contract); add `onDelete` rules; tune the `pg`
