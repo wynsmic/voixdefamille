@@ -713,7 +713,7 @@
   <body>
     <div class="wrap">
       <header class="hero">
-        <span class="eyebrow">Voix de Famille · roadmap · mise à jour du 7 novembre 2026</span>
+        <span class="eyebrow">Voix de Famille · roadmap · mise à jour du 8 novembre 2026</span>
         <h1>Où on en est</h1>
         <p class="lede">
           Le socle technique est prêt et testé, le produit a été revu par un conseil de huit
@@ -722,8 +722,13 @@
           novembre.
         </p>
         <div class="summary">
-          <div class="stat"><b>Étape 0</b><span>terminée : dépôt, CI, modèle, connexion</span></div>
-          <div class="stat"><b>11 PR</b><span>fusionnées, toutes vertes en CI</span></div>
+          <div class="stat">
+            <b>M1 ≈ 80 %</b
+            ><span>code de vente prêt ; reste le webhook Stripe et la mise en ligne</span>
+          </div>
+          <div class="stat">
+            <b>19 PR</b><span>fusionnées, relues par un relecteur indépendant</span>
+          </div>
           <div class="stat"><b>0 €</b><span>encaissé · rien de déployé</span></div>
           <div class="stat"><b>11/11</b><span>décisions D1–D6 attendues</span></div>
           <div class="stat"><b>20/11</b><span>mise en vente des bons cadeaux</span></div>
@@ -740,7 +745,7 @@
         <span class="eyebrow">Avancement par thème</span>
         <h2>Fait, vient d'être fait, reste à faire</h2>
         <p class="muted">
-          15 fait précédemment (jusqu'au 6/11) · 12 vient d'être fait (7/11) · 30 reste à faire
+          15 fait précédemment (jusqu'au 6/11) · 20 vient d'être fait (7–8/11) · 24 reste à faire
         </p>
         <div class="scroll">
           <table class="status">
@@ -842,8 +847,8 @@
               <tr class="theme">
                 <td colspan="5">Backend (API)</td>
                 <td class="c">2</td>
-                <td class="c">1</td>
                 <td class="c">3</td>
+                <td class="c">1</td>
               </tr>
               <tr>
                 <td><b>Monolithe NestJS hexagonal</b></td>
@@ -881,22 +886,24 @@
               <tr>
                 <td><b>/api/v1, identifiant de corrélation, pool BD</b></td>
                 <td class="muted">Préparer la montée en charge et le suivi des requêtes</td>
-                <td class="num">P1</td>
+                <td class="num">#26</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Outbox, inbox, JobQueue, worker</b></td>
-                <td class="muted">Événements fiables, tâches en arrière-plan</td>
-                <td class="num">P6 · P11</td>
+                <td class="muted">
+                  Événements fiables (bail, reprise), tâches après commit ; SQS à venir (P11)
+                </td>
+                <td class="num">#30</td>
                 <td class="num">M1 / M2</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Ports fournisseurs + contrat OpenAPI</b></td>
@@ -913,8 +920,8 @@
               <tr class="theme">
                 <td colspan="5">Base de données</td>
                 <td class="c">2</td>
-                <td class="c">1</td>
                 <td class="c">2</td>
+                <td class="c">1</td>
               </tr>
               <tr>
                 <td><b>PostgreSQL + Prisma 7</b></td>
@@ -950,13 +957,16 @@
               </tr>
               <tr>
                 <td><b>Remise à plat : comptes, commandes, bons cadeaux</b></td>
-                <td class="muted">UUIDv7, Account, OrderLine, GiftCard, Outbox, Inbox, Audit</td>
-                <td class="num">P2</td>
+                <td class="muted">
+                  UUIDv7, Account, OrderLine, GiftCard, Outbox, Inbox, Audit, contraintes de
+                  montants
+                </td>
+                <td class="num">#27</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Modèle entretiens et récit</b></td>
@@ -974,8 +984,8 @@
               <tr class="theme">
                 <td colspan="5">Front web</td>
                 <td class="c">1</td>
-                <td class="c">1</td>
-                <td class="c">3</td>
+                <td class="c">2</td>
+                <td class="c">2</td>
               </tr>
               <tr>
                 <td><b>Migration CRA → Vite, React + MUI</b></td>
@@ -999,13 +1009,15 @@
               </tr>
               <tr>
                 <td><b>Page de vente, « Offrir », pages légales</b></td>
-                <td class="muted">Accueil public ; espace connecté sous /espace</td>
-                <td class="num">P8</td>
+                <td class="muted">
+                  Accueil public, mobile 360 px ; espace connecté sous /espace ; textes à valider
+                </td>
+                <td class="num">#28</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Bon cadeau imprimable</b></td>
@@ -1030,7 +1042,7 @@
               <tr class="theme">
                 <td colspan="5">Paiement</td>
                 <td class="c">1</td>
-                <td class="c"></td>
+                <td class="c">1</td>
                 <td class="c">2</td>
               </tr>
               <tr>
@@ -1044,11 +1056,22 @@
                 <td class="c"></td>
               </tr>
               <tr>
-                <td><b>Stripe Checkout + webhook</b></td>
+                <td><b>Stripe Checkout (commande et bon cadeau en attente)</b></td>
                 <td class="muted">
-                  Paiement, commande payée, bon cadeau émis, une seule fois par événement
+                  Prix côté serveur, places fondateurs verrouillées, limites, idempotence ; webhook
+                  de confirmation à venir (P9)
                 </td>
-                <td class="num">P7 · P9</td>
+                <td class="num">#32</td>
+                <td class="num">M1 · 20/11</td>
+                <td><span class="tag t-code">Claude</span></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+              </tr>
+              <tr>
+                <td><b>Webhook Stripe, bon cadeau émis, e-mails</b></td>
+                <td class="muted">Paiement confirmé une seule fois, commandes expirées</td>
+                <td class="num">P9 · P10</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
@@ -1068,8 +1091,8 @@
               <tr class="theme">
                 <td colspan="5">Infra et déploiement</td>
                 <td class="c">2</td>
-                <td class="c">1</td>
-                <td class="c">4</td>
+                <td class="c">3</td>
+                <td class="c">2</td>
               </tr>
               <tr>
                 <td><b>Infra AWS en code (CDK)</b></td>
@@ -1112,24 +1135,24 @@
                 <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
-                <td><b>CloudFront unique, ALB privé, WAF</b></td>
-                <td class="muted">Une seule entrée, IP client fiable</td>
-                <td class="num">P3</td>
+                <td><b>CloudFront unique, ALB privé, en-têtes de sécurité</b></td>
+                <td class="muted">Une seule entrée, origine VPC, CSP/HSTS ; WAF à ajouter</td>
+                <td class="num">#29</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
-                <td><b>Clé KMS, ARM64, staging éphémère, CloudTrail</b></td>
-                <td class="muted">Production réduite ≈ 54 €/mois</td>
-                <td class="num">P4</td>
+                <td><b>Clé KMS, tâches réduites, staging destructible, CloudTrail</b></td>
+                <td class="muted">Production réduite ≈ 54 €/mois ; ARM64 reporté</td>
+                <td class="num">#31</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Domaine, certificat, SES</b></td>
@@ -1190,7 +1213,7 @@
               <tr class="theme">
                 <td colspan="5">Sécurité et conformité</td>
                 <td class="c">1</td>
-                <td class="c">1</td>
+                <td class="c">2</td>
                 <td class="c">3</td>
               </tr>
               <tr>
@@ -1214,9 +1237,19 @@
                 <td class="c"></td>
               </tr>
               <tr>
-                <td><b>Cookie HttpOnly, CSP, audit</b></td>
-                <td class="muted">Jeton hors du stockage du navigateur</td>
-                <td class="num">P5 · P16</td>
+                <td><b>Cookie HttpOnly + protection CSRF</b></td>
+                <td class="muted">Jeton de session hors de portée des scripts</td>
+                <td class="num">#33</td>
+                <td class="num">M2 · 18/12</td>
+                <td><span class="tag t-code">Claude</span></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+              </tr>
+              <tr>
+                <td><b>Journal d&#x27;audit, drapeaux de fonctionnalités</b></td>
+                <td class="muted">Qui a lu ou écouté quoi</td>
+                <td class="num">P16</td>
                 <td class="num">M2 · 18/12</td>
                 <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
@@ -1458,7 +1491,7 @@
             <div class="when"><b>M1</b>→ 20/11</div>
             <div>
               <h3>Vendre</h3>
-              <div class="bar"><i style="width: 0%"></i></div>
+              <div class="bar"><i style="width: 75%"></i></div>
               <p class="gate">
                 <b>Critère :</b> un achat de test de bout en bout en production sur
                 voixdefamille.fr. Repli si l'infra glisse après le 25/11 : lien de paiement Stripe
@@ -1470,7 +1503,7 @@
             <div class="when"><b>M2</b>23/11 → 18/12</div>
             <div>
               <h3>Fondations</h3>
-              <div class="bar"><i style="width: 0%"></i></div>
+              <div class="bar"><i style="width: 35%"></i></div>
               <p class="gate">
                 <b>Critère :</b> la liste « ajuster maintenant » d'ADR 0006 fusionnée, pendant la
                 campagne.
