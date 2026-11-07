@@ -16,12 +16,12 @@ test('a signed-in user sees their projects', async ({ page, request }) => {
   const sub = target === 'local' ? 'mock|localdev' : `e2e|web-${runId}`;
   const token = await mintToken(sub);
   const auth = { Authorization: `Bearer ${token}` };
-  await request.post(`${api()}/auth/sync`, {
+  await request.post(`${api()}/api/v1/auth/sync`, {
     headers: auth,
     data: { firstname: 'Web', lastname: 'E2E' },
   });
   const title = `Web E2E ${runId}`;
-  const created = await request.post(`${api()}/projects`, {
+  const created = await request.post(`${api()}/api/v1/projects`, {
     headers: auth,
     data: {
       title,
@@ -41,5 +41,5 @@ test('a signed-in user sees their projects', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
 
-  await request.delete(`${api()}/projects/${project.id}`, { headers: auth });
+  await request.delete(`${api()}/api/v1/projects/${project.id}`, { headers: auth });
 });

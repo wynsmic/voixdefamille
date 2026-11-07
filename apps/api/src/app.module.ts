@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
@@ -9,6 +10,8 @@ import { IdentityModule } from './modules/identity/identity.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { DomainErrorFilter } from './shared/http/domain-error.filter';
+
+const REQUEST_ID = /^[\w-]{8,64}$/;
 
 @Module({})
 export class AppModule {
@@ -31,6 +34,15 @@ export class AppModule {
               'req.headers.cookie',
               'res.headers["set-cookie"]',
             ],
+            // Correlation id: reuse a sane incoming X-Request-Id (CloudFront, client, job) or mint one;
+            // echoed back so a user report can be matched to the logs.
+            genReqId: (req, res) => {
+              const incoming = req.headers['x-request-id'];
+              const id =
+                typeof incoming === 'string' && REQUEST_ID.test(incoming) ? incoming : randomUUID();
+              res.setHeader('X-Request-Id', id);
+              return id;
+            },
             autoLogging: {
               ignore: (req) => req.url?.startsWith('/hb') ?? false,
             },

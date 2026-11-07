@@ -10,7 +10,7 @@ test('@smoke API is live and its database is reachable', async ({ request }) => 
 });
 
 test('@smoke API rejects anonymous access to projects', async ({ request }) => {
-  const res = await request.get(`${api()}/projects`);
+  const res = await request.get(`${api()}/api/v1/projects`);
   expect(res.status()).toBe(401);
 });
 
@@ -20,14 +20,14 @@ test('a family member can create a project, and nobody else can see it', async (
   const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
 
   for (const t of [owner, stranger]) {
-    const sync = await request.post(`${api()}/auth/sync`, {
+    const sync = await request.post(`${api()}/api/v1/auth/sync`, {
       headers: auth(t),
       data: { firstname: 'E2E', lastname: 'Runner' },
     });
     expect(sync.status()).toBe(201);
   }
 
-  const created = await request.post(`${api()}/projects`, {
+  const created = await request.post(`${api()}/api/v1/projects`, {
     headers: auth(owner),
     data: {
       title: `E2E ${runId}`,
@@ -42,14 +42,20 @@ test('a family member can create a project, and nobody else can see it', async (
   const project = await created.json();
 
   expect(
-    (await request.get(`${api()}/projects/${project.id}`, { headers: auth(owner) })).status(),
+    (
+      await request.get(`${api()}/api/v1/projects/${project.id}`, { headers: auth(owner) })
+    ).status(),
   ).toBe(200);
   expect(
-    (await request.get(`${api()}/projects/${project.id}`, { headers: auth(stranger) })).status(),
+    (
+      await request.get(`${api()}/api/v1/projects/${project.id}`, { headers: auth(stranger) })
+    ).status(),
   ).toBe(404);
 
   // Clean up so staging data does not grow with every run.
   expect(
-    (await request.delete(`${api()}/projects/${project.id}`, { headers: auth(owner) })).status(),
+    (
+      await request.delete(`${api()}/api/v1/projects/${project.id}`, { headers: auth(owner) })
+    ).status(),
   ).toBe(204);
 });

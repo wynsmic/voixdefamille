@@ -13,7 +13,7 @@ describe('Sessions API (integration)', () => {
   async function projectWithSession(ownerToken: string) {
     const { body: project } = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(ownerToken))
       .send({
         title: 'Souvenirs',
@@ -53,7 +53,7 @@ describe('Sessions API (integration)', () => {
 
     const list = await h
       .http()
-      .get(`/projects/${project.id}/sessions`)
+      .get(`/api/v1/projects/${project.id}/sessions`)
       .set(bearer(alice.token))
       .expect(200);
     expect(list.body).toEqual([
@@ -62,7 +62,7 @@ describe('Sessions API (integration)', () => {
 
     const { body } = await h
       .http()
-      .get(`/sessions/${session.id}`)
+      .get(`/api/v1/sessions/${session.id}`)
       .set(bearer(alice.token))
       .expect(200);
     expect(body.recordings).toEqual([{ speaker: 'STORYTELLER', durationSec: 60 }]);
@@ -76,12 +76,12 @@ describe('Sessions API (integration)', () => {
 
     const denied = await h
       .http()
-      .get(`/sessions/${session.id}`)
+      .get(`/api/v1/sessions/${session.id}`)
       .set(bearer(mallory.token))
       .expect(404);
     const missing = await h
       .http()
-      .get('/sessions/00000000-0000-4000-8000-000000000000')
+      .get('/api/v1/sessions/00000000-0000-4000-8000-000000000000')
       .set(bearer(mallory.token))
       .expect(404);
     expect(denied.body.message).toBe(

@@ -22,15 +22,15 @@ describe('Projects API (integration)', () => {
   afterAll(() => h.close());
 
   it('rejects unauthenticated and forged requests', async () => {
-    await h.http().get('/projects').expect(401);
-    await h.http().get('/projects').set(bearer('not-a-jwt')).expect(401);
+    await h.http().get('/api/v1/projects').expect(401);
+    await h.http().get('/api/v1/projects').set(bearer('not-a-jwt')).expect(401);
   });
 
   it('creates a project owned by the caller and lists it', async () => {
     const alice = await h.signUp('alice');
     const created = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send(newProject)
       .expect(201);
@@ -48,7 +48,7 @@ describe('Projects API (integration)', () => {
     const roles = (created.body.members as { role: string }[]).map((m) => m.role);
     expect(roles).toEqual(['OWNER']);
 
-    const list = await h.http().get('/projects').set(bearer(alice.token)).expect(200);
+    const list = await h.http().get('/api/v1/projects').set(bearer(alice.token)).expect(200);
     expect(list.body).toHaveLength(1);
   });
 
@@ -56,7 +56,7 @@ describe('Projects API (integration)', () => {
     const alice = await h.signUp('alice');
     await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send({
         title: 'x',
@@ -65,25 +65,25 @@ describe('Projects API (integration)', () => {
       .expect(400);
     await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send({ title: 'no storyteller' })
       .expect(400);
     await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send({ ...newProject, tier: 'PLATINUM' })
       .expect(400);
     await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send({ ...newProject, slot: { weekday: 8, time: '10:00' } })
       .expect(400);
     await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send({ ...newProject, slot: { weekday: 2, time: '10:00', timezone: 'Nowhere/Land' } })
       .expect(400);
@@ -94,29 +94,33 @@ describe('Projects API (integration)', () => {
     const mallory = await h.signUp('mallory');
     const { body: project } = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send(newProject);
 
-    await h.http().get(`/projects/${project.id}`).set(bearer(mallory.token)).expect(404);
+    await h.http().get(`/api/v1/projects/${project.id}`).set(bearer(mallory.token)).expect(404);
     await h
       .http()
-      .put(`/projects/${project.id}`)
+      .put(`/api/v1/projects/${project.id}`)
       .set(bearer(mallory.token))
       .send({ title: 'pwned' })
       .expect(404);
-    await h.http().delete(`/projects/${project.id}`).set(bearer(mallory.token)).expect(404);
+    await h.http().delete(`/api/v1/projects/${project.id}`).set(bearer(mallory.token)).expect(404);
     await h
       .http()
-      .put(`/projects/${project.id}/glossary`)
+      .put(`/api/v1/projects/${project.id}/glossary`)
       .set(bearer(mallory.token))
       .send({ terms: [] })
       .expect(404);
-    await h.http().get(`/projects/${project.id}/sessions`).set(bearer(mallory.token)).expect(404);
+    await h
+      .http()
+      .get(`/api/v1/projects/${project.id}/sessions`)
+      .set(bearer(mallory.token))
+      .expect(404);
 
     const still = await h
       .http()
-      .get(`/projects/${project.id}`)
+      .get(`/api/v1/projects/${project.id}`)
       .set(bearer(alice.token))
       .expect(200);
     expect(still.body.title).toBe(newProject.title);
@@ -126,12 +130,12 @@ describe('Projects API (integration)', () => {
     const alice = await h.signUp('alice');
     const { body: project } = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send(newProject);
     await h
       .http()
-      .put(`/projects/${project.id}`)
+      .put(`/api/v1/projects/${project.id}`)
       .set(bearer(alice.token))
       .send({
         ...project,
@@ -142,7 +146,7 @@ describe('Projects API (integration)', () => {
         members: [],
       })
       .expect(200);
-    const { body } = await h.http().get(`/projects/${project.id}`).set(bearer(alice.token));
+    const { body } = await h.http().get(`/api/v1/projects/${project.id}`).set(bearer(alice.token));
     expect(body.title).toBe('Renamed');
     expect(body.createdAt).toBe(project.createdAt);
     expect(body).toMatchObject({ status: 'DRAFT', tier: 'BASIQUE' });
@@ -153,12 +157,12 @@ describe('Projects API (integration)', () => {
     const alice = await h.signUp('alice');
     const { body: project } = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send(newProject);
     const { body } = await h
       .http()
-      .put(`/projects/${project.id}/glossary`)
+      .put(`/api/v1/projects/${project.id}/glossary`)
       .set(bearer(alice.token))
       .send({ terms: [{ term: 'Tante Léonie', kind: 'PERSON' }, { term: 'Hennebont' }] })
       .expect(200);
@@ -172,11 +176,11 @@ describe('Projects API (integration)', () => {
     const alice = await h.signUp('alice');
     const { body: project } = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send(newProject);
-    await h.http().delete(`/projects/${project.id}`).set(bearer(alice.token)).expect(204);
-    await h.http().get(`/projects/${project.id}`).set(bearer(alice.token)).expect(404);
+    await h.http().delete(`/api/v1/projects/${project.id}`).set(bearer(alice.token)).expect(204);
+    await h.http().get(`/api/v1/projects/${project.id}`).set(bearer(alice.token)).expect(404);
     expect(await h.prisma.storyteller.count()).toBe(0);
   });
 
@@ -184,7 +188,7 @@ describe('Projects API (integration)', () => {
     const alice = await h.signUp('alice');
     const { body: project } = await h
       .http()
-      .post('/projects')
+      .post('/api/v1/projects')
       .set(bearer(alice.token))
       .send(newProject);
     await h.prisma.interviewSession.create({
@@ -197,7 +201,7 @@ describe('Projects API (integration)', () => {
         startedAt: new Date(),
       },
     });
-    await h.http().delete(`/projects/${project.id}`).set(bearer(alice.token)).expect(409);
+    await h.http().delete(`/api/v1/projects/${project.id}`).set(bearer(alice.token)).expect(409);
   });
 
   it('lets several users without a phone sign up (no unique collision)', async () => {

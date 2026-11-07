@@ -73,7 +73,7 @@ export async function createHarness(): Promise<Harness> {
     async signUp(sub, profile = {}) {
       const token = await tokenFor(sub);
       const res = await http()
-        .post('/auth/sync')
+        .post('/api/v1/auth/sync')
         .set('Authorization', `Bearer ${token}`)
         .send({ firstname: sub, lastname: 'Test', phone: profile.phone ?? '' })
         .expect(201);

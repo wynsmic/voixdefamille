@@ -10,6 +10,10 @@ export const envSchema = z
     SERVER_PORT: z.coerce.number().int().positive().default(3002),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     POSTGRES_URL: z.string().url(),
+    /** pg pool: size per process and how long a request may wait for a connection or run a statement. */
+    DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+    DB_CONNECTION_TIMEOUT_MS: z.coerce.number().int().min(100).default(5_000),
+    DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).default(15_000),
     /** Comma-separated list of allowed browser origins. */
     CORS_ORIGINS: z
       .string()

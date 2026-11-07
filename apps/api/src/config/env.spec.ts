@@ -18,6 +18,11 @@ describe('validateEnv', () => {
       CORS_ORIGINS: 'https://a.test, https://b.test',
     });
     expect(env.SERVER_PORT).toBe(3002);
+    expect(env).toMatchObject({
+      DB_POOL_MAX: 10,
+      DB_CONNECTION_TIMEOUT_MS: 5_000,
+      DB_STATEMENT_TIMEOUT_MS: 15_000,
+    });
     expect(env.CORS_ORIGINS).toEqual(['https://a.test', 'https://b.test']);
   });
 

@@ -11,7 +11,15 @@ import { PrismaClient } from '../generated/prisma/client';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   constructor(@Inject(ENV) env: Env) {
-    super({ adapter: new PrismaPg({ connectionString: env.POSTGRES_URL }) });
+    super({
+      adapter: new PrismaPg({
+        connectionString: env.POSTGRES_URL,
+        max: env.DB_POOL_MAX,
+        // Fail fast instead of queueing forever when the pool is exhausted (pg default: no timeout).
+        connectionTimeoutMillis: env.DB_CONNECTION_TIMEOUT_MS,
+        statement_timeout: env.DB_STATEMENT_TIMEOUT_MS,
+      }),
+    });
   }
 
   async onModuleInit() {

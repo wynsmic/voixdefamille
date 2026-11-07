@@ -2,12 +2,11 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { User } from '../../../types/user';
 import { axiosAuth } from '../../../config/axios';
 import { ProjectMetadata } from '../../../types/ProjectMetadata';
+import { API_BASE } from '../../../config/api';
 
 export const fetchProjects = createAsyncThunk('projects/fetchProjects', async () => {
   try {
-    const response = await axiosAuth.get<ProjectMetadata[]>(
-      `${import.meta.env.VITE_SERVER_URL}/projects`,
-    );
+    const response = await axiosAuth.get<ProjectMetadata[]>(`${API_BASE}/projects`);
 
     return { status: 'OK ', data: response.data };
   } catch (error) {
@@ -22,7 +21,7 @@ export interface NewProjectPayload {
 }
 
 const addProjectApi = async (data: NewProjectPayload) => {
-  const response = await axiosAuth.post(`${import.meta.env.VITE_SERVER_URL}/projects`, data, {
+  const response = await axiosAuth.post(`${API_BASE}/projects`, data, {
     headers: {
       'Content-Type': 'application/json',
     },

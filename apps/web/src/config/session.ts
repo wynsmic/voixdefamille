@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { API_BASE } from './api';
 
 /**
  * Magic-link session (docs/adr/0005-magic-link-identity.md): a short access
@@ -23,7 +24,7 @@ export const SESSION_STORAGE_KEY = 'memori:session';
 const EXPIRY_MARGIN_MS = 60_000;
 
 // No interceptors here: these calls must not recurse into token refresh.
-const authApi = axios.create({ baseURL: import.meta.env.VITE_SERVER_URL });
+const authApi = axios.create({ baseURL: API_BASE });
 
 export function loadSession(): StoredSession | null {
   try {

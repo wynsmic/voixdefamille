@@ -1,9 +1,10 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { currentAccessToken, TEST_TOKEN } from './test-token';
 import { refreshSession } from './session';
+import { API_BASE } from './api';
 
 export const axiosAuth = axios.create({
-  baseURL: import.meta.env.VITE_SERVER_URL,
+  baseURL: API_BASE,
   headers: {
     'Content-Type': 'application/json',
   },
