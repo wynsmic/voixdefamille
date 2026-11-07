@@ -84,6 +84,25 @@ describe('AppStack', () => {
     });
   });
 
+  it('encrypts the database with a rotating customer-managed key and keeps tasks small', () => {
+    const t = synth('prod').app;
+    t.hasResourceProperties('AWS::KMS::Key', { EnableKeyRotation: true });
+    t.hasResourceProperties('AWS::RDS::DBInstance', {
+      StorageEncrypted: true,
+      KmsKeyId: Match.anyValue(),
+    });
+    t.hasResourceProperties('AWS::ECS::TaskDefinition', { Cpu: '256', Memory: '512' });
+    const secrets = JSON.stringify(t.findResources('AWS::SecretsManager::Secret'));
+    expect(secrets).not.toContain('"Name"');
+  });
+
+  it('records an account-wide CloudTrail trail', () => {
+    synth('staging').shared.hasResourceProperties('AWS::CloudTrail::Trail', {
+      IsMultiRegionTrail: true,
+      EnableLogFileValidation: true,
+    });
+  });
+
   it('protects the production database', () => {
     synth('prod').app.hasResource('AWS::RDS::DBInstance', {
       Properties: Match.objectLike({ DeletionProtection: true, StorageEncrypted: true }),

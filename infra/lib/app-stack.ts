@@ -17,6 +17,7 @@ import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as ecsPatterns from 'aws-cdk-lib/aws-ecs-patterns';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as kms from 'aws-cdk-lib/aws-kms';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as rds from 'aws-cdk-lib/aws-rds';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -63,6 +64,13 @@ export class AppStack extends Stack {
       ],
     });
 
+    // Customer-managed key: chosen before the first deploy (changing an RDS key means a migration).
+    const dataKey = new kms.Key(this, 'DataKey', {
+      description: `memori ${config.name} database encryption`,
+      enableKeyRotation: true,
+      removalPolicy: config.db.deletionProtection ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
+    });
+
     const db = new rds.DatabaseInstance(this, 'Db', {
       engine: rds.DatabaseInstanceEngine.postgres({ version: rds.PostgresEngineVersion.VER_16 }),
       instanceType: ec2.InstanceType.of(
@@ -79,6 +87,7 @@ export class AppStack extends Stack {
       allocatedStorage: 20,
       maxAllocatedStorage: 100,
       storageEncrypted: true,
+      storageEncryptionKey: dataKey,
       multiAz: config.db.multiAz,
       backupRetention: Duration.days(config.db.backupDays),
       deletionProtection: config.db.deletionProtection,
@@ -94,14 +103,12 @@ export class AppStack extends Stack {
 
     const testIssuerKey = config.allowTestIssuer
       ? new secrets.Secret(this, 'TestIssuerPublicKey', {
-          secretName: `memori/${config.name}/auth-test-public-key`,
           description: 'PEM public key of the e2e test token issuer (set by an operator).',
         })
       : undefined;
 
     // Signs session access tokens (ADR 0005). Rotating it signs everyone out.
     const sessionKey = new secrets.Secret(this, 'SessionSigningKey', {
-      secretName: `memori/${config.name}/auth-jwt-secret`,
       generateSecretString: { passwordLength: 64, excludePunctuation: true },
     });
     const sendsEmail = config.name === 'prod' || Boolean(props.mailFrom);
@@ -112,7 +119,12 @@ export class AppStack extends Stack {
       );
     }
 
-    const cluster = new ecs.Cluster(this, 'Cluster', { vpc, containerInsights: true });
+    const cluster = new ecs.Cluster(this, 'Cluster', {
+      vpc,
+      containerInsightsV2: config.containerInsights
+        ? ecs.ContainerInsights.ENABLED
+        : ecs.ContainerInsights.DISABLED,
+    });
 
     // Internal load balancer in the isolated subnets: only CloudFront (VPC origin) reaches it.
     // Never rename or replace this construct once deployed (VPC origins are slow to recreate).
@@ -126,8 +138,8 @@ export class AppStack extends Stack {
       cluster,
       loadBalancer: alb,
       desiredCount: config.desiredCount,
-      cpu: 512,
-      memoryLimitMiB: 1024,
+      cpu: config.task.cpu,
+      memoryLimitMiB: config.task.memoryMiB,
       assignPublicIp: true,
       taskSubnets: { subnetType: ec2.SubnetType.PUBLIC },
       publicLoadBalancer: false,
@@ -286,6 +298,7 @@ export class AppStack extends Stack {
     new CfnOutput(this, 'LogGroupName', { value: logGroup.logGroupName });
     if (testIssuerKey)
       new CfnOutput(this, 'TestIssuerSecretArn', { value: testIssuerKey.secretArn });
+    new CfnOutput(this, 'SessionKeySecretArn', { value: sessionKey.secretArn });
   }
 
   private addMonitoring(

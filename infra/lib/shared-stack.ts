@@ -1,6 +1,8 @@
 import { CfnOutput, Duration, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
+import * as cloudtrail from 'aws-cdk-lib/aws-cloudtrail';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
 export interface SharedStackProps extends StackProps {
@@ -19,6 +21,22 @@ export class SharedStack extends Stack {
 
   constructor(scope: Construct, id: string, props: SharedStackProps) {
     super(scope, id, props);
+
+    // Account-wide audit trail of management events (first trail is free); kept one year.
+    const trailBucket = new s3.Bucket(this, 'TrailBucket', {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      removalPolicy: RemovalPolicy.RETAIN,
+      lifecycleRules: [{ expiration: Duration.days(365) }],
+    });
+    new cloudtrail.Trail(this, 'Trail', {
+      bucket: trailBucket,
+      isMultiRegionTrail: true,
+      includeGlobalServiceEvents: true,
+      enableFileValidation: true,
+      managementEvents: cloudtrail.ReadWriteType.ALL,
+    });
 
     this.repository = new ecr.Repository(this, 'ApiRepository', {
       repositoryName: 'memori-api',
