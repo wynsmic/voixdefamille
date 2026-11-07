@@ -48,7 +48,7 @@ describe('AppStack', () => {
     expect(staging).not.toContain('ses:SendEmail');
   });
 
-  it('accepts ALB traffic from CloudFront only', () => {
+  it('keeps the ALB internal and reachable only from inside the VPC', () => {
     const t = synth('staging').app;
     const ingress = JSON.stringify(
       Object.values(t.findResources('AWS::EC2::SecurityGroup')).map(
@@ -57,9 +57,30 @@ describe('AppStack', () => {
       ),
     );
     expect(ingress).not.toContain('0.0.0.0/0');
-    t.hasResourceProperties('AWS::EC2::SecurityGroupIngress', {
-      SourcePrefixListId: Match.anyValue(),
-      FromPort: 80,
+    expect(ingress).toMatch(/"CidrIp":\{"Fn::GetAtt":\["Vpc\w+","CidrBlock"\]\}[^}]*"FromPort":80/);
+  });
+
+  it('serves web and API from one CloudFront distribution with an internal ALB', () => {
+    const t = synth('staging').app;
+    t.resourceCountIs('AWS::CloudFront::Distribution', 1);
+    t.hasResourceProperties('AWS::ElasticLoadBalancingV2::LoadBalancer', { Scheme: 'internal' });
+    t.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({
+        CacheBehaviors: Match.arrayWith([
+          Match.objectLike({ PathPattern: '/api/*', ViewerProtocolPolicy: 'https-only' }),
+        ]),
+      }),
+    });
+    const dist = JSON.stringify(t.findResources('AWS::CloudFront::Distribution'));
+    expect(dist).not.toContain('CustomErrorResponses');
+    t.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+      ResponseHeadersPolicyConfig: Match.objectLike({
+        SecurityHeadersConfig: Match.objectLike({
+          ContentSecurityPolicy: Match.objectLike({
+            ContentSecurityPolicy: Match.stringLikeRegexp("frame-ancestors 'none'"),
+          }),
+        }),
+      }),
     });
   });
 

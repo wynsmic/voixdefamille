@@ -23,7 +23,6 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as secrets from 'aws-cdk-lib/aws-secretsmanager';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
-import * as cr from 'aws-cdk-lib/custom-resources';
 import { Construct } from 'constructs';
 import type { EnvConfig } from './config';
 
@@ -115,14 +114,23 @@ export class AppStack extends Stack {
 
     const cluster = new ecs.Cluster(this, 'Cluster', { vpc, containerInsights: true });
 
+    // Internal load balancer in the isolated subnets: only CloudFront (VPC origin) reaches it.
+    // Never rename or replace this construct once deployed (VPC origins are slow to recreate).
+    const alb = new elbv2.ApplicationLoadBalancer(this, 'ApiAlb', {
+      vpc,
+      internetFacing: false,
+      vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
+    });
+
     const api = new ecsPatterns.ApplicationLoadBalancedFargateService(this, 'Api', {
       cluster,
+      loadBalancer: alb,
       desiredCount: config.desiredCount,
       cpu: 512,
       memoryLimitMiB: 1024,
       assignPublicIp: true,
       taskSubnets: { subnetType: ec2.SubnetType.PUBLIC },
-      publicLoadBalancer: true,
+      publicLoadBalancer: false,
       // Ingress restricted to CloudFront below: direct calls could forge X-Forwarded-For.
       openListener: false,
       circuitBreaker: { enable: true, rollback: true },
@@ -175,43 +183,13 @@ export class AppStack extends Stack {
       );
     }
 
-    // Only CloudFront reaches the ALB (AWS-managed prefix list, resolved at deploy time).
-    const cloudFrontPrefixList = new cr.AwsCustomResource(this, 'CloudFrontPrefixList', {
-      onUpdate: {
-        service: 'EC2',
-        action: 'describeManagedPrefixLists',
-        parameters: {
-          Filters: [
-            { Name: 'prefix-list-name', Values: ['com.amazonaws.global.cloudfront.origin-facing'] },
-          ],
-        },
-        physicalResourceId: cr.PhysicalResourceId.of('cloudfront-origin-facing'),
-        outputPaths: ['PrefixLists.0.PrefixListId'],
-      },
-      policy: cr.AwsCustomResourcePolicy.fromSdkCalls({
-        resources: cr.AwsCustomResourcePolicy.ANY_RESOURCE,
-      }),
-      installLatestAwsSdk: false,
-    });
+    // The ALB is internal, in subnets without internet route: CloudFront reaches it through the
+    // VPC origin's network interfaces (private VPC addresses), so ingress is limited to the VPC.
     api.loadBalancer.connections.allowFrom(
-      ec2.Peer.prefixList(cloudFrontPrefixList.getResponseField('PrefixLists.0.PrefixListId')),
+      ec2.Peer.ipv4(vpc.vpcCidrBlock),
       ec2.Port.tcp(80),
-      'CloudFront origin-facing only',
+      'CloudFront VPC origin (inside the VPC)',
     );
-
-    // HTTPS (and WSS) for the API without owning a domain: CloudFront in front of the ALB.
-    const apiCdn = new cloudfront.Distribution(this, 'ApiCdn', {
-      comment: `memori ${config.name} api`,
-      defaultBehavior: {
-        origin: new origins.LoadBalancerV2Origin(api.loadBalancer, {
-          protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
-        }),
-        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
-        allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-        cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-        originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER,
-      },
-    });
 
     const webBucket = new s3.Bucket(this, 'WebBucket', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
@@ -220,20 +198,70 @@ export class AppStack extends Stack {
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     });
+    // One distribution, one origin for the browser: / → S3 (web), /api/* and /hb* → internal ALB.
+    // Same origin = no CORS, HttpOnly cookies possible, client IP set by CloudFront only.
+    // /q/* is reserved for permanent QR-code redirects (printed books).
+    const apiOrigin = origins.VpcOrigin.withApplicationLoadBalancer(api.loadBalancer, {
+      protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+    });
+    const apiBehavior: cloudfront.BehaviorOptions = {
+      origin: apiOrigin,
+      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+      allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+      cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+      originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+    };
+    // Single-page app: paths without a file extension serve index.html (API 404s stay 404s).
+    // App routes must therefore never contain a dot.
+    const spaRewrite = new cloudfront.Function(this, 'SpaRewrite', {
+      code: cloudfront.FunctionCode.fromInline(
+        "function handler(event) { var r = event.request; if (r.uri.indexOf('.') === -1) { r.uri = '/index.html'; } return r; }",
+      ),
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+    });
+    const webHeaders = new cloudfront.ResponseHeadersPolicy(this, 'WebHeaders', {
+      securityHeadersBehavior: {
+        contentSecurityPolicy: {
+          // MUI/emotion injects style tags: 'unsafe-inline' for styles only.
+          contentSecurityPolicy: [
+            "default-src 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self'",
+            "object-src 'none'",
+            "img-src 'self' data:",
+            "connect-src 'self'",
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "form-action 'self' https://checkout.stripe.com",
+          ].join('; '),
+          override: true,
+        },
+        strictTransportSecurity: {
+          accessControlMaxAge: Duration.days(365),
+          includeSubdomains: true,
+          override: true,
+        },
+        contentTypeOptions: { override: true },
+        frameOptions: { frameOption: cloudfront.HeadersFrameOption.DENY, override: true },
+        referrerPolicy: {
+          referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+          override: true,
+        },
+      },
+    });
     const webCdn = new cloudfront.Distribution(this, 'WebCdn', {
-      comment: `memori ${config.name} web`,
+      comment: `memori ${config.name}`,
       defaultRootObject: 'index.html',
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(webBucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        responseHeadersPolicy: webHeaders,
+        functionAssociations: [
+          { function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+        ],
       },
-      // Single-page app: unknown paths serve index.html.
-      errorResponses: [403, 404].map((httpStatus) => ({
-        httpStatus,
-        responseHttpStatus: 200,
-        responsePagePath: '/index.html',
-        ttl: Duration.seconds(0),
-      })),
+      additionalBehaviors: { '/api/*': apiBehavior, '/hb': apiBehavior, '/hb/*': apiBehavior },
     });
     const webUrl = `https://${webCdn.distributionDomainName}`;
     api.taskDefinition.defaultContainer!.addEnvironment('CORS_ORIGINS', webUrl);
@@ -241,7 +269,8 @@ export class AppStack extends Stack {
 
     this.addMonitoring(config, api, db, logGroup, props.alertEmail);
 
-    new CfnOutput(this, 'ApiUrl', { value: `https://${apiCdn.distributionDomainName}` });
+    // Same origin as the web app (single distribution).
+    new CfnOutput(this, 'ApiUrl', { value: webUrl });
     new CfnOutput(this, 'WebUrl', { value: webUrl });
     new CfnOutput(this, 'WebBucketName', { value: webBucket.bucketName });
     new CfnOutput(this, 'WebDistributionId', { value: webCdn.distributionId });
