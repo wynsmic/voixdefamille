@@ -31,7 +31,7 @@ test('a family member can create a project, and nobody else can see it', async (
     headers: auth(owner),
     data: {
       title: `E2E ${runId}`,
-      interviewee: {
+      storyteller: {
         firstname: 'Jeanne',
         lastname: 'E2E',
         phone: `+3369${String(Date.now()).slice(-7)}`,

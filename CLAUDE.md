@@ -1,8 +1,10 @@
 # Memori
 
 Memori records life stories over the phone and turns them into a family book.
-Users (family members) create a **project** per interviewee; **calls** are
-recorded and transcribed; chapters are drafted from transcripts.
+Users (family members) order a **project** (one book) for a **storyteller**, who is
+reached by phone only and never logs in. Weekly **interview sessions** are recorded
+and transcribed; **chapters** are drafted from transcripts. Domain model:
+`docs/adr/0004-mvp-domain-model.md`.
 
 You (Claude) are expected to own changes end to end: implement, test, review
 your own diff, open the PR, watch CI, verify staging, and help release and

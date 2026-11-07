@@ -42,10 +42,10 @@ export const ProjectsList: React.FC<{ projects: ProjectMetadata[] }> = ({ projec
                   Members: {project.members.length}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.3 }}>
-                  Calls: {project.calls.length}
+                  Entretiens : {project.sessions.length}/{project.sessionsPlanned}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.3 }}>
-                  Chapters: {project.chapters.length}
+                  Chapitres : {project.chapters.length}
                 </Typography>
               </CardContent>
               <Divider />

@@ -1,7 +1,7 @@
 import type { ProjectRole } from './project';
 import { ProjectAccessPolicy as P } from './project-access.policy';
 
-const roles: (ProjectRole | null)[] = ['OWNER', 'MEMBER', 'VIEWER', 'INTERVIEWEE', null];
+const roles: (ProjectRole | null)[] = ['OWNER', 'MEMBER', 'VIEWER', null];
 
 describe('ProjectAccessPolicy', () => {
   it.each(roles)('canView(%s)', (role) => {

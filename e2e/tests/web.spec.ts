@@ -25,7 +25,7 @@ test('a signed-in user sees their projects', async ({ page, request }) => {
     headers: auth,
     data: {
       title,
-      interviewee: {
+      storyteller: {
         firstname: 'Paul',
         lastname: 'E2E',
         phone: `+3368${String(Date.now()).slice(-7)}`,

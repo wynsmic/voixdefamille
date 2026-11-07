@@ -72,7 +72,7 @@ export async function createHarness(): Promise<Harness> {
     },
     async reset() {
       await prisma.$executeRawUnsafe(
-        'TRUNCATE "SpeakerSegment", "Items", "Transcript", "Call", "Chapter", "ProjectMember", "Project", "AuthProvider", "User" CASCADE',
+        'TRUNCATE "Order", "TranscriptSegment", "Transcript", "Recording", "Chapter", "InterviewSession", "GlossaryTerm", "ProjectMember", "Project", "Storyteller", "AuthProvider", "User" CASCADE',
       );
     },
     close: () => app.close(),

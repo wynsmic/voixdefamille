@@ -22,3 +22,8 @@ export class ForbiddenError extends DomainError {
 export class ConflictError extends DomainError {
   readonly kind = 'conflict' as const;
 }
+
+/** Input that passes HTTP validation but breaks a domain rule. */
+export class InvalidError extends DomainError {
+  readonly kind = 'invalid' as const;
+}

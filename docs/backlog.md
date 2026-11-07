@@ -7,7 +7,7 @@ Ordered by priority. Claude: prefer picking from here; add items when you knowin
 - [ ] Rotate the leaked TLS key and decide on history purge (docs/runbook.md §0).
 - [ ] Restore Auth0 (tenant blocked) and verify the real login flow on staging (e2e with a test Auth0 user).
 - [ ] Recordings/transcripts are personal data: retention policy, deletion flow (project deletion is
-      refused when calls exist), DPIA/RGPD notes.
+      refused when recorded sessions or an order exist), DPIA/RGPD notes.
 
 ## P1 — product path (Memori v3: phone interviews)
 

@@ -8,153 +8,260 @@ datasource db {
   provider = "postgresql"
 }
 
+// MVP domain model — see docs/adr/0004-mvp-domain-model.md
+
+/// A family member who uses the web app (buys, follows, approves). Never the storyteller.
 model User {
-  id            String          @id @default(uuid())
-  authProviders AuthProvider[]
+  id            String             @id @default(uuid())
   firstname     String
   lastname      String
-  email         String?          @unique
-  phone         String?         @unique // optional: users signing in without a phone (e.g. Google) must not collide
-  callsCreated  Call[]          @relation("CallCreator")
-  callsFrom     Call[]          @relation("CallFrom")
-  callsTo       Call[]          @relation("CallTo")
-  ProjectMember ProjectMember[]
+  email         String?            @unique
+  /// Optional: users signing in without a phone must not collide on the unique index.
+  phone         String?            @unique
+  createdAt     DateTime           @default(now())
+  authProviders AuthProvider[]
+  memberships   ProjectMember[]
+  interviews    InterviewSession[] @relation("Interviewer")
 }
 
 model AuthProvider {
-  id              String   @id @default(uuid())
-  provider        String
-  providerUserId  String
-  userId          String
-  user            User     @relation(fields: [userId], references: [id])
-  createdAt       DateTime @default(now())
+  id             String   @id @default(uuid())
+  provider       String
+  providerUserId String
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
 
-  @@unique([provider, providerUserId]) // Pour éviter les doublons
+  @@unique([provider, providerUserId])
 }
 
+/// The elderly person telling their story. Never logs in: reached by phone only.
+model Storyteller {
+  id        String    @id @default(uuid())
+  firstname String
+  lastname  String
+  /// E.164, e.g. +33298000000
+  phone     String
+  createdAt DateTime  @default(now())
+  projects  Project[]
+
+  @@index([phone])
+}
+
+enum ProjectTier {
+  BASIQUE
+  RACONTE
+  INTROSPECTION
+}
+
+enum ProjectStatus {
+  DRAFT
+  AWAITING_PAYMENT
+  ACTIVE
+  EDITING
+  PRINTING
+  DELIVERED
+  CANCELLED
+}
+
+enum InterviewMode {
+  RELATIVE
+  AI
+}
+
+/// One book order for one storyteller.
 model Project {
-  id        String          @id @default(uuid())
-  title     String
-  createdAt DateTime        @default(now())
-  members   ProjectMember[]
-  calls     Call[]
-  chapters  Chapter[]
+  id              String             @id @default(uuid())
+  title           String
+  status          ProjectStatus      @default(DRAFT)
+  tier            ProjectTier        @default(RACONTE)
+  interviewMode   InterviewMode      @default(RELATIVE)
+  storytellerId   String?
+  storyteller     Storyteller?       @relation(fields: [storytellerId], references: [id])
+  /// Weekly slot: ISO weekday (1 = Monday … 7 = Sunday) and local time "HH:MM".
+  slotWeekday     Int?
+  slotTime        String?
+  timezone        String             @default("Europe/Paris")
+  sessionsPlanned Int                @default(12)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @default(now()) @updatedAt
+  members         ProjectMember[]
+  glossary        GlossaryTerm[]
+  sessions        InterviewSession[]
+  chapters        Chapter[]
+  order           Order?
 }
 
 enum ProjectRole {
   OWNER
   MEMBER
   VIEWER
-  INTERVIEWEE
 }
 
 model ProjectMember {
-  id               String   @id @default(uuid())
+  id               String      @id @default(uuid())
   projectId        String
   userId           String
   role             ProjectRole
-  invitationStatus String // pending, accepted, rejected
-  joinedAt         DateTime @default(now())
+  invitationStatus String
+  joinedAt         DateTime    @default(now())
+  project          Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user             User        @relation(fields: [userId], references: [id])
 
-  project          Project  @relation(fields: [projectId], references: [id])
-  user             User     @relation(fields: [userId], references: [id])
+  @@unique([projectId, userId])
 }
 
-enum StatusEnum {
-  PENDING
-  COMPLETED
-  FAILED
-  PROCESSING
+enum GlossaryKind {
+  PERSON
+  PLACE
+  OTHER
 }
 
-enum CallStatus {
-  INITIATED
-  RINGING
-  ANSWERED
+/// Proper nouns given at order time: transcription vocabulary and highlighting in drafts.
+model GlossaryTerm {
+  id        String       @id @default(uuid())
+  projectId String
+  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  term      String
+  kind      GlossaryKind @default(OTHER)
+  note      String?
+  createdAt DateTime     @default(now())
+
+  @@unique([projectId, term])
+}
+
+enum SessionStatus {
+  SCHEDULED
+  CALLING
+  IN_PROGRESS
   COMPLETED
   MISSED
-  REJECTED
-  BUSY
+  FAILED
+  CANCELLED
 }
 
-model Call {
-  id           String      @id @default(uuid())
-  projectId    String
-  createdBy    String
-  fromId       String
-  toId         String
-  dialId       String?     // the mobile conversation id
-  duration     Int?        // in seconds
-  recordPath   String?     // path to recording file
-  status       CallStatus?
-  title        String?
-  summary      String?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  deletedAt    DateTime?
+/// One weekly phone appointment.
+model InterviewSession {
+  id                String        @id @default(uuid())
+  projectId         String
+  project           Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sequence          Int
+  theme             String?
+  scheduledAt       DateTime
+  status            SessionStatus @default(SCHEDULED)
+  mode              InterviewMode
+  interviewerUserId String?
+  interviewer       User?         @relation("Interviewer", fields: [interviewerUserId], references: [id])
+  /// LiveKit room bridging the phones.
+  roomName          String?       @unique
+  startedAt         DateTime?
+  endedAt           DateTime?
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @default(now()) @updatedAt
+  recordings        Recording[]
+  transcript        Transcript?
+  chapter           Chapter?
 
-  project    Project     @relation(fields: [projectId], references: [id])
-  creator    User        @relation("CallCreator", fields: [createdBy], references: [id])
-  from       User        @relation("CallFrom", fields: [fromId], references: [id])
-  to         User        @relation("CallTo", fields: [toId], references: [id])
-  transcript Transcript? @relation("CallTranscript")
+  @@unique([projectId, sequence])
+  @@index([status, scheduledAt])
 }
 
-model Items {
-  id            String     @id @default(uuid())
-  transcriptId  String
-  word          String
-  startTime     Float
-  endTime       Float
-  confidence    Float
-  isCorrected   Boolean
-  correctedWord String?
-  transcript    Transcript @relation(fields: [transcriptId], references: [id])
+enum Speaker {
+  STORYTELLER
+  INTERVIEWER
+}
+
+/// One audio track per voice, stored in S3.
+model Recording {
+  id          String           @id @default(uuid())
+  sessionId   String
+  session     InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  speaker     Speaker
+  storageKey  String
+  durationSec Int?
+  createdAt   DateTime         @default(now())
+
+  @@unique([sessionId, speaker])
+}
+
+enum TranscriptStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
 }
 
 model Transcript {
-  id                 String      @id @default(uuid())
-  createdAt          DateTime    @default(now())
-  callId             String      @unique
-  call               Call        @relation("CallTranscript", fields: [callId], references: [id])
-  
-  status             StatusEnum  @default(PENDING)
-  text               String?     // the transcription text
-  rawTranscript      String
-  correctedTranscript String?
-  summary            String?     // AI-generated summary
-  topics             String[]    // List of topics identified by AI
-
-  speakerSegments    SpeakerSegment[]
-  Items              Items[]
+  id        String              @id @default(uuid())
+  sessionId String              @unique
+  session   InterviewSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  status    TranscriptStatus    @default(PENDING)
+  language  String              @default("fr-FR")
+  text      String?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @default(now()) @updatedAt
+  segments  TranscriptSegment[]
 }
 
-model SpeakerSegment {
-  id              String   @id @default(uuid())
-  transcriptId    String
-  speaker         String
-  startTime       Float
-  endTime         Float
-  text            String
-  confidence      Float
+model TranscriptSegment {
+  id           String     @id @default(uuid())
+  transcriptId String
+  transcript   Transcript @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  speaker      Speaker
+  startMs      Int
+  endMs        Int
+  text         String
+  confidence   Float?
 
-  transcript      Transcript @relation(fields: [transcriptId], references: [id])
+  @@index([transcriptId, startMs])
+}
+
+enum ChapterStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  APPROVED
+  CHANGES_REQUESTED
 }
 
 model Chapter {
-  id              String   @id @default(uuid())
-  projectId       String
-  title           String // AI-generated title
-  content         String // AI-generated paragraph(s)
+  id         String            @id @default(uuid())
+  projectId  String
+  project    Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sessionId  String?           @unique
+  session    InterviewSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  position   Int               @default(0)
+  title      String
+  content    String
+  status     ChapterStatus     @default(DRAFT)
+  feedback   String?
+  approvedAt DateTime?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @default(now()) @updatedAt
 
-  project        Project @relation(fields: [projectId], references: [id])
+  @@index([projectId, position])
 }
 
-
-model Ride {
-  id              String   @id @default(uuid())
-  ride_data       Json
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @default(now()) 
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
 }
 
+/// Payment record, provider-agnostic (PaymentGateway port).
+model Order {
+  id          String      @id @default(uuid())
+  projectId   String      @unique
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  tier        ProjectTier
+  amountCents Int
+  currency    String      @default("EUR")
+  status      OrderStatus @default(PENDING)
+  provider    String
+  providerRef String?     @unique
+  paidAt      DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @default(now()) @updatedAt
+}

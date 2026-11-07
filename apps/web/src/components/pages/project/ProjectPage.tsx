@@ -5,8 +5,8 @@ import { AppDispatch, RootState } from '../../../app/store';
 import { Box, Tab, Tabs } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import { ProjectDetailsHeader } from './ProjectDetailsHeader';
-import { CallsTab } from './tabs/calls/CallsTab';
-import { fetchProjectCalls } from '../../../features/calls/ProjectCallsThunk';
+import { SessionsTab } from './tabs/sessions/SessionsTab';
+import { fetchProjectSessions } from '../../../features/sessions/ProjectSessionsThunk';
 import { StatusEnum } from '../../../features/projects/projects-list/ProjectListTypes';
 
 export const ProjectPage: React.FC = () => {
@@ -15,8 +15,8 @@ export const ProjectPage: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
   const projectStatus = useSelector((state: RootState) => state.projectDetails.status);
   const projectDetails = useSelector((state: RootState) => state.projectDetails.data);
-  const callsStatus = useSelector((state: RootState) => state.projectCalls.status);
-  const calls = useSelector((state: RootState) => state.projectCalls.calls);
+  const sessionsStatus = useSelector((state: RootState) => state.projectSessions.status);
+  const sessions = useSelector((state: RootState) => state.projectSessions.sessions);
 
   useEffect(() => {
     if (
@@ -24,16 +24,18 @@ export const ProjectPage: React.FC = () => {
       (projectDetails?.id && params.id !== projectDetails?.id)
     ) {
       dispatch(fetchProjectDetails(params.id ?? ''));
-      dispatch(fetchProjectCalls(params.id ?? ''));
+      dispatch(fetchProjectSessions(params.id ?? ''));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id, projectStatus, projectDetails?.id]);
 
-  const [selectedTab, setSelectedTab] = useState<'calls' | 'book' | 'format' | 'release'>('calls');
+  const [selectedTab, setSelectedTab] = useState<'sessions' | 'book' | 'format' | 'release'>(
+    'sessions',
+  );
 
   const handleTabChange = (
     event: React.SyntheticEvent,
-    newValue: 'calls' | 'book' | 'format' | 'release',
+    newValue: 'sessions' | 'book' | 'format' | 'release',
   ) => {
     setSelectedTab(newValue);
   };
@@ -55,14 +57,14 @@ export const ProjectPage: React.FC = () => {
                 },
               }}
             >
-              <Tab label="Calls" value="calls" />
+              <Tab label="Entretiens" value="sessions" />
               <Tab label="Book" value="book" />
               <Tab label="Format" value="format" />
               <Tab label="Release" value="release" />
             </Tabs>
           </Box>
-          {selectedTab === 'calls' && projectDetails && (
-            <CallsTab calls={calls} callsStatus={callsStatus} projectId={params.id ?? ''} />
+          {selectedTab === 'sessions' && projectDetails && (
+            <SessionsTab sessions={sessions} status={sessionsStatus} />
           )}
           {selectedTab === 'book' && <Box sx={{ mt: 2 }}>{/* render book content here */}</Box>}
           {selectedTab === 'format' && <Box sx={{ mt: 2 }}>{/* render format content here */}</Box>}

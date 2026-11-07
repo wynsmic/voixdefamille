@@ -3,7 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import { AppConfigModule, loadEnv } from './config/config.module';
 import type { Env } from './config/env';
-import { CallsModule } from './modules/calls/calls.module';
+import { SessionsModule } from './modules/sessions/sessions.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ProjectsModule } from './modules/projects/projects.module';
@@ -44,7 +44,7 @@ export class AppModule {
         HealthModule,
         IdentityModule,
         ProjectsModule,
-        CallsModule,
+        SessionsModule,
       ],
       providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
     };

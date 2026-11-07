@@ -39,7 +39,7 @@ const ProjectListPage: React.FC = () => {
     dispatch(
       addProject({
         title,
-        interviewee: { ...user, id: '' },
+        storyteller: user,
       }),
     );
     setAddProjectModalOpen(false);

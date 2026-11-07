@@ -3,7 +3,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import projectListReducer from '../features/projects/projects-list/ProjectListSlice';
 import projectDetailsReducer from '../features/projects/project-details/ProjectDetailsSlice';
-import projectCallsReducer from '../features/calls/ProjectCallSlice';
+import projectSessionsReducer from '../features/sessions/ProjectSessionsSlice';
 
 import userReducer from '../features/user/userSlice';
 import uiReducer from '../features/ui/uiSlice';
@@ -12,7 +12,7 @@ const store = configureStore({
   reducer: {
     projects: projectListReducer,
     projectDetails: projectDetailsReducer,
-    projectCalls: projectCallsReducer,
+    projectSessions: projectSessionsReducer,
     user: userReducer,
     ui: uiReducer,
   },

@@ -5,11 +5,14 @@ describe('Projects API (integration)', () => {
   const bearer = (t: string) => ({ Authorization: `Bearer ${t}` });
   const newProject = {
     title: 'Souvenirs de Jeanne',
-    interviewee: {
+    tier: 'BASIQUE',
+    storyteller: {
       firstname: 'Jeanne',
       lastname: 'Dupont',
       phone: '+33600000042',
     },
+    slot: { weekday: 2, time: '10:00' },
+    glossary: [{ term: 'Lorient', kind: 'PLACE' }],
   };
 
   beforeAll(async () => {
@@ -31,9 +34,19 @@ describe('Projects API (integration)', () => {
       .set(bearer(alice.token))
       .send(newProject)
       .expect(201);
-    expect(created.body).toMatchObject({ title: newProject.title });
-    const roles = (created.body.members as { role: string }[]).map((m) => m.role).sort();
-    expect(roles).toEqual(['INTERVIEWEE', 'OWNER']);
+    expect(created.body).toMatchObject({
+      title: newProject.title,
+      status: 'DRAFT',
+      tier: 'BASIQUE',
+      sessionsPlanned: 6,
+      storyteller: newProject.storyteller,
+      slot: { weekday: 2, time: '10:00', timezone: 'Europe/Paris' },
+      glossary: [{ term: 'Lorient', kind: 'PLACE' }],
+      sessions: [],
+    });
+    // The storyteller is not a user and never a member.
+    const roles = (created.body.members as { role: string }[]).map((m) => m.role);
+    expect(roles).toEqual(['OWNER']);
 
     const list = await h.http().get('/projects').set(bearer(alice.token)).expect(200);
     expect(list.body).toHaveLength(1);
@@ -47,8 +60,32 @@ describe('Projects API (integration)', () => {
       .set(bearer(alice.token))
       .send({
         title: 'x',
-        interviewee: { firstname: 'J', lastname: 'D', phone: '06 12' },
+        storyteller: { firstname: 'J', lastname: 'D', phone: '06 12' },
       })
+      .expect(400);
+    await h
+      .http()
+      .post('/projects')
+      .set(bearer(alice.token))
+      .send({ title: 'no storyteller' })
+      .expect(400);
+    await h
+      .http()
+      .post('/projects')
+      .set(bearer(alice.token))
+      .send({ ...newProject, tier: 'PLATINUM' })
+      .expect(400);
+    await h
+      .http()
+      .post('/projects')
+      .set(bearer(alice.token))
+      .send({ ...newProject, slot: { weekday: 8, time: '10:00' } })
+      .expect(400);
+    await h
+      .http()
+      .post('/projects')
+      .set(bearer(alice.token))
+      .send({ ...newProject, slot: { weekday: 2, time: '10:00', timezone: 'Nowhere/Land' } })
       .expect(400);
   });
 
@@ -69,7 +106,13 @@ describe('Projects API (integration)', () => {
       .send({ title: 'pwned' })
       .expect(404);
     await h.http().delete(`/projects/${project.id}`).set(bearer(mallory.token)).expect(404);
-    await h.http().get(`/calls?projectId=${project.id}`).set(bearer(mallory.token)).expect(404);
+    await h
+      .http()
+      .put(`/projects/${project.id}/glossary`)
+      .set(bearer(mallory.token))
+      .send({ terms: [] })
+      .expect(404);
+    await h.http().get(`/projects/${project.id}/sessions`).set(bearer(mallory.token)).expect(404);
 
     const still = await h
       .http()
@@ -94,16 +137,38 @@ describe('Projects API (integration)', () => {
         ...project,
         title: 'Renamed',
         createdAt: '1970-01-01T00:00:00.000Z',
+        status: 'DELIVERED',
+        tier: 'INTROSPECTION',
         members: [],
       })
       .expect(200);
     const { body } = await h.http().get(`/projects/${project.id}`).set(bearer(alice.token));
     expect(body.title).toBe('Renamed');
     expect(body.createdAt).toBe(project.createdAt);
-    expect(body.members).toHaveLength(2);
+    expect(body).toMatchObject({ status: 'DRAFT', tier: 'BASIQUE' });
+    expect(body.members).toHaveLength(1);
   });
 
-  it('lets the owner delete a project without calls', async () => {
+  it('replaces the glossary', async () => {
+    const alice = await h.signUp('alice');
+    const { body: project } = await h
+      .http()
+      .post('/projects')
+      .set(bearer(alice.token))
+      .send(newProject);
+    const { body } = await h
+      .http()
+      .put(`/projects/${project.id}/glossary`)
+      .set(bearer(alice.token))
+      .send({ terms: [{ term: 'Tante Léonie', kind: 'PERSON' }, { term: 'Hennebont' }] })
+      .expect(200);
+    expect(body.glossary).toEqual([
+      expect.objectContaining({ term: 'Hennebont', kind: 'OTHER' }),
+      expect.objectContaining({ term: 'Tante Léonie', kind: 'PERSON' }),
+    ]);
+  });
+
+  it('lets the owner delete a project without recordings, storyteller included', async () => {
     const alice = await h.signUp('alice');
     const { body: project } = await h
       .http()
@@ -112,6 +177,27 @@ describe('Projects API (integration)', () => {
       .send(newProject);
     await h.http().delete(`/projects/${project.id}`).set(bearer(alice.token)).expect(204);
     await h.http().get(`/projects/${project.id}`).set(bearer(alice.token)).expect(404);
+    expect(await h.prisma.storyteller.count()).toBe(0);
+  });
+
+  it('refuses to delete a project with recorded sessions (409)', async () => {
+    const alice = await h.signUp('alice');
+    const { body: project } = await h
+      .http()
+      .post('/projects')
+      .set(bearer(alice.token))
+      .send(newProject);
+    await h.prisma.interviewSession.create({
+      data: {
+        projectId: project.id,
+        sequence: 1,
+        scheduledAt: new Date(),
+        status: 'COMPLETED',
+        mode: 'RELATIVE',
+        startedAt: new Date(),
+      },
+    });
+    await h.http().delete(`/projects/${project.id}`).set(bearer(alice.token)).expect(409);
   });
 
   it('lets several users without a phone sign up (no unique collision)', async () => {

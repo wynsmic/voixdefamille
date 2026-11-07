@@ -16,7 +16,12 @@ export const fetchProjects = createAsyncThunk('projects/fetchProjects', async ()
   }
 });
 
-const addProjectApi = async (data: { title: string; interviewee: User }) => {
+export interface NewProjectPayload {
+  title: string;
+  storyteller: AddedUserType;
+}
+
+const addProjectApi = async (data: NewProjectPayload) => {
   const response = await axiosAuth.post(`${import.meta.env.VITE_SERVER_URL}/projects`, data, {
     headers: {
       'Content-Type': 'application/json',
@@ -28,7 +33,7 @@ const addProjectApi = async (data: { title: string; interviewee: User }) => {
 export type AddedUserType = Omit<User, 'id' | 'email'>;
 export const addProject = createAsyncThunk(
   'projects/addProject',
-  async (project: { title: string; interviewee: User }, thunkAPI) => {
+  async (project: NewProjectPayload, thunkAPI) => {
     try {
       return await addProjectApi(project);
     } catch (error: any) {

@@ -1,18 +1,34 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../../../generated/prisma/client';
 import { PrismaService } from '../../../../prisma/prisma.service';
-import type { NewProject, ProjectRepository, ProjectRole, ProjectView } from '../../domain/project';
+import type {
+  DeletionBlocker,
+  GlossaryTermInput,
+  NewProject,
+  ProjectRepository,
+  ProjectRole,
+  ProjectView,
+} from '../../domain/project';
 
 const PROJECT_INCLUDE = {
+  storyteller: { select: { id: true, firstname: true, lastname: true, phone: true } },
   members: {
     include: {
       user: {
         select: { id: true, firstname: true, lastname: true, phone: true },
       },
     },
+    orderBy: { joinedAt: 'asc' },
   },
-  calls: { select: { id: true, createdAt: true } },
-  chapters: { select: { id: true } },
+  glossary: { select: { id: true, term: true, kind: true, note: true }, orderBy: { term: 'asc' } },
+  sessions: {
+    select: { id: true, sequence: true, scheduledAt: true, status: true },
+    orderBy: { sequence: 'asc' },
+  },
+  chapters: {
+    select: { id: true, position: true, title: true, status: true },
+    orderBy: { position: 'asc' },
+  },
 } satisfies Prisma.ProjectInclude;
 
 type ProjectRow = Prisma.ProjectGetPayload<{ include: typeof PROJECT_INCLUDE }>;
@@ -21,7 +37,16 @@ function toView(p: ProjectRow): ProjectView {
   return {
     id: p.id,
     title: p.title,
+    status: p.status,
+    tier: p.tier,
+    interviewMode: p.interviewMode,
     createdAt: p.createdAt.toISOString(),
+    storyteller: p.storyteller,
+    slot:
+      p.slotWeekday !== null && p.slotTime !== null
+        ? { weekday: p.slotWeekday, time: p.slotTime, timezone: p.timezone }
+        : null,
+    sessionsPlanned: p.sessionsPlanned,
     members: p.members.map((m) => ({
       id: m.id,
       role: m.role,
@@ -29,10 +54,8 @@ function toView(p: ProjectRow): ProjectView {
       joinedAt: m.joinedAt.toISOString(),
       user: m.user,
     })),
-    calls: p.calls.map((c) => ({
-      id: c.id,
-      createdAt: c.createdAt.toISOString(),
-    })),
+    glossary: p.glossary.map((g) => ({ ...g, note: g.note ?? undefined })),
+    sessions: p.sessions.map((s) => ({ ...s, scheduledAt: s.scheduledAt.toISOString() })),
     chapters: p.chapters,
   };
 }
@@ -42,29 +65,23 @@ export class PrismaProjectRepository implements ProjectRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: NewProject): Promise<ProjectView> {
-    const { interviewee } = input;
     const project = await this.prisma.project.create({
       data: {
         title: input.title,
+        tier: input.tier,
+        sessionsPlanned: input.sessionsPlanned,
+        slotWeekday: input.slot?.weekday,
+        slotTime: input.slot?.time,
+        timezone: input.slot?.timezone,
+        storyteller: { create: { ...input.storyteller } },
         members: {
-          create: [
-            {
-              user: { connect: { id: input.ownerUserId } },
-              role: 'OWNER',
-              invitationStatus: 'ACCEPTED',
-            },
-            {
-              user: {
-                connectOrCreate: {
-                  where: { phone: interviewee.phone },
-                  create: { ...interviewee },
-                },
-              },
-              role: 'INTERVIEWEE',
-              invitationStatus: 'NOT_REQUESTED',
-            },
-          ],
+          create: {
+            user: { connect: { id: input.ownerUserId } },
+            role: 'OWNER',
+            invitationStatus: 'ACCEPTED',
+          },
         },
+        glossary: { create: input.glossary },
       },
       include: PROJECT_INCLUDE,
     });
@@ -89,8 +106,8 @@ export class PrismaProjectRepository implements ProjectRepository {
   }
 
   async findRole(projectId: string, userId: string): Promise<ProjectRole | null> {
-    const member = await this.prisma.projectMember.findFirst({
-      where: { projectId, userId },
+    const member = await this.prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId, userId } },
       select: { role: true },
     });
     return member?.role ?? null;
@@ -105,15 +122,36 @@ export class PrismaProjectRepository implements ProjectRepository {
     return toView(row);
   }
 
-  countCalls(projectId: string): Promise<number> {
-    return this.prisma.call.count({ where: { projectId } });
+  async replaceGlossary(projectId: string, terms: GlossaryTermInput[]): Promise<ProjectView> {
+    const row = await this.prisma.project.update({
+      where: { id: projectId },
+      data: { glossary: { deleteMany: {}, create: terms } },
+      include: PROJECT_INCLUDE,
+    });
+    return toView(row);
+  }
+
+  async deletionBlocker(projectId: string): Promise<DeletionBlocker | null> {
+    const [recorded, order] = await Promise.all([
+      this.prisma.interviewSession.count({
+        where: { projectId, OR: [{ startedAt: { not: null } }, { recordings: { some: {} } }] },
+      }),
+      this.prisma.order.findUnique({ where: { projectId }, select: { id: true } }),
+    ]);
+    if (recorded > 0) return 'RECORDED_SESSIONS';
+    if (order) return 'ORDER';
+    return null;
   }
 
   async delete(projectId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.chapter.deleteMany({ where: { projectId } }),
-      this.prisma.projectMember.deleteMany({ where: { projectId } }),
-      this.prisma.project.delete({ where: { id: projectId } }),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      const { storytellerId } = await tx.project.delete({
+        where: { id: projectId },
+        select: { storytellerId: true },
+      });
+      if (storytellerId) {
+        await tx.storyteller.deleteMany({ where: { id: storytellerId, projects: { none: {} } } });
+      }
+    });
   }
 }

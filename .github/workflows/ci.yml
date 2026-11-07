@@ -50,6 +50,7 @@ jobs:
   e2e:
     name: End-to-end (local stack)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -69,7 +70,20 @@ jobs:
           TOKEN="$(npm run -s token:dev --workspace apps/api -- --quiet)"
           npm run build --workspace apps/api
           VITE_SERVER_URL=http://localhost:3002 VITE_AUTH_MODE=mock VITE_MOCK_TOKEN="$TOKEN" npm run build --workspace apps/web
-      - run: npx --workspace e2e playwright install --with-deps chromium
+      - name: Resolve Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      # Browsers are cached per Playwright version; the ubuntu runner image already
+      # ships Chromium's system libraries, so apt (slow, flaky) only runs on a cache miss.
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        run: npx --workspace e2e playwright install --with-deps chromium
       - run: npm run e2e --workspace e2e
         env: { CI: 'true' }
       - uses: actions/upload-artifact@v4

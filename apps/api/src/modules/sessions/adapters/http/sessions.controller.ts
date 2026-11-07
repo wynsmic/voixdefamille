@@ -1,30 +1,30 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, UseGuards } from '@nestjs/common';
 import { CurrentPrincipal } from '../../../identity/adapters/http/current-principal.decorator';
 import { JwtAuthGuard } from '../../../identity/adapters/http/jwt-auth.guard';
 import { IdentityService } from '../../../identity/application/identity.service';
 import type { Principal } from '../../../identity/domain/user';
-import { CallsService } from '../../application/calls.service';
+import { SessionsService } from '../../application/sessions.service';
 
-@Controller('calls')
+@Controller()
 @UseGuards(JwtAuthGuard)
-export class CallsController {
+export class SessionsController {
   constructor(
-    private readonly calls: CallsService,
+    private readonly sessions: SessionsService,
     private readonly identity: IdentityService,
   ) {}
 
-  @Get()
+  @Get('projects/:projectId/sessions')
   async list(
     @CurrentPrincipal() principal: Principal,
-    @Query('projectId', ParseUUIDPipe) projectId: string,
+    @Param('projectId', ParseUUIDPipe) projectId: string,
   ) {
     const user = await this.identity.requireUser(principal);
-    return this.calls.listForProject(user.id, projectId);
+    return this.sessions.listForProject(user.id, projectId);
   }
 
-  @Get(':id')
+  @Get('sessions/:id')
   async get(@CurrentPrincipal() principal: Principal, @Param('id', ParseUUIDPipe) id: string) {
     const user = await this.identity.requireUser(principal);
-    return this.calls.get(user.id, id);
+    return this.sessions.get(user.id, id);
   }
 }

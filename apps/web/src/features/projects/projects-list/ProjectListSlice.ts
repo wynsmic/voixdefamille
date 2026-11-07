@@ -21,11 +21,7 @@ const projectSlice = createSlice({
       .addCase(fetchProjects.fulfilled, (state, action) => {
         state.status = StatusEnum.SUCCEEDED;
         state.needsRefetch = false;
-        state.projects = action.payload.data.map((project: any) => ({
-          ...project,
-          calls: project.Call ?? [],
-          chapters: project.Chapter ?? [],
-        }));
+        state.projects = action.payload.data;
       })
       .addCase(fetchProjects.rejected, (state, action) => {
         state.status = StatusEnum.FAILED;
