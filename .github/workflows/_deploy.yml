@@ -27,7 +27,7 @@ jobs:
       TAG: ${{ inputs.image_tag }}
       CDK_CONTEXT: >-
         -c account=${{ vars.AWS_ACCOUNT_ID }} -c githubRepo=${{ github.repository }}
-        -c mailFrom=${{ vars.MAIL_FROM }}
+        -c mailFrom=${{ vars.MAIL_FROM }} -c domain=${{ vars.DOMAIN }} -c hostedZoneId=${{ vars.HOSTED_ZONE_ID }}
         -c paymentProvider=${{ vars.PAYMENT_PROVIDER }} -c checkoutOpen=${{ vars.CHECKOUT_OPEN }}
         -c alertEmail=${{ vars.ALERT_EMAIL }}
     steps:

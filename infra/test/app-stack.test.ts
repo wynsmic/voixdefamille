@@ -1,6 +1,7 @@
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { AppStack } from '../lib/app-stack';
+import { EdgeCertStack } from '../lib/edge-cert-stack';
 import { ENVS } from '../lib/config';
 import { SharedStack } from '../lib/shared-stack';
 
@@ -18,7 +19,64 @@ function synth(envName: 'staging' | 'prod', mailFrom?: string) {
   return { app: Template.fromStack(stack), shared: Template.fromStack(shared) };
 }
 
+function synthWithDomain() {
+  const app = new App();
+  const env = { account: '123456789012', region: 'eu-west-3' };
+  const shared = new SharedStack(app, 'Shared', {
+    env,
+    githubRepo: 'org/repo',
+    mailDomain: { zoneName: 'voixdefamille.fr', hostedZoneId: 'Z123' },
+  });
+  const cert = new EdgeCertStack(app, 'Cert', {
+    env: { account: env.account, region: 'us-east-1' },
+    domainNames: ['voixdefamille.fr', 'www.voixdefamille.fr'],
+    zoneName: 'voixdefamille.fr',
+    hostedZoneId: 'Z123',
+  });
+  const stack = new AppStack(app, 'App-prod-domain', {
+    env,
+    config: ENVS.prod,
+    repository: shared.repository,
+    imageTag: 'abc123',
+    mailFrom: 'no-reply@voixdefamille.fr',
+    domain: {
+      names: ['voixdefamille.fr', 'www.voixdefamille.fr'],
+      zoneName: 'voixdefamille.fr',
+      hostedZoneId: 'Z123',
+      certificate: cert.certificate,
+    },
+  });
+  return {
+    app: Template.fromStack(stack),
+    shared: Template.fromStack(shared),
+    cert: Template.fromStack(cert),
+  };
+}
+
 describe('AppStack', () => {
+  it('serves the own domain over HTTPS with a us-east-1 certificate and DNS aliases', () => {
+    const { app, shared, cert } = synthWithDomain();
+    cert.hasResourceProperties('AWS::CertificateManager::Certificate', {
+      DomainName: 'voixdefamille.fr',
+      SubjectAlternativeNames: ['www.voixdefamille.fr'],
+      ValidationMethod: 'DNS',
+    });
+    app.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({
+        Aliases: ['voixdefamille.fr', 'www.voixdefamille.fr'],
+      }),
+    });
+    app.resourceCountIs('AWS::Route53::RecordSet', 4);
+    const fn = JSON.stringify(app.findResources('AWS::CloudFront::Function'));
+    expect(fn).toContain('https://voixdefamille.fr');
+    expect(fn).toContain('www.');
+    expect(JSON.stringify(app.toJSON())).toContain('"Value":"https://voixdefamille.fr"');
+    shared.hasResourceProperties('AWS::SES::EmailIdentity', {
+      EmailIdentity: 'voixdefamille.fr',
+      MailFromAttributes: Match.objectLike({ MailFromDomain: 'bounce.voixdefamille.fr' }),
+    });
+  });
+
   it('never wires the e2e test issuer into production', () => {
     const prod = JSON.stringify(synth('prod').app.toJSON());
     expect(prod).not.toContain('AUTH_TEST_PUBLIC_KEY');

@@ -2,12 +2,16 @@ import { CfnOutput, Duration, RemovalPolicy, Stack, StackProps } from 'aws-cdk-l
 import * as cloudtrail from 'aws-cdk-lib/aws-cloudtrail';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as ses from 'aws-cdk-lib/aws-ses';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
 export interface SharedStackProps extends StackProps {
   /** owner/repo allowed to assume the CI role through GitHub OIDC. */
   githubRepo: string;
+  /** Sending domain (once DNS is on Route 53): SES identity with DKIM and a custom MAIL FROM. */
+  mailDomain?: { zoneName: string; hostedZoneId: string };
 }
 
 /**
@@ -21,6 +25,16 @@ export class SharedStack extends Stack {
 
   constructor(scope: Construct, id: string, props: SharedStackProps) {
     super(scope, id, props);
+
+    if (props.mailDomain) {
+      const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'MailZone', props.mailDomain);
+      // Easy DKIM records and the bounce.<domain> MAIL FROM (MX + SPF) are created in the zone,
+      // so SES mail aligns with DMARC without touching the Google Workspace SPF at the apex.
+      new ses.EmailIdentity(this, 'MailIdentity', {
+        identity: ses.Identity.publicHostedZone(zone),
+        mailFromDomain: `bounce.${props.mailDomain.zoneName}`,
+      });
+    }
 
     // Account-wide audit trail of management events (first trail is free); kept one year.
     const trailBucket = new s3.Bucket(this, 'TrailBucket', {

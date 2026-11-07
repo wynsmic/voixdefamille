@@ -17,7 +17,10 @@ import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as ecsPatterns from 'aws-cdk-lib/aws-ecs-patterns';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as kms from 'aws-cdk-lib/aws-kms';
+import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as route53Targets from 'aws-cdk-lib/aws-route53-targets';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as rds from 'aws-cdk-lib/aws-rds';
 import * as s3 from 'aws-cdk-lib/aws-s3';
@@ -42,6 +45,13 @@ export interface AppStackProps extends StackProps {
   /** Opens sales (requires the reviewed CGV). Staging: always open with fake payments for e2e. */
   checkoutOpen?: boolean;
   alertEmail?: string;
+  /** Own domain (optional until DNS is delegated to Route 53): names, zone and us-east-1 certificate. */
+  domain?: {
+    names: string[];
+    zoneName: string;
+    hostedZoneId: string;
+    certificate: acm.ICertificate;
+  };
 }
 
 /**
@@ -52,7 +62,8 @@ export interface AppStackProps extends StackProps {
  */
 export class AppStack extends Stack {
   constructor(scope: Construct, id: string, props: AppStackProps) {
-    super(scope, id, props);
+    // The CloudFront certificate comes from a us-east-1 stack.
+    super(scope, id, { ...props, crossRegionReferences: Boolean(props.domain) });
     const { config } = props;
     Tags.of(this).add('app', 'memori');
     Tags.of(this).add('env', config.name);
@@ -247,9 +258,15 @@ export class AppStack extends Stack {
     };
     // Single-page app: paths without a file extension serve index.html (API 404s stay 404s).
     // App routes must therefore never contain a dot.
+    // On the own domain, www.* is permanently redirected to the canonical host (one origin for
+    // cookies, CORS and SEO).
+    const canonicalHost = props.domain?.names[0];
+    const wwwRedirect = canonicalHost
+      ? `var h = r.headers.host && r.headers.host.value; if (h && h.indexOf('www.') === 0) { var qs = Object.keys(r.querystring).map(function (k) { return k + '=' + r.querystring[k].value; }).join('&'); return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: 'https://${canonicalHost}' + r.uri + (qs ? '?' + qs : '') } } }; } `
+      : '';
     const spaRewrite = new cloudfront.Function(this, 'SpaRewrite', {
       code: cloudfront.FunctionCode.fromInline(
-        "function handler(event) { var r = event.request; if (r.uri.indexOf('.') === -1) { r.uri = '/index.html'; } return r; }",
+        `function handler(event) { var r = event.request; ${wwwRedirect}if (r.uri.indexOf('.') === -1) { r.uri = '/index.html'; } return r; }`,
       ),
       runtime: cloudfront.FunctionRuntime.JS_2_0,
     });
@@ -286,6 +303,9 @@ export class AppStack extends Stack {
     });
     const webCdn = new cloudfront.Distribution(this, 'WebCdn', {
       comment: `memori ${config.name}`,
+      ...(props.domain
+        ? { domainNames: props.domain.names, certificate: props.domain.certificate }
+        : {}),
       defaultRootObject: 'index.html',
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(webBucket),
@@ -297,7 +317,21 @@ export class AppStack extends Stack {
       },
       additionalBehaviors: { '/api/*': apiBehavior, '/hb': apiBehavior, '/hb/*': apiBehavior },
     });
-    const webUrl = `https://${webCdn.distributionDomainName}`;
+    const webUrl = props.domain
+      ? `https://${props.domain.names[0]}`
+      : `https://${webCdn.distributionDomainName}`;
+    if (props.domain) {
+      const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', {
+        zoneName: props.domain.zoneName,
+        hostedZoneId: props.domain.hostedZoneId,
+      });
+      const target = route53.RecordTarget.fromAlias(new route53Targets.CloudFrontTarget(webCdn));
+      props.domain.names.forEach((name, i) => {
+        const recordName = name === props.domain!.zoneName ? undefined : name;
+        new route53.ARecord(this, `Alias${i}`, { zone, recordName, target });
+        new route53.AaaaRecord(this, `AliasV6${i}`, { zone, recordName, target });
+      });
+    }
     api.taskDefinition.defaultContainer!.addEnvironment('CORS_ORIGINS', webUrl);
     api.taskDefinition.defaultContainer!.addEnvironment('WEB_APP_URL', webUrl);
 

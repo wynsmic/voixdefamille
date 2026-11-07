@@ -78,6 +78,22 @@ Sign-in is a magic link sent by email (ADR 0005). The session signing key is gen
    your own address for staging, then request production access (Account dashboard → Request
    production access; use case: transactional sign-in links, low volume).
 
+## 4b. Own domain (after the zone is on Route 53)
+
+Preflight, in the Route 53 zone: no apex or `www` A/AAAA records (CloudFormation creates them and
+fails on duplicates); a CAA record, if any, allows `amazon.com`; no other CloudFront distribution uses
+these names. Google Workspace records (apex MX/SPF/verification TXT, `google._domainkey`) do not
+collide with SES (three DKIM CNAMEs and `bounce.` MX/TXT).
+
+1. Repository variables `DOMAIN=voixdefamille.fr` and `HOSTED_ZONE_ID=<Route 53 zone id>`; keep
+   `MAIL_FROM` set (production deploys require it).
+2. Bootstrap `us-east-1` too (CloudFront certificates): `npx cdk bootstrap aws://<account>/us-east-1`.
+3. Next CI deploy creates the certificate stacks (`MemoriStagingCert`, `MemoriProdCert`), the SES
+   identity in `MemoriShared` (Easy DKIM, `bounce.` MAIL FROM), the aliases (`staging.` for staging;
+   apex + `www.` for prod, `www` redirected to the apex) and switches `WEB_APP_URL` to the domain.
+4. Certificate names are fixed after the first deploy (strong cross-region reference): to change
+   them, deploy a new certificate stack first, then switch.
+
 ## 5. Payments (Stripe)
 
 1. Stripe account (needs the SIRET), business details, payout IBAN; set the terms of service URL
