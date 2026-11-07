@@ -42,7 +42,13 @@ export function configureApp(app: INestApplication): void {
     origin: env.CORS_ORIGINS,
     credentials: true,
     exposedHeaders: ['X-Request-Id'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Vdf-Csrf'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Request-Id',
+      'X-Vdf-Csrf',
+      'Idempotency-Key',
+    ],
   });
   // whitelist: unknown fields are stripped (prevents mass assignment) while
   // staying compatible with clients that send whole objects.

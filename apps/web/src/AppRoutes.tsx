@@ -9,6 +9,8 @@ import { PublicLayout } from './components/public/PublicLayout';
 import { LandingPage } from './components/public/LandingPage';
 import { OffrirPage } from './components/public/OffrirPage';
 import { LegalPage } from './components/public/LegalPage';
+import { MerciPage } from './components/public/MerciPage';
+import { GiftCardPage } from './components/public/GiftCardPage';
 
 /** Old project links (before the public site took "/") keep working. */
 const LegacyProjectRedirect = () => {
@@ -23,6 +25,8 @@ export const AppRoutes = () => {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
         <Route path="/offrir" element={<OffrirPage />} />
+        <Route path="/offrir/merci" element={<MerciPage />} />
+        <Route path="/bon-cadeau/:token" element={<GiftCardPage />} />
         <Route path="/mentions-legales" element={<LegalPage slug="mentions-legales" />} />
         <Route path="/cgv" element={<LegalPage slug="cgv" />} />
         <Route path="/confidentialite" element={<LegalPage slug="confidentialite" />} />

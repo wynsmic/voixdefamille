@@ -37,6 +37,8 @@ export default defineConfig({
           {
             command: 'npm run start --workspace apps/api',
             cwd: '..',
+            // Sales open with fake payments for the gift journey (never in deployed envs).
+            env: { CHECKOUT_ENABLED: 'true', PAYMENT_PROVIDER: 'fake' },
             url: 'http://localhost:3002/hb/ready',
             reuseExistingServer: !process.env.CI,
             timeout: 60_000,

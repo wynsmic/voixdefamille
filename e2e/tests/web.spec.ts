@@ -25,8 +25,6 @@ test('public pages fit a 360 px phone and the gift page cannot take orders yet',
     );
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
-  await page.goto('/offrir');
-  await expect(page.getByRole('button', { name: 'Commander' })).toBeDisabled();
   await page.goto('/cgv');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
