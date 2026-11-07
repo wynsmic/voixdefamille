@@ -10,7 +10,7 @@ export const ProjectsList: React.FC<{ projects: ProjectMetadata[] }> = ({ projec
     <Grid container spacing={3}>
       {projects.map((project) => (
         <Grid item key={project.id}>
-          <Link to={`/projects/${project.id}`} style={{ textDecoration: 'none' }}>
+          <Link to={`/espace/projets/${project.id}`} style={{ textDecoration: 'none' }}>
             <Card sx={{ backgroundColor: '#fff', position: 'relative' }}>
               <img
                 src="/book-transparent-icon.png"

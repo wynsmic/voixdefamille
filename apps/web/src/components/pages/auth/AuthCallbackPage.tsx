@@ -24,7 +24,10 @@ const AuthCallbackPage: React.FC = () => {
     verifyMagicLink(token)
       .then(async ({ redirectPath }) => {
         await reload();
-        navigate(redirectPath ?? '/', { replace: true });
+        // Links issued before the public site took "/" carry "/": send them to the app.
+        navigate(!redirectPath || redirectPath === '/' ? '/espace' : redirectPath, {
+          replace: true,
+        });
       })
       .catch(() => setFailed(true));
   }, [navigate, reload]);

@@ -66,7 +66,7 @@ const LeftPanel: React.FC = () => {
 
       {/* Navigation */}
       <List sx={{ px: 3 }}>
-        <ListItem button component={Link} to="/">
+        <ListItem button component={Link} to="/espace">
           <ListItemText primary="Projects" />
         </ListItem>
         <ListItem button>

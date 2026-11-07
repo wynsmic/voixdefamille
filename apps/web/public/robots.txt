@@ -1,3 +1,4 @@
-# https://www.robotstxt.org/robotstxt.html
+# Public site only; the family space and sign-in are private.
 User-agent: *
-Disallow:
+Disallow: /espace
+Disallow: /auth

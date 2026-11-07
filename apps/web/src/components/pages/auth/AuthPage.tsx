@@ -29,7 +29,7 @@ const AuthPage: React.FC = () => {
   const [lastname, setLastname] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  if (!isLoading && isAuthenticated) return <Navigate to={from ?? '/'} replace />;
+  if (!isLoading && isAuthenticated) return <Navigate to={from ?? '/espace'} replace />;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
