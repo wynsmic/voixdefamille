@@ -8,6 +8,8 @@ import type { Env } from './config/env';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule.forRoot(), {
     bufferLogs: true,
+    // Payment webhooks verify their signature on the exact raw body.
+    rawBody: true,
   });
   configureApp(app);
   const env = app.get<Env>(ENV);

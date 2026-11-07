@@ -48,7 +48,7 @@ export async function createHarness(): Promise<Harness> {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(env)],
   }).compile();
-  const app = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication({ rawBody: true });
   configureApp(app);
   await app.init();
   const prisma = app.get(PrismaService);

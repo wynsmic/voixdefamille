@@ -28,6 +28,7 @@ jobs:
       CDK_CONTEXT: >-
         -c account=${{ vars.AWS_ACCOUNT_ID }} -c githubRepo=${{ github.repository }}
         -c mailFrom=${{ vars.MAIL_FROM }}
+        -c paymentProvider=${{ vars.PAYMENT_PROVIDER }} -c checkoutOpen=${{ vars.CHECKOUT_OPEN }}
         -c alertEmail=${{ vars.ALERT_EMAIL }}
     steps:
       - name: Require a sign-in email sender in production

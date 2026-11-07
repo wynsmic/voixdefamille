@@ -28,6 +28,8 @@ for (const name of Object.keys(ENVS) as EnvName[]) {
     repository: shared.repository,
     imageTag: ctx('imageTag') ?? 'latest',
     mailFrom: ctx('mailFrom')?.includes('@') ? ctx('mailFrom') : undefined,
+    paymentProvider: ctx('paymentProvider') === 'stripe' ? 'stripe' : 'fake',
+    checkoutOpen: ctx('checkoutOpen') === 'true',
     alertEmail: ctx('alertEmail')?.includes('@') ? ctx('alertEmail') : undefined,
   });
 }

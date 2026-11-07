@@ -96,6 +96,15 @@ describe('AppStack', () => {
     expect(secrets).not.toContain('"Name"');
   });
 
+  it('keeps production sales closed by default and injects the Stripe secrets', () => {
+    const prod = JSON.stringify(synth('prod').app.toJSON());
+    expect(prod).toContain('"Name":"CHECKOUT_ENABLED","Value":"false"');
+    expect(prod).toContain('"Name":"STRIPE_WEBHOOK_SECRET"');
+    const staging = JSON.stringify(synth('staging').app.toJSON());
+    expect(staging).toContain('"Name":"CHECKOUT_ENABLED","Value":"true"');
+    expect(staging).toContain('"Name":"PAYMENT_PROVIDER","Value":"fake"');
+  });
+
   it('records an account-wide CloudTrail trail', () => {
     synth('staging').shared.hasResourceProperties('AWS::CloudTrail::Trail', {
       IsMultiRegionTrail: true,

@@ -78,7 +78,28 @@ Sign-in is a magic link sent by email (ADR 0005). The session signing key is gen
    your own address for staging, then request production access (Account dashboard → Request
    production access; use case: transactional sign-in links, low volume).
 
-## 5. Data migration from the old database (if any)
+## 5. Payments (Stripe)
+
+1. Stripe account (needs the SIRET), business details, payout IBAN; set the terms of service URL
+   (`https://voixdefamille.fr/cgv`) in Settings → Public details (required: production checkout asks
+   buyers to accept the CGV).
+2. Restricted API key with write access to Checkout Sessions only (no full secret key).
+3. Webhook endpoint `https://voixdefamille.fr/api/v1/payments/webhook`, events
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`; copy its
+   signing secret.
+4. Store both in the stack secret (output `StripeKeysSecretArn`):
+
+```bash
+ARN=$(scripts/deploy/stack-output.sh MemoriProd StripeKeysSecretArn)
+aws secretsmanager put-secret-value --secret-id "$ARN" \
+  --secret-string '{"secretKey":"rk_live_…","webhookSecret":"whsec_…"}'
+```
+
+5. Repository variables: `PAYMENT_PROVIDER=stripe`; `CHECKOUT_OPEN=true` only once the lawyer-reviewed
+   CGV are published. Redeploy. Staging always runs with fake payments and open checkout (e2e).
+
+## 6. Data migration from the old database (if any)
 
 Old Postgres → RDS: `pg_dump` from the old database, `pg_restore` into the staging RDS through a
 temporary bastion or an ECS exec session, then `npm run db:migrate` (the new migration

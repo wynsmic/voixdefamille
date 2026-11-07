@@ -37,7 +37,7 @@ export class InProcessJobQueue implements JobQueue {
     @Inject(INBOX) private readonly inbox: Inbox,
   ) {}
 
-  register(handler: JobHandler): void {
+  register<N extends JobName>(handler: JobHandler<N>): void {
     this.handlers.set(handler.name, handler);
   }
 

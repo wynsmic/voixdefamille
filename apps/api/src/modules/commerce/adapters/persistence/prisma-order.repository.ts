@@ -1,11 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../prisma/prisma.service';
+import { UnitOfWork } from '../../../../shared/persistence/unit-of-work';
 import { giftCardCode, totalCents, type PricedLine } from '../../domain/catalogue';
 import type {
   ExistingCheckout,
   NewGiftOrder,
   OrderRepository,
+  PaidOrder,
   PriceFor,
 } from '../../domain/checkout';
 
@@ -24,7 +26,10 @@ const holdingSeat = (pendingSince: Date) => ({
 
 @Injectable()
 export class PrismaOrderRepository implements OrderRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly uow: UnitOfWork,
+  ) {}
 
   countPaidBookOrders(): Promise<number> {
     return this.prisma.order.count({
@@ -113,5 +118,112 @@ export class PrismaOrderRepository implements OrderRepository {
       where: { id: orderId },
       data: { status: 'CANCELLED', checkoutUrl: null },
     });
+  }
+
+  // ---- payment confirmation (called inside UnitOfWork.run by the webhook handler) ----
+
+  async markPaid(
+    orderId: string,
+    providerPaymentRef: string | null,
+    amountCents: number,
+  ): Promise<PaidOrder | null> {
+    const db = this.uow.client();
+    // Serialise concurrent deliveries of the same order.
+    await db.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId}::uuid FOR UPDATE`;
+    const order = await db.order.findUnique({ where: { id: orderId }, select: { status: true } });
+    if (!order) return null;
+    const wasAlreadyPaid = ['PAID', 'REFUNDED', 'PARTIALLY_REFUNDED'].includes(order.status);
+    if (!wasAlreadyPaid) {
+      await db.order.update({
+        where: { id: orderId },
+        data: { status: 'PAID', paidAt: new Date(), providerPaymentRef, checkoutUrl: null },
+      });
+      await db.giftCard.updateMany({
+        where: { orderLine: { orderId }, status: { in: ['PENDING', 'CANCELLED'] } },
+        data: { status: 'ISSUED' },
+      });
+    }
+    const paid = await this.findPaidOrder(orderId);
+    return paid && { ...paid, wasAlreadyPaid, amountMismatch: paid.totalCents !== amountCents };
+  }
+
+  async expirePending(orderId: string): Promise<void> {
+    const db = this.uow.client();
+    const { count } = await db.order.updateMany({
+      where: { id: orderId, status: 'PENDING' },
+      data: { status: 'CANCELLED', checkoutUrl: null },
+    });
+    if (count > 0) {
+      await db.giftCard.updateMany({
+        where: { orderLine: { orderId }, status: 'PENDING' },
+        data: { status: 'CANCELLED' },
+      });
+    }
+  }
+
+  async recordRefund(
+    providerPaymentRef: string,
+    refundedCents: number,
+  ): Promise<{ orderId: string; refundedCents: number } | null> {
+    const db = this.uow.client();
+    await db.$queryRaw`SELECT "id" FROM "Order" WHERE "providerPaymentRef" = ${providerPaymentRef} FOR UPDATE`;
+    const order = await db.order.findUnique({
+      where: { providerPaymentRef },
+      select: { id: true, totalCents: true, refundedCents: true },
+    });
+    if (!order) return null;
+    // Events can arrive out of order: refunds only ever grow (amount_refunded is cumulative).
+    const refunded = Math.min(Math.max(refundedCents, order.refundedCents), order.totalCents);
+    const full = refunded >= order.totalCents;
+    await db.order.update({
+      where: { id: order.id },
+      data: { refundedCents: refunded, status: full ? 'REFUNDED' : 'PARTIALLY_REFUNDED' },
+    });
+    if (full) {
+      await db.giftCard.updateMany({
+        where: { orderLine: { orderId: order.id }, status: 'ISSUED' },
+        data: { status: 'CANCELLED' },
+      });
+    }
+    return { orderId: order.id, refundedCents: refunded };
+  }
+
+  async findPaidOrder(orderId: string): Promise<PaidOrder | null> {
+    const o = await this.uow.client().order.findUnique({
+      where: { id: orderId },
+      select: {
+        id: true,
+        status: true,
+        buyerEmail: true,
+        buyerName: true,
+        totalCents: true,
+        lines: {
+          where: { sku: 'BOOK' },
+          select: {
+            giftCard: {
+              select: {
+                code: true,
+                recipientName: true,
+                senderName: true,
+                message: true,
+                sendToEmail: true,
+                sendAt: true,
+                expiresAt: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!o || o.status !== 'PAID') return null;
+    return {
+      orderId: o.id,
+      wasAlreadyPaid: true,
+      amountMismatch: false,
+      buyerEmail: o.buyerEmail,
+      buyerName: o.buyerName,
+      totalCents: o.totalCents,
+      giftCard: o.lines[0]?.giftCard ?? null,
+    };
   }
 }

@@ -10,6 +10,7 @@ const prod = {
   MAIL_TRANSPORT: 'ses',
   PAYMENT_PROVIDER: 'stripe',
   STRIPE_SECRET_KEY: 'sk_test_x',
+  STRIPE_WEBHOOK_SECRET: 'whsec_x',
   WEB_APP_URL: 'https://app.memori.test',
 };
 

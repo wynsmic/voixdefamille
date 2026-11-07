@@ -50,6 +50,8 @@ export const envSchema = z
       .transform((v) => v === 'true'),
     PAYMENT_PROVIDER: z.enum(['fake', 'stripe']).default('fake'),
     STRIPE_SECRET_KEY: z.string().optional(),
+    /** Signing secret of the Stripe webhook endpoint (whsec_…). */
+    STRIPE_WEBHOOK_SECRET: z.string().optional(),
     /** Requires accepting the terms URL configured in the Stripe dashboard. */
     STRIPE_REQUIRE_TERMS: z
       .enum(['true', 'false'])
@@ -78,12 +80,20 @@ export const envSchema = z
         message: 'The log transport prints live sign-in links: local dev and tests only',
       });
     }
-    if (env.PAYMENT_PROVIDER === 'stripe' && !env.STRIPE_SECRET_KEY) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['STRIPE_SECRET_KEY'],
-        message: 'Required when PAYMENT_PROVIDER=stripe',
-      });
+    if (env.PAYMENT_PROVIDER === 'stripe') {
+      const expected = {
+        STRIPE_SECRET_KEY: /^(sk|rk)_/,
+        STRIPE_WEBHOOK_SECRET: /^whsec_/,
+      } as const;
+      for (const key of ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'] as const) {
+        if (!env[key] || !expected[key].test(env[key])) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: 'Required when PAYMENT_PROVIDER=stripe (a real Stripe key, not a placeholder)',
+          });
+        }
+      }
     }
     if (env.NODE_ENV !== 'production') return;
     if (env.CHECKOUT_ENABLED && !env.STRIPE_REQUIRE_TERMS) {

@@ -32,6 +32,10 @@ class InMemoryOrders implements OrderRepository {
     return { orderId: `o${this.created.length}`, lines, totalCents: total };
   }
   async setProviderSession() {}
+  markPaid = () => Promise.resolve(null);
+  expirePending = () => Promise.resolve();
+  recordRefund = () => Promise.resolve(null);
+  findPaidOrder = () => Promise.resolve(null);
   async cancel(orderId: string) {
     this.created[Number(orderId.slice(1)) - 1].status = 'CANCELLED';
   }
@@ -40,6 +44,9 @@ class InMemoryOrders implements OrderRepository {
 const gateway: PaymentGateway = {
   provider: 'fake',
   createCheckout: async ({ orderId }) => ({ sessionId: `s_${orderId}`, url: 'https://pay.test' }),
+  parseWebhook: () => {
+    throw new Error('not used');
+  },
 };
 
 const env = (open: boolean) =>
@@ -70,6 +77,7 @@ describe('CheckoutService', () => {
     const failing: PaymentGateway = {
       provider: 'fake',
       createCheckout: () => Promise.reject(new Error('provider down')),
+      parseWebhook: gateway.parseWebhook,
     };
     const service = new CheckoutService(env(true), orders, failing);
     await expect(

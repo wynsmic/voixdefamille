@@ -37,6 +37,10 @@ export interface AppStackProps extends StackProps {
    * verified in SES (runbook). Staging without it logs emails instead of sending them.
    */
   mailFrom?: string;
+  /** 'stripe' once the Stripe secret is filled (runbook §5); 'fake' otherwise. */
+  paymentProvider?: 'fake' | 'stripe';
+  /** Opens sales (requires the reviewed CGV). Staging: always open with fake payments for e2e. */
+  checkoutOpen?: boolean;
   alertEmail?: string;
 }
 
@@ -111,6 +115,19 @@ export class AppStack extends Stack {
     const sessionKey = new secrets.Secret(this, 'SessionSigningKey', {
       generateSecretString: { passwordLength: 64, excludePunctuation: true },
     });
+    // Stripe keys, filled by an operator: {"secretKey": "rk_…", "webhookSecret": "whsec_…"}.
+    const stripeKeys = new secrets.Secret(this, 'StripeKeys', {
+      description: 'Stripe restricted key and webhook signing secret (set by an operator).',
+      generateSecretString: {
+        secretStringTemplate: JSON.stringify({ secretKey: 'unset' }),
+        generateStringKey: 'webhookSecret',
+      },
+    });
+    const paymentProvider = props.paymentProvider ?? 'fake';
+    const checkoutOpen = config.name === 'staging' ? true : Boolean(props.checkoutOpen);
+    if (config.name === 'prod' && checkoutOpen && paymentProvider !== 'stripe') {
+      throw new Error('Production checkout requires paymentProvider=stripe');
+    }
     const sendsEmail = config.name === 'prod' || Boolean(props.mailFrom);
     const mailFrom = props.mailFrom ?? 'no-reply@example.invalid';
     if (config.name === 'prod' && !props.mailFrom) {
@@ -162,6 +179,9 @@ export class AppStack extends Stack {
           AUTH_AUDIENCE: 'memori',
           MAIL_TRANSPORT: sendsEmail ? 'ses' : 'disabled',
           MAIL_FROM: `Voix de Famille <${mailFrom}>`,
+          PAYMENT_PROVIDER: paymentProvider,
+          CHECKOUT_ENABLED: String(checkoutOpen),
+          STRIPE_REQUIRE_TERMS: String(config.name === 'prod'),
           DB_HOST: db.dbInstanceEndpointAddress,
           DB_PORT: db.dbInstanceEndpointPort,
           DB_NAME: 'memori',
@@ -170,6 +190,8 @@ export class AppStack extends Stack {
           DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
           DB_PASSWORD: ecs.Secret.fromSecretsManager(db.secret!, 'password'),
           AUTH_JWT_SECRET: ecs.Secret.fromSecretsManager(sessionKey),
+          STRIPE_SECRET_KEY: ecs.Secret.fromSecretsManager(stripeKeys, 'secretKey'),
+          STRIPE_WEBHOOK_SECRET: ecs.Secret.fromSecretsManager(stripeKeys, 'webhookSecret'),
           ...(testIssuerKey
             ? { AUTH_TEST_PUBLIC_KEY: ecs.Secret.fromSecretsManager(testIssuerKey) }
             : {}),
@@ -299,6 +321,7 @@ export class AppStack extends Stack {
     if (testIssuerKey)
       new CfnOutput(this, 'TestIssuerSecretArn', { value: testIssuerKey.secretArn });
     new CfnOutput(this, 'SessionKeySecretArn', { value: sessionKey.secretArn });
+    new CfnOutput(this, 'StripeKeysSecretArn', { value: stripeKeys.secretArn });
   }
 
   private addMonitoring(
