@@ -9,6 +9,7 @@ import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { MessagingModule } from './shared/messaging/messaging.module';
 import { DomainErrorFilter } from './shared/http/domain-error.filter';
 
 const REQUEST_ID = /^[\w-]{8,64}$/;
@@ -53,6 +54,7 @@ export class AppModule {
           },
         }),
         PrismaModule,
+        MessagingModule,
         HealthModule,
         IdentityModule,
         ProjectsModule,

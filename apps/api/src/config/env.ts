@@ -9,6 +9,9 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
     SERVER_PORT: z.coerce.number().int().positive().default(3002),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+    /** api: HTTP only · worker: background work only · all: both (local dev, single-task MVP). */
+    APP_ROLE: z.enum(['api', 'worker', 'all']).default('all'),
+    OUTBOX_RELAY_INTERVAL_MS: z.coerce.number().int().min(100).default(1_000),
     POSTGRES_URL: z.string().url(),
     /** pg pool: size per process and how long a request may wait for a connection or run a statement. */
     DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),

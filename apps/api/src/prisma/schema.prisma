@@ -423,7 +423,8 @@ model GiftCard {
 }
 
 /// Transactional outbox: domain events written in the same transaction as the change.
-/// Ordering is guaranteed per aggregate only (by seq); the relay claims rows with FOR UPDATE SKIP LOCKED.
+/// Publication order follows seq on a best-effort basis (a failing event does not block later ones);
+/// relays claim rows with a lease (FOR UPDATE SKIP LOCKED) and publish outside any transaction.
 model OutboxEvent {
   id            String    @id @default(uuid(7)) @db.Uuid
   /// Monotonic insertion sequence (UUIDv7 is not ordered within a millisecond).
@@ -439,7 +440,12 @@ model OutboxEvent {
   publishedAt   DateTime? @db.Timestamptz(3)
   attempts      Int       @default(0)
   lastError     String?
+  /// Lease taken by a relay while it publishes (crash = lease expires, event retried).
+  lockedUntil   DateTime? @db.Timestamptz(3)
+  /// Exponential backoff after a failed publication.
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
 
+  @@index([publishedAt, nextAttemptAt])
   @@index([publishedAt, occurredAt])
   @@index([aggregateType, aggregateId])
 }

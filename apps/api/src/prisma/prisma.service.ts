@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
@@ -9,7 +9,7 @@ import { PrismaClient } from '../generated/prisma/client';
  * they run as a dedicated deploy step (`npm run db:migrate`) before new tasks start.
  */
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class PrismaService extends PrismaClient implements OnModuleInit, OnApplicationShutdown {
   constructor(@Inject(ENV) env: Env) {
     super({
       adapter: new PrismaPg({
@@ -26,7 +26,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     await this.$connect();
   }
 
-  async onModuleDestroy() {
+  /** Last shutdown step: background work stops in onModuleDestroy, before the pool closes. */
+  async onApplicationShutdown() {
     await this.$disconnect();
   }
 
