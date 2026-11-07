@@ -1,6 +1,7 @@
 import { INestApplication, RequestMethod, ValidationPipe } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { ENV } from './config/config.module';
@@ -22,6 +23,7 @@ export function configureApp(app: INestApplication): void {
     ],
   });
   app.use(helmet());
+  app.use(cookieParser());
   // Correlation id for the whole request (logs via pino's genReqId, outbox events, jobs).
   app.use((req: Request, _res: Response, next: NextFunction) => {
     const incoming = req.headers['x-request-id'];
@@ -36,7 +38,12 @@ export function configureApp(app: INestApplication): void {
     'trust proxy',
     deployed ? 2 : 'loopback',
   );
-  app.enableCors({ origin: env.CORS_ORIGINS, credentials: true, exposedHeaders: ['X-Request-Id'] });
+  app.enableCors({
+    origin: env.CORS_ORIGINS,
+    credentials: true,
+    exposedHeaders: ['X-Request-Id'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Vdf-Csrf'],
+  });
   // whitelist: unknown fields are stripped (prevents mass assignment) while
   // staying compatible with clients that send whole objects.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));

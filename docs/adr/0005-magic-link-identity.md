@@ -24,10 +24,10 @@ external IdP adds cost, a second console and a redirect dance for a single sign-
   token revokes the whole session family (theft detection), except within 30 s of its rotation
   (lost response, two tabs refreshing at once). The web app serialises refreshes across tabs with
   the Web Locks API. Logout revokes the family.
-- **Refresh token storage**: returned in the response body and kept by the web app in
-  `localStorage`. The web and API live on different `cloudfront.net` sites, where third-party
-  cookies are blocked by Safari; move to an `HttpOnly; SameSite=Lax` cookie once both are served
-  from one registrable domain.
+- **Refresh token storage**: an `HttpOnly; Secure; SameSite=Strict` cookie scoped to
+  `/api/v1/auth` (updated 2026-11-08: web and API now share one CloudFront origin, ADR 0006).
+  Refresh and logout also require a custom header (`X-Vdf-Csrf: 1`). The access token stays in
+  memory; a non-sensitive flag remembers that the browser signed in.
 - **Email** goes through a `Mailer` port: `ses` adapter (Amazon SES, eu-west-3) in deployed
   environments, `log` adapter (in-memory outbox + log line with the link) for local dev and tests
   only, `disabled` for a deployed environment without a verified sender (staging before SES is

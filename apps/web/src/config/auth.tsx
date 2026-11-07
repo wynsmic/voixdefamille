@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { axiosAuth } from './axios';
-import { logoutSession, loadSession } from './session';
+import { getAccessToken, logoutSession, onSignedOutElsewhere } from './session';
 import { TEST_TOKEN } from './test-token';
 
 export interface AuthUser {
@@ -37,7 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (TEST_TOKEN) {
         // Test-issuer users are created on first use.
         await axiosAuth.post('/auth/sync', { firstname: 'Local', lastname: 'Dev' });
-      } else if (!loadSession()) {
+      } else if (!(await getAccessToken().catch(() => null))) {
         setUser(null);
         return;
       }
@@ -58,6 +58,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => onSignedOutElsewhere(() => setUser(null)), []);
 
   const value = useMemo(
     () => ({ isLoading, isAuthenticated: user !== null, user, reload, logout }),

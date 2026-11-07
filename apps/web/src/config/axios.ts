@@ -24,8 +24,7 @@ axiosAuth.interceptors.response.use(undefined, async (error: AxiosError) => {
     throw error;
   }
   original._retried = true;
-  const rejected = String(original.headers.Authorization ?? '').replace(/^Bearer /, '');
-  const session = await refreshSession(rejected).catch(() => null);
+  const session = await refreshSession().catch(() => null);
   if (!session) throw error;
   original.headers.Authorization = `Bearer ${session.accessToken}`;
   return axiosAuth(original);

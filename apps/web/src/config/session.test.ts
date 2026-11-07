@@ -1,56 +1,65 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const post = vi.fn();
 vi.mock('axios', () => ({ default: { create: () => ({ post }) } }));
 
-const { SESSION_STORAGE_KEY, getAccessToken, loadSession, refreshSession, saveSession } =
-  await import('./session');
+const {
+  clearSession,
+  getAccessToken,
+  hasSignedIn,
+  onSignedOutElsewhere,
+  refreshSession,
+  verifyMagicLink,
+} = await import('./session');
 
 describe('session', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    clearSession();
     post.mockReset();
   });
-  afterEach(() => vi.useRealTimers());
 
-  it('returns the stored access token while it is fresh', async () => {
-    saveSession({ accessToken: 'a1', refreshToken: 'r1', expiresIn: 3600 }, 1_000);
-    expect(await getAccessToken(2_000)).toBe('a1');
+  it('does not call the API when this browser never signed in', async () => {
+    expect(await getAccessToken()).toBeNull();
     expect(post).not.toHaveBeenCalled();
   });
 
-  it('refreshes once for concurrent callers when the token is about to expire', async () => {
-    saveSession({ accessToken: 'a1', refreshToken: 'r1', expiresIn: 30 }, Date.now());
-    post.mockResolvedValue({ data: { accessToken: 'a2', refreshToken: 'r2', expiresIn: 3600 } });
+  it('keeps the access token in memory only and never a refresh token', async () => {
+    post.mockResolvedValue({ data: { accessToken: 'a1', expiresIn: 3600, redirectPath: null } });
+    await verifyMagicLink('t'.repeat(43));
+    expect(await getAccessToken()).toBe('a1');
+    expect(JSON.stringify(window.localStorage)).not.toContain('a1');
+    expect(hasSignedIn()).toBe(true);
+  });
+
+  it('refreshes once for concurrent callers through the cookie', async () => {
+    window.localStorage.setItem('vdf:signed-in', '1');
+    post.mockResolvedValue({ data: { accessToken: 'a2', expiresIn: 3600 } });
     const tokens = await Promise.all([getAccessToken(), getAccessToken(), getAccessToken()]);
     expect(tokens).toEqual(['a2', 'a2', 'a2']);
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenCalledWith('/auth/refresh', { refreshToken: 'r1' });
-    expect(loadSession()?.refreshToken).toBe('r2');
+    expect(post).toHaveBeenCalledWith('/auth/refresh');
   });
 
-  it('clears the session when the refresh is refused', async () => {
-    saveSession({ accessToken: 'a1', refreshToken: 'r1', expiresIn: 0 });
-    post.mockRejectedValue({ response: { status: 401 } });
-    expect(await refreshSession()).toBeNull();
-    expect(window.localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  it('forgets the token when another tab signs out', async () => {
+    post.mockResolvedValue({ data: { accessToken: 'a3', expiresIn: 3600, redirectPath: null } });
+    await verifyMagicLink('t'.repeat(43));
+    let notified = false;
+    const stop = onSignedOutElsewhere(() => (notified = true));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'vdf:signed-in', newValue: null }));
+    stop();
+    expect(notified).toBe(true);
+    window.localStorage.removeItem('vdf:signed-in');
+    expect(await getAccessToken()).toBeNull();
   });
 
-  it('keeps the session on network errors so a later call can retry', async () => {
-    saveSession({ accessToken: 'a1', refreshToken: 'r1', expiresIn: 0 });
-    post.mockRejectedValue(new Error('Network Error'));
+  it('forgets the session when the refresh is refused, keeps it on network errors', async () => {
+    window.localStorage.setItem('vdf:signed-in', '1');
+    post.mockRejectedValueOnce(new Error('Network Error'));
     await expect(refreshSession()).rejects.toThrow('Network Error');
-    expect(loadSession()?.refreshToken).toBe('r1');
-  });
-
-  it('skips the call when another tab already refreshed', async () => {
-    saveSession({ accessToken: 'a9', refreshToken: 'r9', expiresIn: 3600 });
-    expect((await refreshSession())?.accessToken).toBe('a9');
-    expect(post).not.toHaveBeenCalled();
-  });
-
-  it('ignores corrupted storage', () => {
-    window.localStorage.setItem(SESSION_STORAGE_KEY, '{not json');
-    expect(loadSession()).toBeNull();
+    expect(hasSignedIn()).toBe(true);
+    post.mockRejectedValueOnce({ response: { status: 401 } });
+    expect(await refreshSession()).toBeNull();
+    expect(hasSignedIn()).toBe(false);
   });
 });

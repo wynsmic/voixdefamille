@@ -21,18 +21,34 @@ describe('Magic-link sign-in (integration)', () => {
       .post('/api/v1/auth/magic-link')
       .send({ email, firstname: 'Jeanne', lastname: 'Dupont', redirectPath: '/projects' })
       .expect(202);
-    const { body } = await h
+    const res = await h
       .http()
       .post('/api/v1/auth/magic-link/verify')
+      .set('X-Vdf-Csrf', '1')
       .send({ token: lastToken() })
       .expect(200);
-    return body as {
+    const body = res.body as {
       accessToken: string;
-      refreshToken: string;
+      refreshToken?: string;
       redirectPath: string | null;
       user: { id: string; email: string };
     };
+    expect(body.refreshToken).toBeUndefined(); // never exposed to scripts
+    return { ...body, refreshToken: refreshCookie(res) };
   }
+
+  /** The refresh token, from the HttpOnly cookie set by the response. */
+  function refreshCookie(res: { headers: Record<string, unknown> }): string {
+    const cookies = ([] as string[]).concat((res.headers['set-cookie'] as string[]) ?? []);
+    const cookie = cookies.find((c) => c.startsWith('vdf_refresh='));
+    if (!cookie) throw new Error('no refresh cookie');
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/SameSite=Strict/);
+    expect(cookie).toMatch(/Path=\/api\/v1\/auth/);
+    return cookie.split(';')[0].slice('vdf_refresh='.length);
+  }
+
+  const withRefresh = (token: string) => ({ Cookie: `vdf_refresh=${token}`, 'X-Vdf-Csrf': '1' });
 
   it('signs in with an emailed link and uses the API with the issued token', async () => {
     const session = await signIn();
@@ -60,11 +76,22 @@ describe('Magic-link sign-in (integration)', () => {
   it('answers 202 for unknown emails too, and links work only once', async () => {
     await h.http().post('/api/v1/auth/magic-link').send({ email: 'nobody@example.fr' }).expect(202);
     const token = lastToken();
-    await h.http().post('/api/v1/auth/magic-link/verify').send({ token }).expect(200);
-    await h.http().post('/api/v1/auth/magic-link/verify').send({ token }).expect(401);
     await h
       .http()
       .post('/api/v1/auth/magic-link/verify')
+      .set('X-Vdf-Csrf', '1')
+      .send({ token })
+      .expect(200);
+    await h
+      .http()
+      .post('/api/v1/auth/magic-link/verify')
+      .set('X-Vdf-Csrf', '1')
+      .send({ token })
+      .expect(401);
+    await h
+      .http()
+      .post('/api/v1/auth/magic-link/verify')
+      .set('X-Vdf-Csrf', '1')
       .send({ token: 'x'.repeat(43) })
       .expect(401);
   });
@@ -79,11 +106,16 @@ describe('Magic-link sign-in (integration)', () => {
 
   it('rotates refresh tokens, detects reuse, and logs out', async () => {
     const first = await signIn();
-    const { body: second } = await h
+    const rotated = await h
       .http()
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken: first.refreshToken })
+      .set(withRefresh(first.refreshToken))
       .expect(200);
+    const second = { ...rotated.body, refreshToken: refreshCookie(rotated) } as {
+      accessToken: string;
+      refreshToken: string;
+    };
+    expect(second.refreshToken).not.toBe(first.refreshToken);
     await h
       .http()
       .get('/api/v1/auth/me')
@@ -91,38 +123,45 @@ describe('Magic-link sign-in (integration)', () => {
       .expect(200);
 
     // A replay inside the grace period (lost response, second tab) still works...
-    await h
-      .http()
-      .post('/api/v1/auth/refresh')
-      .send({ refreshToken: first.refreshToken })
-      .expect(200);
+    await h.http().post('/api/v1/auth/refresh').set(withRefresh(first.refreshToken)).expect(200);
     // ...after it, the replay kills the family, including the fresh token.
     await h.prisma.refreshSession.updateMany({
       where: { rotatedAt: { not: null } },
       data: { rotatedAt: new Date(Date.now() - 60_000) },
     });
-    await h
-      .http()
-      .post('/api/v1/auth/refresh')
-      .send({ refreshToken: first.refreshToken })
-      .expect(401);
-    await h
-      .http()
-      .post('/api/v1/auth/refresh')
-      .send({ refreshToken: second.refreshToken })
-      .expect(401);
+    await h.http().post('/api/v1/auth/refresh').set(withRefresh(first.refreshToken)).expect(401);
+    await h.http().post('/api/v1/auth/refresh').set(withRefresh(second.refreshToken)).expect(401);
 
     const other = await signIn();
+    await h.http().post('/api/v1/auth/logout').set(withRefresh(other.refreshToken)).expect(204);
+    await h.http().post('/api/v1/auth/refresh').set(withRefresh(other.refreshToken)).expect(401);
+  });
+
+  it('refuses cross-site requests: verify, refresh and logout need the CSRF header', async () => {
+    await h.http().post('/api/v1/auth/magic-link').send({ email: 'x@example.fr' }).expect(202);
     await h
       .http()
+      .post('/api/v1/auth/magic-link/verify')
+      .type('form')
+      .send({ token: lastToken() })
+      .expect(401);
+    const session = await signIn('y@example.fr');
+    const logout = await h
+      .http()
       .post('/api/v1/auth/logout')
-      .send({ refreshToken: other.refreshToken })
-      .expect(204);
+      .set('Cookie', `vdf_refresh=${session.refreshToken}`)
+      .expect(401);
+    expect(logout.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('refuses refresh without the CSRF header or without the cookie', async () => {
+    const session = await signIn();
     await h
       .http()
       .post('/api/v1/auth/refresh')
-      .send({ refreshToken: other.refreshToken })
+      .set('Cookie', `vdf_refresh=${session.refreshToken}`)
       .expect(401);
+    await h.http().post('/api/v1/auth/refresh').set('X-Vdf-Csrf', '1').expect(401);
   });
 
   it('rejects tokens signed with another secret or for another audience', async () => {
