@@ -89,8 +89,8 @@ Subagents in `.claude/agents`: `code-reviewer`, `test-engineer`, `release-manage
 | Env     | Trigger                                 | URL source                    | Auth                               |
 | ------- | --------------------------------------- | ----------------------------- | ---------------------------------- |
 | local   | `npm run e2e` / `dev:*`                 | localhost:3000 / :3002        | test token (`VITE_AUTH_MODE=mock`) |
-| staging | merge to `main`                         | `MemoriStaging` stack outputs | Auth0 + test issuer for e2e        |
-| prod    | `deploy-prod` workflow + human approval | `MemoriProd` stack outputs    | Auth0 only                         |
+| staging | merge to `main`                         | `MemoriStaging` stack outputs | magic link + test issuer for e2e   |
+| prod    | `deploy-prod` workflow + human approval | `MemoriProd` stack outputs    | magic link only                    |
 
 AWS access for Claude is read-only (`memori-ops-readonly` role, profile `memori-ops`). All infrastructure
 changes go through `infra/` and CI — never through the console or ad-hoc CLI writes.

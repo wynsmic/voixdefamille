@@ -7,13 +7,17 @@ import { configureApp } from '../../src/bootstrap';
 import { validateEnv } from '../../src/config/env';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { TEST_DB_URL } from './global-setup';
+import type { LogMailer } from '../../src/modules/identity/adapters/mail/log.mailer';
+import { MAILER, type MailMessage } from '../../src/modules/identity/domain/sign-in';
 
 const ISSUER = 'https://memori.test/';
-const AUDIENCE = 'SupApi';
+const AUDIENCE = 'memori';
 
 export interface Harness {
   app: INestApplication;
   prisma: PrismaService;
+  /** Mails sent through the log transport (most recent last). */
+  outbox: () => MailMessage[];
   http: () => ReturnType<typeof request>;
   tokenFor: (sub: string, email?: string) => Promise<string>;
   /** Creates (or returns) a synced user and their bearer token. */
@@ -27,8 +31,10 @@ export async function createHarness(): Promise<Harness> {
     NODE_ENV: 'test',
     LOG_LEVEL: 'error',
     POSTGRES_URL: TEST_DB_URL,
-    AUTH0_ISSUER: 'https://unused.example.com/',
-    AUTH0_AUDIENCE: AUDIENCE,
+    AUTH_JWT_SECRET: 'integration-tests-signing-secret-0123456789',
+    AUTH_AUDIENCE: AUDIENCE,
+    WEB_APP_URL: 'http://web.test',
+    MAIL_TRANSPORT: 'log',
     AUTH_TEST_PUBLIC_KEY: process.env.TEST_JWT_PUBLIC_KEY,
     AUTH_TEST_ISSUER: ISSUER,
   });
@@ -56,9 +62,12 @@ export async function createHarness(): Promise<Harness> {
 
   const http = () => request(app.getHttpServer());
 
+  const mailer = app.get<LogMailer>(MAILER);
+
   return {
     app,
     prisma,
+    outbox: () => mailer.outbox,
     http,
     tokenFor,
     async signUp(sub, profile = {}) {
@@ -71,8 +80,9 @@ export async function createHarness(): Promise<Harness> {
       return { token, userId: (res.body as { id: string }).id };
     },
     async reset() {
+      mailer.outbox.length = 0;
       await prisma.$executeRawUnsafe(
-        'TRUNCATE "Order", "TranscriptSegment", "Transcript", "Recording", "Chapter", "InterviewSession", "GlossaryTerm", "ProjectMember", "Project", "Storyteller", "AuthProvider", "User" CASCADE',
+        'TRUNCATE "LoginToken", "RefreshSession", "Order", "TranscriptSegment", "Transcript", "Recording", "Chapter", "InterviewSession", "GlossaryTerm", "ProjectMember", "Project", "Storyteller", "AuthProvider", "User" CASCADE',
       );
     },
     close: () => app.close(),

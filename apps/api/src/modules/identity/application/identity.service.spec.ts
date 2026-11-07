@@ -1,46 +1,35 @@
 import { NotFoundError } from '../../../shared/domain/errors';
-import type { IdentityProfile, User, UserRepository } from '../domain/user';
+import { InMemoryUsers } from './identity.fakes';
 import { IdentityService } from './identity.service';
 
-class InMemoryUsers implements UserRepository {
-  readonly bySub = new Map<string, User>();
-  async findBySub(sub: string) {
-    return this.bySub.get(sub) ?? null;
-  }
-  async createWithIdentity(sub: string, email: string | null, p: IdentityProfile) {
-    const user: User = {
-      id: `u${this.bySub.size + 1}`,
-      email,
-      firstname: p.firstname,
-      lastname: p.lastname,
-      phone: p.phone ?? null,
-    };
-    this.bySub.set(sub, user);
-    return user;
-  }
-}
-
 describe('IdentityService', () => {
-  const principal = { sub: 'google-oauth2|1', email: 'a@b.test' };
+  const testPrincipal = { sub: 'e2e|1', email: 'a@b.test', issuer: 'test' as const };
 
-  it('creates the user on first sync and is idempotent afterwards', async () => {
-    const repo = new InMemoryUsers();
-    const service = new IdentityService(repo);
-    const first = await service.sync(principal, {
-      firstname: 'A',
-      lastname: 'B',
-      phone: '',
-    });
-    const second = await service.sync(principal, {
-      firstname: 'X',
-      lastname: 'Y',
-    });
+  it('creates test-issuer users on first sync and is idempotent afterwards', async () => {
+    const service = new IdentityService(new InMemoryUsers());
+    const first = await service.sync(testPrincipal, { firstname: 'A', lastname: 'B', phone: '' });
+    const second = await service.sync(testPrincipal, { firstname: 'X', lastname: 'Y' });
     expect(second).toEqual(first);
     expect(first.phone).toBeNull(); // empty phone must not collide on the unique index
   });
 
-  it('requireUser fails with NotFound for an unsynced caller', async () => {
-    const service = new IdentityService(new InMemoryUsers());
-    await expect(service.requireUser(principal)).rejects.toBeInstanceOf(NotFoundError);
+  it('resolves session principals by user id and never creates them on sync', async () => {
+    const repo = new InMemoryUsers();
+    const user = await repo.createFromEmail('a@b.test', { firstname: 'A', lastname: 'B' });
+    const service = new IdentityService(repo);
+    await expect(service.requireUser({ sub: user.id, issuer: 'session' })).resolves.toEqual(user);
+    await expect(
+      service.sync({ sub: 'ghost', issuer: 'session' }, { firstname: 'G', lastname: 'H' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(repo.users).toHaveLength(1);
+  });
+
+  it('a test subject equal to a user id does not resolve to that user', async () => {
+    const repo = new InMemoryUsers();
+    const user = await repo.createFromEmail('a@b.test', { firstname: 'A', lastname: 'B' });
+    const service = new IdentityService(repo);
+    await expect(service.requireUser({ sub: user.id, issuer: 'test' })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 });

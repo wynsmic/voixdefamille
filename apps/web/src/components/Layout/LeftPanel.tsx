@@ -45,10 +45,10 @@ const LeftPanel: React.FC = () => {
           </>
         ) : isAuthenticated && user ? (
           <>
-            <Avatar alt={user.name} src={user.picture} />
+            <Avatar alt={user.firstname}>{user.firstname.charAt(0).toUpperCase()}</Avatar>
             <Box>
               <Typography variant="subtitle1" fontWeight="bold">
-                {user.given_name || user.name}
+                {[user.firstname, user.lastname].filter(Boolean).join(' ') || user.email}
               </Typography>
               <Typography variant="body2" color="textSecondary">
                 {user.email}
@@ -79,14 +79,7 @@ const LeftPanel: React.FC = () => {
         <Box sx={{ mt: 'auto', p: 3 }}>
           <Divider sx={{ mt: 2, mb: 1 }} />
           <List>
-            <ListItem
-              button
-              onClick={() =>
-                logout({
-                  logoutParams: { returnTo: window.location.origin },
-                })
-              }
-            >
+            <ListItem button onClick={() => void logout()}>
               <ListItemIcon>
                 <Logout fontSize="small" />
               </ListItemIcon>

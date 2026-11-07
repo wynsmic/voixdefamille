@@ -1,32 +1,27 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { readFileSync, existsSync } from 'fs';
-import {
-  createRemoteJWKSet,
-  decodeJwt,
-  importSPKI,
-  jwtVerify,
-  type JWTVerifyGetKey,
-  type KeyLike,
-} from 'jose';
+import { existsSync, readFileSync } from 'fs';
+import { decodeJwt, importSPKI, jwtVerify, type KeyLike } from 'jose';
 import { ENV } from '../../../config/config.module';
 import type { Env } from '../../../config/env';
 import type { Principal } from '../domain/user';
+import { AccessTokens } from './access-tokens';
 
 export class InvalidTokenError extends Error {}
 
 /**
- * Verifies RS256 access tokens from Auth0 (JWKS) and, outside production,
- * from the test issuer used by local dev, CI and staging e2e.
- * Used by the HTTP guard.
+ * Verifies access tokens issued by this API after a magic-link sign-in and,
+ * outside production, RS256 tokens from the test issuer used by local dev,
+ * CI and staging e2e. Used by the HTTP guard.
  */
 @Injectable()
 export class TokenVerifier {
   private readonly logger = new Logger(TokenVerifier.name);
-  private readonly auth0Keys: JWTVerifyGetKey;
   private testKey?: Promise<KeyLike>;
 
-  constructor(@Inject(ENV) private readonly env: Env) {
-    this.auth0Keys = createRemoteJWKSet(new URL('.well-known/jwks.json', env.AUTH0_ISSUER));
+  constructor(
+    @Inject(ENV) private readonly env: Env,
+    private readonly accessTokens: AccessTokens,
+  ) {
     if (env.AUTH_TEST_PUBLIC_KEY) {
       const pem = existsSync(env.AUTH_TEST_PUBLIC_KEY)
         ? readFileSync(env.AUTH_TEST_PUBLIC_KEY, 'utf8')
@@ -44,24 +39,21 @@ export class TokenVerifier {
     } catch {
       throw new InvalidTokenError('Malformed token');
     }
-    const useTestKey = this.testKey && issuer === this.env.AUTH_TEST_ISSUER;
     try {
-      const { payload } = useTestKey
-        ? await jwtVerify(token, await this.testKey!, {
-            issuer: this.env.AUTH_TEST_ISSUER,
-            audience: this.env.AUTH0_AUDIENCE,
-            algorithms: ['RS256'],
-          })
-        : await jwtVerify(token, this.auth0Keys, {
-            issuer: this.env.AUTH0_ISSUER,
-            audience: this.env.AUTH0_AUDIENCE,
-            algorithms: ['RS256'],
-          });
-      if (!payload.sub) throw new InvalidTokenError('Token has no subject');
-      return {
-        sub: payload.sub,
-        email: typeof payload.email === 'string' ? payload.email : undefined,
-      };
+      if (this.testKey && issuer === this.env.AUTH_TEST_ISSUER) {
+        const { payload } = await jwtVerify(token, await this.testKey, {
+          issuer: this.env.AUTH_TEST_ISSUER,
+          audience: this.env.AUTH_AUDIENCE,
+          algorithms: ['RS256'],
+        });
+        if (!payload.sub) throw new InvalidTokenError('Token has no subject');
+        return {
+          sub: payload.sub,
+          email: typeof payload.email === 'string' ? payload.email : undefined,
+          issuer: 'test',
+        };
+      }
+      return { ...(await this.accessTokens.verify(token)), issuer: 'session' };
     } catch (err) {
       if (err instanceof InvalidTokenError) throw err;
       // Never log the token itself.

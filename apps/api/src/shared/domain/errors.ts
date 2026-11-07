@@ -3,7 +3,8 @@
  * (DomainErrorFilter) maps them to status codes.
  */
 export abstract class DomainError extends Error {
-  abstract readonly kind: 'not_found' | 'forbidden' | 'conflict' | 'invalid';
+  abstract readonly kind:
+    'not_found' | 'forbidden' | 'conflict' | 'invalid' | 'unauthenticated' | 'rate_limited';
   constructor(message: string) {
     super(message);
     this.name = new.target.name;
@@ -26,4 +27,13 @@ export class ConflictError extends DomainError {
 /** Input that passes HTTP validation but breaks a domain rule. */
 export class InvalidError extends DomainError {
   readonly kind = 'invalid' as const;
+}
+
+/** Missing, expired or revoked credentials (sign-in link, refresh token). */
+export class UnauthenticatedError extends DomainError {
+  readonly kind = 'unauthenticated' as const;
+}
+
+export class RateLimitedError extends DomainError {
+  readonly kind = 'rate_limited' as const;
 }

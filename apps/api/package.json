@@ -22,6 +22,7 @@
     "token:dev": "node scripts/mint-dev-token.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.1164.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",

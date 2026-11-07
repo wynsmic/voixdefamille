@@ -5,7 +5,9 @@ Ordered by priority. Claude: prefer picking from here; add items when you knowin
 ## P0 — before real users
 
 - [ ] Rotate the leaked TLS key and decide on history purge (docs/runbook.md §0).
-- [ ] Restore Auth0 (tenant blocked) and verify the real login flow on staging (e2e with a test Auth0 user).
+- [ ] Verify the SES domain, leave the SES sandbox, and test the magic-link sign-in on staging
+      (an e2e journey reading the link needs a test inbox, e.g. SES receipt rule → S3).
+- [ ] Move the refresh token to an `HttpOnly` cookie once web and API share a domain (ADR 0005).
 - [ ] Recordings/transcripts are personal data: retention policy, deletion flow (project deletion is
       refused when recorded sessions or an order exist), DPIA/RGPD notes.
 

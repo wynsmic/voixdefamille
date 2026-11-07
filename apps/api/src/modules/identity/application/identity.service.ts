@@ -12,21 +12,31 @@ import {
 export class IdentityService {
   constructor(@Inject(USER_REPOSITORY) private readonly users: UserRepository) {}
 
-  /** Idempotent: first login creates the user, later calls return it unchanged. */
+  /**
+   * Idempotent. Session principals always exist already (created at sign-in);
+   * test-issuer principals are created on first call.
+   */
   async sync(principal: Principal, profile: IdentityProfile): Promise<User> {
-    const existing = await this.users.findBySub(principal.sub);
+    const existing = await this.findUser(principal);
     if (existing) return existing;
+    if (principal.issuer === 'session') throw new NotFoundError('User not found');
     const phone = profile.phone?.trim() ? profile.phone.trim() : null;
-    return this.users.createWithIdentity(principal.sub, principal.email ?? null, {
+    return this.users.createWithTestSubject(principal.sub, principal.email ?? null, {
       ...profile,
       phone,
     });
   }
 
-  /** Resolves the caller to an internal user; callers must have synced first. */
+  /** Resolves the caller to an internal user. */
   async requireUser(principal: Principal): Promise<User> {
-    const user = await this.users.findBySub(principal.sub);
-    if (!user) throw new NotFoundError('User not synced — call POST /auth/sync first');
+    const user = await this.findUser(principal);
+    if (!user) throw new NotFoundError('User not found — sign in again');
     return user;
+  }
+
+  private findUser(principal: Principal): Promise<User | null> {
+    return principal.issuer === 'session'
+      ? this.users.findById(principal.sub)
+      : this.users.findByTestSubject(principal.sub);
   }
 }

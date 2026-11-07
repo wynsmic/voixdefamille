@@ -5,7 +5,7 @@
 //   node scripts/mint-dev-token.mjs [--sub mock|localdev] [--email dev@local.test] [--ttl 30d]
 //
 // Env overrides: AUTH_TEST_PRIVATE_KEY (PEM, e.g. from a CI secret),
-// AUTH_TEST_ISSUER, AUTH0_AUDIENCE.
+// AUTH_TEST_ISSUER, AUTH_AUDIENCE.
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -46,7 +46,7 @@ const token = await new SignJWT({ email: args.email })
   .setProtectedHeader({ alg: 'RS256' })
   .setSubject(args.sub)
   .setIssuer(process.env.AUTH_TEST_ISSUER ?? 'https://memori.test/')
-  .setAudience(process.env.AUTH0_AUDIENCE ?? 'SupApi')
+  .setAudience(process.env.AUTH_AUDIENCE ?? 'memori')
   .setIssuedAt()
   .setExpirationTime(args.ttl)
   .sign(await importPKCS8(privatePem, 'RS256'));

@@ -20,8 +20,22 @@ export const envSchema = z
           .map((s) => s.trim())
           .filter(Boolean),
       ),
-    AUTH0_ISSUER: z.string().url(),
-    AUTH0_AUDIENCE: z.string().min(1),
+    /**
+     * Signs session access tokens (HS256). Secrets Manager in deployed envs;
+     * a fixed dev value is used locally when unset.
+     */
+    AUTH_JWT_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
+    AUTH_ISSUER: z.string().default('memori-api'),
+    /** Audience of access tokens, shared with the test issuer. */
+    AUTH_AUDIENCE: z.string().default('memori'),
+    /** Base URL of the web app, used to build sign-in links. */
+    WEB_APP_URL: z.string().url().default('http://localhost:3000'),
+    /**
+     * "log": keeps mails in memory and logs them (sign-in links included) — local dev and tests only.
+     * "disabled": drops mails (deployed env without a verified sender).
+     */
+    MAIL_TRANSPORT: z.enum(['log', 'ses', 'disabled']).default('log'),
+    MAIL_FROM: z.string().min(3).default('Memori <no-reply@memori.local>'),
     /**
      * Optional second token issuer for local dev, CI and staging e2e.
      * PEM-encoded SPKI public key (or a path to one). Forbidden in production.
@@ -30,16 +44,48 @@ export const envSchema = z
     AUTH_TEST_ISSUER: z.string().default('https://memori.test/'),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && env.AUTH_TEST_PUBLIC_KEY) {
+    const deployed = env.NODE_ENV === 'staging' || env.NODE_ENV === 'production';
+    if (deployed && !env.AUTH_JWT_SECRET) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['AUTH_JWT_SECRET'],
+        message: 'Required in deployed environments',
+      });
+    }
+    if (deployed && env.MAIL_TRANSPORT === 'log') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['MAIL_TRANSPORT'],
+        message: 'The log transport prints live sign-in links: local dev and tests only',
+      });
+    }
+    if (env.NODE_ENV !== 'production') return;
+    if (env.AUTH_TEST_PUBLIC_KEY) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['AUTH_TEST_PUBLIC_KEY'],
         message: 'Test token issuer must never be enabled in production',
       });
     }
+    if (env.MAIL_TRANSPORT !== 'ses') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['MAIL_TRANSPORT'],
+        message: 'Production must send real email (ses)',
+      });
+    }
+    if (!env.WEB_APP_URL.startsWith('https://')) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['WEB_APP_URL'],
+        message: 'Sign-in links must use https in production',
+      });
+    }
   });
 
-export type Env = z.infer<typeof envSchema>;
+const DEV_JWT_SECRET = 'local-dev-only-signing-secret-not-for-deployed-envs';
+
+export type Env = Omit<z.infer<typeof envSchema>, 'AUTH_JWT_SECRET'> & { AUTH_JWT_SECRET: string };
 
 /** Backward compatibility with the pre-monorepo variable name. */
 function withLegacyAliases(raw: Record<string, unknown>): Record<string, unknown> {
@@ -55,5 +101,5 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid configuration: ${issues}`);
   }
-  return parsed.data;
+  return { ...parsed.data, AUTH_JWT_SECRET: parsed.data.AUTH_JWT_SECRET ?? DEV_JWT_SECRET };
 }

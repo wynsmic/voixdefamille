@@ -1,4 +1,12 @@
-import { CfnOutput, Duration, RemovalPolicy, Stack, StackProps, Tags } from 'aws-cdk-lib';
+import {
+  Annotations,
+  CfnOutput,
+  Duration,
+  RemovalPolicy,
+  Stack,
+  StackProps,
+  Tags,
+} from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
@@ -8,12 +16,14 @@ import * as ecr from 'aws-cdk-lib/aws-ecr';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as ecsPatterns from 'aws-cdk-lib/aws-ecs-patterns';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as rds from 'aws-cdk-lib/aws-rds';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as secrets from 'aws-cdk-lib/aws-secretsmanager';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
+import * as cr from 'aws-cdk-lib/custom-resources';
 import { Construct } from 'constructs';
 import type { EnvConfig } from './config';
 
@@ -22,8 +32,11 @@ export interface AppStackProps extends StackProps {
   repository: ecr.IRepository;
   /** Image tag (git sha) built and pushed by CI. */
   imageTag: string;
-  auth0Issuer: string;
-  auth0Audience: string;
+  /**
+   * Sender address of sign-in emails, e.g. "no-reply@memori.fr". Its domain must be
+   * verified in SES (runbook). Staging without it logs emails instead of sending them.
+   */
+  mailFrom?: string;
   alertEmail?: string;
 }
 
@@ -87,6 +100,19 @@ export class AppStack extends Stack {
         })
       : undefined;
 
+    // Signs session access tokens (ADR 0005). Rotating it signs everyone out.
+    const sessionKey = new secrets.Secret(this, 'SessionSigningKey', {
+      secretName: `memori/${config.name}/auth-jwt-secret`,
+      generateSecretString: { passwordLength: 64, excludePunctuation: true },
+    });
+    const sendsEmail = config.name === 'prod' || Boolean(props.mailFrom);
+    const mailFrom = props.mailFrom ?? 'no-reply@example.invalid';
+    if (config.name === 'prod' && !props.mailFrom) {
+      Annotations.of(this).addWarning(
+        'mailFrom is not set: production cannot send sign-in emails (set the MAIL_FROM variable).',
+      );
+    }
+
     const cluster = new ecs.Cluster(this, 'Cluster', { vpc, containerInsights: true });
 
     const api = new ecsPatterns.ApplicationLoadBalancedFargateService(this, 'Api', {
@@ -97,6 +123,8 @@ export class AppStack extends Stack {
       assignPublicIp: true,
       taskSubnets: { subnetType: ec2.SubnetType.PUBLIC },
       publicLoadBalancer: true,
+      // Ingress restricted to CloudFront below: direct calls could forge X-Forwarded-For.
+      openListener: false,
       circuitBreaker: { enable: true, rollback: true },
       minHealthyPercent: 100,
       maxHealthyPercent: 200,
@@ -111,8 +139,9 @@ export class AppStack extends Stack {
           SERVER_PORT: '3002',
           LOG_LEVEL: 'info',
           APP_VERSION: props.imageTag,
-          AUTH0_ISSUER: props.auth0Issuer,
-          AUTH0_AUDIENCE: props.auth0Audience,
+          AUTH_AUDIENCE: 'memori',
+          MAIL_TRANSPORT: sendsEmail ? 'ses' : 'disabled',
+          MAIL_FROM: `Memori <${mailFrom}>`,
           DB_HOST: db.dbInstanceEndpointAddress,
           DB_PORT: db.dbInstanceEndpointPort,
           DB_NAME: 'memori',
@@ -120,6 +149,7 @@ export class AppStack extends Stack {
         secrets: {
           DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
           DB_PASSWORD: ecs.Secret.fromSecretsManager(db.secret!, 'password'),
+          AUTH_JWT_SECRET: ecs.Secret.fromSecretsManager(sessionKey),
           ...(testIssuerKey
             ? { AUTH_TEST_PUBLIC_KEY: ecs.Secret.fromSecretsManager(testIssuerKey) }
             : {}),
@@ -133,6 +163,41 @@ export class AppStack extends Stack {
     });
     api.targetGroup.setAttribute('deregistration_delay.timeout_seconds', '15');
     db.connections.allowDefaultPortFrom(api.service, 'API tasks to PostgreSQL');
+    if (sendsEmail) {
+      api.taskDefinition.taskRole.addToPrincipalPolicy(
+        new iam.PolicyStatement({
+          actions: ['ses:SendEmail'],
+          // Only through the sender's verified identity (domain or address).
+          resources: [mailFrom, mailFrom.split('@')[1]].map((identity) =>
+            this.formatArn({ service: 'ses', resource: 'identity', resourceName: identity }),
+          ),
+        }),
+      );
+    }
+
+    // Only CloudFront reaches the ALB (AWS-managed prefix list, resolved at deploy time).
+    const cloudFrontPrefixList = new cr.AwsCustomResource(this, 'CloudFrontPrefixList', {
+      onUpdate: {
+        service: 'EC2',
+        action: 'describeManagedPrefixLists',
+        parameters: {
+          Filters: [
+            { Name: 'prefix-list-name', Values: ['com.amazonaws.global.cloudfront.origin-facing'] },
+          ],
+        },
+        physicalResourceId: cr.PhysicalResourceId.of('cloudfront-origin-facing'),
+        outputPaths: ['PrefixLists.0.PrefixListId'],
+      },
+      policy: cr.AwsCustomResourcePolicy.fromSdkCalls({
+        resources: cr.AwsCustomResourcePolicy.ANY_RESOURCE,
+      }),
+      installLatestAwsSdk: false,
+    });
+    api.loadBalancer.connections.allowFrom(
+      ec2.Peer.prefixList(cloudFrontPrefixList.getResponseField('PrefixLists.0.PrefixListId')),
+      ec2.Port.tcp(80),
+      'CloudFront origin-facing only',
+    );
 
     // HTTPS (and WSS) for the API without owning a domain: CloudFront in front of the ALB.
     const apiCdn = new cloudfront.Distribution(this, 'ApiCdn', {
@@ -172,6 +237,7 @@ export class AppStack extends Stack {
     });
     const webUrl = `https://${webCdn.distributionDomainName}`;
     api.taskDefinition.defaultContainer!.addEnvironment('CORS_ORIGINS', webUrl);
+    api.taskDefinition.defaultContainer!.addEnvironment('WEB_APP_URL', webUrl);
 
     this.addMonitoring(config, api, db, logGroup, props.alertEmail);
 

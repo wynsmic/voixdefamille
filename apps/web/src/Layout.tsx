@@ -4,7 +4,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 export const Layout = () => {
   const location = useLocation();
-  const hideSidebar = ['/auth', '/call'].includes(location.pathname);
+  const hideSidebar = location.pathname.startsWith('/auth');
 
   return (
     <Box className="app" sx={{ display: 'flex' }}>

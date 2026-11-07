@@ -5,8 +5,6 @@
     "region": "eu-west-3",
     "githubRepo": "wynsmic/memory",
     "alertEmail": "REPLACE_WITH_ALERT_EMAIL",
-    "auth0Issuer": "https://REPLACE.eu.auth0.com/",
-    "auth0Audience": "SupApi",
     "@aws-cdk/aws-ecs:enableImdsBlockingDeprecatedFeature": false
   }
 }

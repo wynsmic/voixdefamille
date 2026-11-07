@@ -22,6 +22,7 @@ model User {
   authProviders AuthProvider[]
   memberships   ProjectMember[]
   interviews    InterviewSession[] @relation("Interviewer")
+  sessions      RefreshSession[]
 }
 
 model AuthProvider {
@@ -33,6 +34,41 @@ model AuthProvider {
   createdAt      DateTime @default(now())
 
   @@unique([provider, providerUserId])
+}
+
+/// Single-use sign-in link (ADR 0005). Only the SHA-256 of the token is stored.
+model LoginToken {
+  id           String    @id @default(uuid())
+  /// Lower-cased.
+  email        String
+  tokenHash    String    @unique
+  /// Names given on first sign-in, used if the user does not exist yet.
+  firstname    String?
+  lastname     String?
+  redirectPath String?
+  requestIp    String?
+  expiresAt    DateTime
+  usedAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([email, createdAt])
+  @@index([requestIp, createdAt])
+}
+
+/// Rotating refresh token. Tokens of one sign-in share a family, revoked together on reuse.
+model RefreshSession {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyId  String
+  tokenHash String    @unique
+  expiresAt DateTime
+  rotatedAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([familyId])
+  @@index([userId])
 }
 
 /// The elderly person telling their story. Never logs in: reached by phone only.

@@ -27,8 +27,7 @@ for (const name of Object.keys(ENVS) as EnvName[]) {
     config: ENVS[name],
     repository: shared.repository,
     imageTag: ctx('imageTag') ?? 'latest',
-    auth0Issuer: ctx('auth0Issuer') ?? 'https://example.eu.auth0.com/',
-    auth0Audience: ctx('auth0Audience') ?? 'SupApi',
+    mailFrom: ctx('mailFrom')?.includes('@') ? ctx('mailFrom') : undefined,
     alertEmail: ctx('alertEmail')?.includes('@') ? ctx('alertEmail') : undefined,
   });
 }

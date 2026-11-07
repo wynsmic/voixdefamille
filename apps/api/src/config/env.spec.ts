@@ -2,8 +2,13 @@ import { validateEnv } from './env';
 
 const base = {
   POSTGRES_URL: 'postgresql://u:p@localhost:5432/db',
-  AUTH0_ISSUER: 'https://tenant.eu.auth0.com/',
-  AUTH0_AUDIENCE: 'SupApi',
+};
+const prod = {
+  ...base,
+  AUTH_JWT_SECRET: 'x'.repeat(32),
+  NODE_ENV: 'production',
+  MAIL_TRANSPORT: 'ses',
+  WEB_APP_URL: 'https://app.memori.test',
 };
 
 describe('validateEnv', () => {
@@ -23,17 +28,37 @@ describe('validateEnv', () => {
   it('refuses the test token issuer in production', () => {
     expect(() =>
       validateEnv({
-        ...base,
-        NODE_ENV: 'production',
+        ...prod,
         AUTH_TEST_PUBLIC_KEY: 'pem',
       }),
     ).toThrow(/never be enabled in production/);
+  });
+
+  it('accepts a complete production configuration', () => {
+    expect(validateEnv(prod).MAIL_TRANSPORT).toBe('ses');
+  });
+
+  it('requires a strong session signing secret, mandatory once deployed', () => {
+    expect(() => validateEnv({ ...base, AUTH_JWT_SECRET: 'short' })).toThrow(/AUTH_JWT_SECRET/);
+    expect(() => validateEnv({ ...base, NODE_ENV: 'staging' })).toThrow(/AUTH_JWT_SECRET/);
+    expect(validateEnv(base).AUTH_JWT_SECRET.length).toBeGreaterThanOrEqual(32);
+  });
+
+  it('refuses log-only email and http sign-in links in production', () => {
+    expect(() => validateEnv({ ...prod, MAIL_TRANSPORT: 'log' })).toThrow(/MAIL_TRANSPORT/);
+    expect(() => validateEnv({ ...prod, MAIL_TRANSPORT: 'disabled' })).toThrow(/MAIL_TRANSPORT/);
+    expect(() => validateEnv({ ...prod, NODE_ENV: 'staging', MAIL_TRANSPORT: 'log' })).toThrow(
+      /local dev and tests only/,
+    );
+    expect(() => validateEnv({ ...prod, WEB_APP_URL: 'http://app.test' })).toThrow(/WEB_APP_URL/);
   });
 
   it('accepts the test token issuer outside production and maps the legacy name', () => {
     const env = validateEnv({
       ...base,
       NODE_ENV: 'staging',
+      AUTH_JWT_SECRET: 'x'.repeat(32),
+      MAIL_TRANSPORT: 'disabled',
       AUTH_MOCK_PUBLIC_KEY_PATH: '/k.pub',
     });
     expect(env.AUTH_TEST_PUBLIC_KEY).toBe('/k.pub');

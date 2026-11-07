@@ -4,7 +4,7 @@ import { AppStack } from '../lib/app-stack';
 import { ENVS } from '../lib/config';
 import { SharedStack } from '../lib/shared-stack';
 
-function synth(envName: 'staging' | 'prod') {
+function synth(envName: 'staging' | 'prod', mailFrom?: string) {
   const app = new App();
   const env = { account: '123456789012', region: 'eu-west-3' };
   const shared = new SharedStack(app, 'Shared', { env, githubRepo: 'org/repo' });
@@ -13,8 +13,7 @@ function synth(envName: 'staging' | 'prod') {
     config: ENVS[envName],
     repository: shared.repository,
     imageTag: 'abc123',
-    auth0Issuer: 'https://tenant.eu.auth0.com/',
-    auth0Audience: 'SupApi',
+    mailFrom,
   });
   return { app: Template.fromStack(stack), shared: Template.fromStack(shared) };
 }
@@ -25,6 +24,43 @@ describe('AppStack', () => {
     expect(prod).not.toContain('AUTH_TEST_PUBLIC_KEY');
     const staging = JSON.stringify(synth('staging').app.toJSON());
     expect(staging).toContain('AUTH_TEST_PUBLIC_KEY');
+  });
+
+  it('injects the session signing key as a secret and sends email only from the sender', () => {
+    const prod = synth('prod', 'no-reply@memori.test').app;
+    prod.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: Match.arrayWith([
+        Match.objectLike({
+          Secrets: Match.arrayWith([Match.objectLike({ Name: 'AUTH_JWT_SECRET' })]),
+          Environment: Match.arrayWith([
+            { Name: 'MAIL_TRANSPORT', Value: 'ses' },
+            Match.objectLike({ Name: 'WEB_APP_URL' }),
+          ]),
+        }),
+      ]),
+    });
+    const policies = JSON.stringify(prod.findResources('AWS::IAM::Policy'));
+    expect(policies).toContain('ses:SendEmail');
+    expect(policies).toContain(':identity/no-reply@memori.test');
+    expect(policies).toContain(':identity/memori.test');
+    const staging = JSON.stringify(synth('staging').app.toJSON());
+    expect(staging).toContain('"Value":"disabled"');
+    expect(staging).not.toContain('ses:SendEmail');
+  });
+
+  it('accepts ALB traffic from CloudFront only', () => {
+    const t = synth('staging').app;
+    const ingress = JSON.stringify(
+      Object.values(t.findResources('AWS::EC2::SecurityGroup')).map(
+        (g) =>
+          (g as { Properties: { SecurityGroupIngress?: unknown } }).Properties.SecurityGroupIngress,
+      ),
+    );
+    expect(ingress).not.toContain('0.0.0.0/0');
+    t.hasResourceProperties('AWS::EC2::SecurityGroupIngress', {
+      SourcePrefixListId: Match.anyValue(),
+      FromPort: 80,
+    });
   });
 
   it('protects the production database', () => {
