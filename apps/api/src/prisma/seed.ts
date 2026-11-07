@@ -45,8 +45,12 @@ async function main() {
     where: { title: PROJECT_TITLE },
   });
   if (!project) {
+    const account = await prisma.account.create({
+      data: { kind: 'PERSONAL', name: 'Famille Dupont (démo)', ownerUserId: jeanne.id },
+    });
     project = await prisma.project.create({
       data: {
+        account: { connect: { id: account.id } },
         title: PROJECT_TITLE,
         status: 'ACTIVE',
         tier: 'RACONTE',

@@ -153,6 +153,76 @@ describe('Projects API (integration)', () => {
     expect(body.members).toHaveLength(1);
   });
 
+  it('stores UUIDv7 ids and files projects under the owner personal account', async () => {
+    const alice = await h.signUp('alice');
+    const first = await h.http().post('/api/v1/projects').set(bearer(alice.token)).send(newProject);
+    const second = await h
+      .http()
+      .post('/api/v1/projects')
+      .set(bearer(alice.token))
+      .send(newProject);
+    expect(first.body.id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    const accounts = await h.prisma.account.findMany({ where: { ownerUserId: alice.userId } });
+    expect(accounts).toEqual([expect.objectContaining({ kind: 'PERSONAL', name: 'alice Test' })]);
+    const projects = await h.prisma.project.findMany({
+      where: { id: { in: [first.body.id, second.body.id] } },
+      select: { accountId: true },
+    });
+    expect(projects.map((p) => p.accountId)).toEqual([accounts[0].id, accounts[0].id]);
+  });
+
+  it('creates a single personal account even for concurrent first projects', async () => {
+    const alice = await h.signUp('alice');
+    await Promise.all(
+      Array.from({ length: 5 }, () =>
+        h.http().post('/api/v1/projects').set(bearer(alice.token)).send(newProject).expect(201),
+      ),
+    );
+    expect(await h.prisma.account.count({ where: { ownerUserId: alice.userId } })).toBe(1);
+  });
+
+  it('rejects orders breaking money invariants at the database level', async () => {
+    await expect(
+      h.prisma.order.create({
+        data: {
+          buyerEmail: 'x@test.local',
+          totalCents: 1000,
+          refundedCents: 2000,
+          provider: 'fake',
+        },
+      }),
+    ).rejects.toThrow(/Order_amounts_check/);
+  });
+
+  it('refuses to delete a project that has an order (409)', async () => {
+    const alice = await h.signUp('alice');
+    const { body: project } = await h
+      .http()
+      .post('/api/v1/projects')
+      .set(bearer(alice.token))
+      .send(newProject);
+    await h.prisma.order.create({
+      data: {
+        projectId: project.id,
+        buyerEmail: 'alice@test.local',
+        totalCents: 34900,
+        provider: 'fake',
+        lines: {
+          create: {
+            sku: 'BOOK',
+            description: 'Livre',
+            quantity: 1,
+            unitPriceCents: 34900,
+            vatRateBp: 550,
+          },
+        },
+      },
+    });
+    await h.http().delete(`/api/v1/projects/${project.id}`).set(bearer(alice.token)).expect(409);
+  });
+
   it('replaces the glossary', async () => {
     const alice = await h.signUp('alice');
     const { body: project } = await h

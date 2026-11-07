@@ -81,9 +81,15 @@ export async function createHarness(): Promise<Harness> {
     },
     async reset() {
       mailer.outbox.length = 0;
-      await prisma.$executeRawUnsafe(
-        'TRUNCATE "LoginToken", "RefreshSession", "Order", "TranscriptSegment", "Transcript", "Recording", "Chapter", "InterviewSession", "GlossaryTerm", "ProjectMember", "Project", "Storyteller", "AuthProvider", "User" CASCADE',
-      );
+      // Every application table, so new models never leak state between tests.
+      const tables = await prisma.$queryRaw<{ tablename: string }[]>`
+        SELECT tablename FROM pg_tables
+        WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+      if (tables.length > 0) {
+        await prisma.$executeRawUnsafe(
+          `TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(', ')} CASCADE`,
+        );
+      }
     },
     close: () => app.close(),
   };

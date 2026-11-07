@@ -12,33 +12,66 @@ datasource db {
 
 /// A family member who uses the web app (buys, follows, approves). Never the storyteller.
 model User {
-  id            String             @id @default(uuid())
-  firstname     String
-  lastname      String
-  email         String?            @unique
+  id                String             @id @default(uuid(7)) @db.Uuid
+  firstname         String
+  lastname          String
+  email             String?            @unique
   /// Optional: users signing in without a phone must not collide on the unique index.
-  phone         String?            @unique
-  createdAt     DateTime           @default(now())
-  authProviders AuthProvider[]
-  memberships   ProjectMember[]
-  interviews    InterviewSession[] @relation("Interviewer")
-  sessions      RefreshSession[]
+  phone             String?            @unique
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  authProviders     AuthProvider[]
+  memberships       ProjectMember[]
+  /// Empty for customers; internal staff (interviewer, editor…) get roles.
+  staffRoles        StaffRole[]        @default([])
+  interviews        InterviewSession[] @relation("Interviewer")
+  sessions          RefreshSession[]
+  ownedAccounts     Account[]          @relation("AccountOwner")
+  orders            Order[]            @relation("Buyer")
+  redeemedGiftCards GiftCard[]         @relation("RedeemedBy")
+}
+
+enum StaffRole {
+  ADMIN
+  INTERVIEWER
+  EDITOR
+  SUPPORT
+}
+
+enum AccountKind {
+  PERSONAL
+  ORGANISATION
+}
+
+/// Who owns projects and orders: a family (PERSONAL) or a B2B partner (ORGANISATION).
+model Account {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  kind        AccountKind @default(PERSONAL)
+  name        String
+  /// PERSONAL accounts; organisation membership comes with the first B2B partner.
+  ownerUserId String?     @db.Uuid
+  owner       User?       @relation("AccountOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+  projects    Project[]
+  orders      Order[]
+
+  @@index([ownerUserId])
 }
 
 model AuthProvider {
-  id             String   @id @default(uuid())
+  id             String   @id @default(uuid(7)) @db.Uuid
   provider       String
   providerUserId String
-  userId         String
+  userId         String   @db.Uuid
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt      DateTime @default(now())
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
 
   @@unique([provider, providerUserId])
 }
 
 /// Single-use sign-in link (ADR 0005). Only the SHA-256 of the token is stored.
 model LoginToken {
-  id           String    @id @default(uuid())
+  id           String    @id @default(uuid(7)) @db.Uuid
   /// Lower-cased.
   email        String
   tokenHash    String    @unique
@@ -47,9 +80,9 @@ model LoginToken {
   lastname     String?
   redirectPath String?
   requestIp    String?
-  expiresAt    DateTime
-  usedAt       DateTime?
-  createdAt    DateTime  @default(now())
+  expiresAt    DateTime  @db.Timestamptz(3)
+  usedAt       DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([email, createdAt])
   @@index([requestIp, createdAt])
@@ -57,15 +90,15 @@ model LoginToken {
 
 /// Rotating refresh token. Tokens of one sign-in share a family, revoked together on reuse.
 model RefreshSession {
-  id        String    @id @default(uuid())
-  userId    String
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   familyId  String
   tokenHash String    @unique
-  expiresAt DateTime
-  rotatedAt DateTime?
-  revokedAt DateTime?
-  createdAt DateTime  @default(now())
+  expiresAt DateTime  @db.Timestamptz(3)
+  rotatedAt DateTime? @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([familyId])
   @@index([userId])
@@ -73,12 +106,12 @@ model RefreshSession {
 
 /// The elderly person telling their story. Never logs in: reached by phone only.
 model Storyteller {
-  id        String    @id @default(uuid())
+  id        String    @id @default(uuid(7)) @db.Uuid
   firstname String
   lastname  String
-  /// E.164, e.g. +33298000000
-  phone     String
-  createdAt DateTime  @default(now())
+  /// E.164, e.g. +33298000000. Unknown until a gift card is redeemed.
+  phone     String?
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
   projects  Project[]
 
   @@index([phone])
@@ -107,25 +140,30 @@ enum InterviewMode {
 
 /// One book order for one storyteller.
 model Project {
-  id              String             @id @default(uuid())
+  id              String             @id @default(uuid(7)) @db.Uuid
+  accountId       String             @db.Uuid
+  account         Account            @relation(fields: [accountId], references: [id], onDelete: Restrict)
   title           String
   status          ProjectStatus      @default(DRAFT)
   tier            ProjectTier        @default(RACONTE)
   interviewMode   InterviewMode      @default(RELATIVE)
-  storytellerId   String?
+  storytellerId   String?            @db.Uuid
   storyteller     Storyteller?       @relation(fields: [storytellerId], references: [id])
   /// Weekly slot: ISO weekday (1 = Monday … 7 = Sunday) and local time "HH:MM".
   slotWeekday     Int?
   slotTime        String?
   timezone        String             @default("Europe/Paris")
   sessionsPlanned Int                @default(12)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @default(now()) @updatedAt
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
   members         ProjectMember[]
   glossary        GlossaryTerm[]
   sessions        InterviewSession[]
   chapters        Chapter[]
-  order           Order?
+  orders          Order[]
+  giftCard        GiftCard?          @relation("RedeemedInto")
+
+  @@index([accountId])
 }
 
 enum ProjectRole {
@@ -135,16 +173,17 @@ enum ProjectRole {
 }
 
 model ProjectMember {
-  id               String      @id @default(uuid())
-  projectId        String
-  userId           String
+  id               String      @id @default(uuid(7)) @db.Uuid
+  projectId        String      @db.Uuid
+  userId           String      @db.Uuid
   role             ProjectRole
   invitationStatus String
-  joinedAt         DateTime    @default(now())
+  joinedAt         DateTime    @default(now()) @db.Timestamptz(3)
   project          Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user             User        @relation(fields: [userId], references: [id])
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
+  @@index([userId])
 }
 
 enum GlossaryKind {
@@ -155,13 +194,13 @@ enum GlossaryKind {
 
 /// Proper nouns given at order time: transcription vocabulary and highlighting in drafts.
 model GlossaryTerm {
-  id        String       @id @default(uuid())
-  projectId String
+  id        String       @id @default(uuid(7)) @db.Uuid
+  projectId String       @db.Uuid
   project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
   term      String
   kind      GlossaryKind @default(OTHER)
   note      String?
-  createdAt DateTime     @default(now())
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
 
   @@unique([projectId, term])
 }
@@ -178,23 +217,23 @@ enum SessionStatus {
 
 /// One weekly phone appointment.
 model InterviewSession {
-  id                String        @id @default(uuid())
-  projectId         String
+  id                String        @id @default(uuid(7)) @db.Uuid
+  projectId         String        @db.Uuid
   project           Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   sequence          Int
   theme             String?
-  scheduledAt       DateTime
+  scheduledAt       DateTime      @db.Timestamptz(3)
   status            SessionStatus @default(SCHEDULED)
   mode              InterviewMode
-  interviewerUserId String?
+  interviewerUserId String?       @db.Uuid
   interviewer       User?         @relation("Interviewer", fields: [interviewerUserId], references: [id])
   /// LiveKit room bridging the phones.
   roomName          String?       @unique
-  startedAt         DateTime?
-  endedAt           DateTime?
+  startedAt         DateTime?     @db.Timestamptz(3)
+  endedAt           DateTime?     @db.Timestamptz(3)
   failureReason     String?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @default(now()) @updatedAt
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
   recordings        Recording[]
   transcript        Transcript?
   chapter           Chapter?
@@ -210,13 +249,13 @@ enum Speaker {
 
 /// One audio track per voice, stored in S3.
 model Recording {
-  id          String           @id @default(uuid())
-  sessionId   String
+  id          String           @id @default(uuid(7)) @db.Uuid
+  sessionId   String           @db.Uuid
   session     InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   speaker     Speaker
   storageKey  String
   durationSec Int?
-  createdAt   DateTime         @default(now())
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
 
   @@unique([sessionId, speaker])
 }
@@ -229,20 +268,20 @@ enum TranscriptStatus {
 }
 
 model Transcript {
-  id        String              @id @default(uuid())
-  sessionId String              @unique
+  id        String              @id @default(uuid(7)) @db.Uuid
+  sessionId String              @unique @db.Uuid
   session   InterviewSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   status    TranscriptStatus    @default(PENDING)
   language  String              @default("fr-FR")
   text      String?
-  createdAt DateTime            @default(now())
-  updatedAt DateTime            @default(now()) @updatedAt
+  createdAt DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
   segments  TranscriptSegment[]
 }
 
 model TranscriptSegment {
-  id           String     @id @default(uuid())
-  transcriptId String
+  id           String     @id @default(uuid(7)) @db.Uuid
+  transcriptId String     @db.Uuid
   transcript   Transcript @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
   speaker      Speaker
   startMs      Int
@@ -261,19 +300,19 @@ enum ChapterStatus {
 }
 
 model Chapter {
-  id         String            @id @default(uuid())
-  projectId  String
+  id         String            @id @default(uuid(7)) @db.Uuid
+  projectId  String            @db.Uuid
   project    Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  sessionId  String?           @unique
+  sessionId  String?           @unique @db.Uuid
   session    InterviewSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
   position   Int               @default(0)
   title      String
   content    String
   status     ChapterStatus     @default(DRAFT)
   feedback   String?
-  approvedAt DateTime?
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @default(now()) @updatedAt
+  approvedAt DateTime?         @db.Timestamptz(3)
+  createdAt  DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime          @default(now()) @updatedAt @db.Timestamptz(3)
 
   @@index([projectId, position])
 }
@@ -281,23 +320,171 @@ model Chapter {
 enum OrderStatus {
   PENDING
   PAID
-  FAILED
-  REFUNDED
   CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
 }
 
-/// Payment record, provider-agnostic (PaymentGateway port).
+enum Sku {
+  BOOK
+  EXTRA_COPY
+  GIFT_BOX
+}
+
+/// Payment record, provider-agnostic (PaymentGateway port). A gift-card order has no project yet.
 model Order {
-  id          String      @id @default(uuid())
-  projectId   String      @unique
-  project     Project     @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  tier        ProjectTier
-  amountCents Int
-  currency    String      @default("EUR")
-  status      OrderStatus @default(PENDING)
-  provider    String
-  providerRef String?     @unique
-  paidAt      DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @default(now()) @updatedAt
+  id                 String      @id @default(uuid(7)) @db.Uuid
+  accountId          String?     @db.Uuid
+  account            Account?    @relation(fields: [accountId], references: [id])
+  /// Guest checkout allowed: the buyer may not have an account yet.
+  buyerUserId        String?     @db.Uuid
+  buyer              User?       @relation("Buyer", fields: [buyerUserId], references: [id], onDelete: SetNull)
+  buyerEmail         String
+  buyerName          String?
+  projectId          String?     @db.Uuid
+  project            Project?    @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  status             OrderStatus @default(PENDING)
+  currency           String      @default("EUR")
+  /// Tax inclusive. CHECK totalCents >= 0, refundedCents between 0 and totalCents (migration).
+  totalCents         Int
+  refundedCents      Int         @default(0)
+  provider           String
+  /// Checkout session id at the provider.
+  providerSessionId  String?     @unique
+  /// Payment id at the provider (PaymentIntent).
+  providerPaymentRef String?     @unique
+  idempotencyKey     String?     @unique
+  /// utm_*, referrer, landing variant: cost per channel without a tracking pixel.
+  attribution        Json?
+  paidAt             DateTime?   @db.Timestamptz(3)
+  createdAt          DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+  lines              OrderLine[]
+
+  @@index([buyerEmail])
+  @@index([status, createdAt])
+  @@index([projectId])
+  @@index([accountId])
+  @@index([buyerUserId])
+}
+
+model OrderLine {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  orderId        String    @db.Uuid
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sku            Sku
+  description    String
+  /// CHECK quantity > 0, unitPriceCents >= 0, discountCents >= 0 (migration).
+  quantity       Int
+  /// Tax inclusive.
+  unitPriceCents Int
+  /// Basis points, always explicit: printed books 550 (5.5 %), services 2000 (20 %).
+  vatRateBp      Int
+  discountCents  Int       @default(0)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  giftCard       GiftCard?
+
+  @@index([orderId])
+}
+
+enum GiftCardStatus {
+  ISSUED
+  REDEEMED
+  CANCELLED
+  EXPIRED
+}
+
+/// A voucher for the product (not stored value), redeemed into a project.
+model GiftCard {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  orderLineId       String         @unique @db.Uuid
+  orderLine         OrderLine      @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
+  /// VDF-XXXX-XXXX (Crockford base32).
+  code              String         @unique
+  status            GiftCardStatus @default(ISSUED)
+  recipientName     String
+  senderName        String?
+  message           String?
+  /// Optional e-mail delivery to the recipient, possibly scheduled (e.g. 24/12 08:00).
+  sendToEmail       String?
+  sendAt            DateTime?      @db.Timestamptz(3)
+  sentAt            DateTime?      @db.Timestamptz(3)
+  expiresAt         DateTime       @db.Timestamptz(3)
+  redeemedAt        DateTime?      @db.Timestamptz(3)
+  redeemedByUserId  String?        @db.Uuid
+  redeemedBy        User?          @relation("RedeemedBy", fields: [redeemedByUserId], references: [id], onDelete: SetNull)
+  redeemedProjectId String?        @unique @db.Uuid
+  redeemedProject   Project?       @relation("RedeemedInto", fields: [redeemedProjectId], references: [id])
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([status, sendAt])
+  @@index([redeemedByUserId])
+}
+
+/// Transactional outbox: domain events written in the same transaction as the change.
+/// Ordering is guaranteed per aggregate only (by seq); the relay claims rows with FOR UPDATE SKIP LOCKED.
+model OutboxEvent {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  /// Monotonic insertion sequence (UUIDv7 is not ordered within a millisecond).
+  seq           BigInt    @unique @default(autoincrement())
+  /// e.g. "commerce.order.paid"
+  type          String
+  version       Int       @default(1)
+  aggregateType String
+  aggregateId   String    @db.Uuid
+  payload       Json
+  correlationId String?
+  occurredAt    DateTime  @default(now()) @db.Timestamptz(3)
+  publishedAt   DateTime? @db.Timestamptz(3)
+  attempts      Int       @default(0)
+  lastError     String?
+
+  @@index([publishedAt, occurredAt])
+  @@index([aggregateType, aggregateId])
+}
+
+/// Exactly-once handling of webhooks and queue messages, per consumer.
+model InboxMessage {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  /// "stripe" | "sqs:mail" | "livekit" | "ses"
+  source      String
+  /// Provider event id, queue message id or job idempotency key.
+  messageId   String
+  consumer    String
+  /// Webhooks only (replay, debugging); purged after 90 days.
+  payload     Json?
+  receivedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  processedAt DateTime? @db.Timestamptz(3)
+
+  @@unique([source, messageId, consumer])
+  @@index([receivedAt])
+}
+
+enum ActorType {
+  USER
+  STAFF
+  STORYTELLER
+  SYSTEM
+}
+
+/// Append-only audit trail (who did, read or listened to what). Ids only, no content.
+model AuditEvent {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  at            DateTime  @default(now()) @db.Timestamptz(3)
+  actorType     ActorType
+  actorId       String?   @db.Uuid
+  /// e.g. "order.paid", "chapter.read", "recording.listened"
+  action        String
+  subjectType   String
+  subjectId     String?   @db.Uuid
+  /// No foreign key: the trail survives project erasure.
+  projectId     String?   @db.Uuid
+  correlationId String?
+  ipHash        String?
+  metadata      Json?
+
+  @@index([projectId, at])
+  @@index([subjectType, subjectId])
+  @@index([actorId, at])
 }

@@ -43,7 +43,7 @@ export interface ProjectView {
   tier: ProjectTier;
   interviewMode: InterviewMode;
   createdAt: string;
-  storyteller: (StorytellerInput & { id: string }) | null;
+  storyteller: (Omit<StorytellerInput, 'phone'> & { id: string; phone: string | null }) | null;
   slot: WeeklySlot | null;
   sessionsPlanned: number;
   members: ProjectMemberView[];

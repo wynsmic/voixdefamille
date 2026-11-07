@@ -60,30 +60,59 @@ function toView(p: ProjectRow): ProjectView {
   };
 }
 
+/** Every project belongs to an account; a family's first project creates its personal account. */
+async function personalAccountId(
+  tx: Prisma.TransactionClient,
+  ownerUserId: string,
+): Promise<string> {
+  // Serialises concurrent first projects of the same owner (one personal account, never two).
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${ownerUserId}))`;
+  const existing = await tx.account.findFirst({
+    where: { ownerUserId, kind: 'PERSONAL' },
+    select: { id: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  if (existing) return existing.id;
+  const owner = await tx.user.findUniqueOrThrow({
+    where: { id: ownerUserId },
+    select: { firstname: true, lastname: true },
+  });
+  const name = [owner.firstname, owner.lastname].filter(Boolean).join(' ') || 'Famille';
+  const account = await tx.account.create({
+    data: { kind: 'PERSONAL', name, ownerUserId },
+    select: { id: true },
+  });
+  return account.id;
+}
+
 @Injectable()
 export class PrismaProjectRepository implements ProjectRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: NewProject): Promise<ProjectView> {
-    const project = await this.prisma.project.create({
-      data: {
-        title: input.title,
-        tier: input.tier,
-        sessionsPlanned: input.sessionsPlanned,
-        slotWeekday: input.slot?.weekday,
-        slotTime: input.slot?.time,
-        timezone: input.slot?.timezone,
-        storyteller: { create: { ...input.storyteller } },
-        members: {
-          create: {
-            user: { connect: { id: input.ownerUserId } },
-            role: 'OWNER',
-            invitationStatus: 'ACCEPTED',
+    const project = await this.prisma.$transaction(async (tx) => {
+      const accountId = await personalAccountId(tx, input.ownerUserId);
+      return tx.project.create({
+        data: {
+          account: { connect: { id: accountId } },
+          title: input.title,
+          tier: input.tier,
+          sessionsPlanned: input.sessionsPlanned,
+          slotWeekday: input.slot?.weekday,
+          slotTime: input.slot?.time,
+          timezone: input.slot?.timezone,
+          storyteller: { create: { ...input.storyteller } },
+          members: {
+            create: {
+              user: { connect: { id: input.ownerUserId } },
+              role: 'OWNER',
+              invitationStatus: 'ACCEPTED',
+            },
           },
+          glossary: { create: input.glossary },
         },
-        glossary: { create: input.glossary },
-      },
-      include: PROJECT_INCLUDE,
+        include: PROJECT_INCLUDE,
+      });
     });
     return toView(project);
   }
@@ -136,7 +165,7 @@ export class PrismaProjectRepository implements ProjectRepository {
       this.prisma.interviewSession.count({
         where: { projectId, OR: [{ startedAt: { not: null } }, { recordings: { some: {} } }] },
       }),
-      this.prisma.order.findUnique({ where: { projectId }, select: { id: true } }),
+      this.prisma.order.findFirst({ where: { projectId }, select: { id: true } }),
     ]);
     if (recorded > 0) return 'RECORDED_SESSIONS';
     if (order) return 'ORDER';
