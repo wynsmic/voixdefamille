@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Voix de Famille roadmap</title>
+    <title>Voix de Famille produit</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -408,16 +408,316 @@
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
+      /* Board: three status columns; stacks on phones. */
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 10px;
+      }
+      .stat {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+      }
+      .stat b {
+        display: block;
+        font: 600 24px/1.1 var(--f-display);
+      }
+      .stat span {
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .board {
+          grid-template-columns: 1fr;
+        }
+      }
+      .col {
+        background: var(--sunk);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .col > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 4px 6px;
+        border-bottom: 2px solid var(--line);
+      }
+      .col.done > header {
+        border-color: var(--good);
+      }
+      .col.now > header {
+        border-color: var(--accent);
+      }
+      .col.todo > header {
+        border-color: var(--warn);
+      }
+      .col h3 {
+        font-size: 18px;
+      }
+      .count {
+        font: 500 12px/1 var(--f-mono);
+        color: var(--muted);
+      }
+      .group {
+        font: 500 11.5px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 6px 4px 0;
+      }
+      .item {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 9px 11px;
+        font-size: 14.5px;
+        display: grid;
+        gap: 4px;
+      }
+      .item b {
+        font-weight: 600;
+      }
+      .item .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        font: 500 11.5px/1 var(--f-mono);
+        color: var(--muted);
+      }
+      .t-code {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .t-doc {
+        background: var(--sunk);
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+      .t-founder {
+        background: color-mix(in oklab, var(--warn) 18%, var(--paper));
+        color: var(--warn);
+      }
+      .t-decision {
+        background: color-mix(in oklab, var(--bad) 14%, var(--paper));
+        color: var(--bad);
+      }
+      .t-infra {
+        background: color-mix(in oklab, var(--good) 16%, var(--paper));
+        color: var(--good);
+      }
+      .bar {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .flow span {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 9px;
+      }
+      .flow em {
+        font-style: normal;
+        color: var(--muted);
+      }
+      ul.tight {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 4px;
+        font-size: 15px;
+      }
+      table.status td,
+      table.status th {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      table.status .c {
+        text-align: center;
+        white-space: nowrap;
+      }
+      table.status tr.theme td {
+        background: var(--sunk);
+        font: 600 12px/1.3 var(--f-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink);
+        padding-top: 12px;
+      }
+      .ck {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .ck.P {
+        color: var(--muted);
+      }
+      .ck.N {
+        color: var(--good);
+      }
+      .ck.R {
+        color: var(--warn);
+      }
+      table.status td:nth-child(2) {
+        min-width: 220px;
+      }
+      /* Architecture page: service map, stack chips, flows. */
+      .mapwrap {
+        overflow-x: auto;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px;
+      }
+      svg.map {
+        display: block;
+        width: 100%;
+        min-width: 960px;
+        height: auto;
+        font-family: var(--f-body);
+      }
+      svg.map .nt {
+        font: 600 14px var(--f-body);
+        fill: var(--ink);
+      }
+      svg.map .ns {
+        font: 400 11.5px var(--f-body);
+        fill: var(--muted);
+      }
+      svg.map .zl {
+        font: 600 12px var(--f-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      svg.map .elabel text {
+        font: 500 10.5px var(--f-mono);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .leg {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .leg i {
+        width: 22px;
+        height: 4px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+      .logo {
+        flex: none;
+        vertical-align: middle;
+      }
+      .stack {
+        display: grid;
+        gap: 10px;
+      }
+      .stackrow {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--c);
+        border-radius: 10px;
+        padding: 10px 14px;
+      }
+      @media (max-width: 620px) {
+        .stackrow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chipl {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 10px 5px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 14px;
+        background: var(--bg);
+      }
+      .flowcard {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--c);
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .chain {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .step {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px 5px 6px;
+        border-radius: 8px;
+        background: color-mix(in oklab, var(--c) 12%, var(--paper));
+        border: 1px solid color-mix(in oklab, var(--c) 35%, var(--line));
+        font-size: 14px;
+      }
+      .arrow {
+        color: var(--c);
+        font-weight: 700;
+      }
+      .card.seam {
+        border-top: 4px solid var(--c);
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
       <header class="hero">
         <span class="eyebrow"
-          >Voix de Famille (nom de code : Memori) · document produit v2 · 7 novembre 2026 · revu par
-          un conseil de 8 profils</span
+          >Voix de Famille · produit et business · 7 novembre 2026 · revu par un conseil de 8
+          profils</span
         >
-        <h1>Le MVP Voix de Famille et la roadmap technique</h1>
+        <h1>Le produit et le business plan</h1>
         <p class="promise">« Le livre de sa vie, raconté de sa voix. »</p>
         <p class="lede">
           Une biographie familiale construite au téléphone : l'aîné n'a qu'à décrocher. Huit à douze
@@ -437,9 +737,9 @@
 
       <nav class="toc" aria-label="Sommaire">
         <a href="#conseil">Le conseil</a><a href="#parcours">Parcours</a><a href="#offre">Offre</a
-        ><a href="#test">Test à 30 jours</a><a href="#archi">Architecture</a
-        ><a href="#choix">Choix techniques</a><a href="#roadmap">Roadmap</a
-        ><a href="#risques">Risques</a><a href="#decisions">À trancher</a>
+        ><a href="#test">Test à 30 jours</a><a href="#marque">Marque</a
+        ><a href="#concurrence">Concurrence</a><a href="#risques">Risques</a
+        ><a href="#decisions">À trancher</a>
       </nav>
 
       <section id="conseil">
@@ -607,12 +907,6 @@
             <li>
               <b>Noël ou Fête des mères ?</b> → Les deux : bon cadeau de Noël comme test à bas coût,
               Fête des mères (30 mai 2027) comme vrai test avec livre d'exemple en main.
-            </li>
-            <li>
-              <b>Architecture « prête pour le très grand trafic » vs budget de 2 000 €.</b> → Les
-              coutures (événements, files, ports, modèle de données) maintenant, car elles coûtent
-              peu tables vides ; la capacité (multi-région, réplicas, auto-hébergement LiveKit) plus
-              tard, sur seuils mesurés.
             </li>
           </ul>
         </div>
@@ -798,424 +1092,100 @@
         </div>
       </section>
 
-      <section id="archi">
-        <span class="eyebrow">Architecture cible</span>
-        <h2>Où sera vraiment la charge</h2>
-        <p class="muted" style="max-width: 72ch">
-          À 10 000 projets actifs, le portail reste sous 20 requêtes par seconde. La charge réelle :
-          150 à 250 appels simultanés aux créneaux du matin (300 à 500 canaux téléphoniques), les
-          quotas des fournisseurs d'IA, puis les heures d'édition. L'architecture est donc pensée
-          comme un système de travail asynchrone, piloté par des événements, avec un portail web
-          simple devant.
-        </p>
-        <div class="arch">
-          <div class="layer">
-            <div class="lname">Canaux</div>
-            <div class="boxes">
-              <div class="box">
-                <b>Téléphones</b><span>Fixe ou mobile de l'aîné ; ligne souvenirs avec code</span>
-              </div>
-              <div class="box">
-                <b>Portail web mobile (PWA)</b
-                ><span>Commande, récap, photos, épreuve, back-office intervieweur et éditeur</span>
-              </div>
-              <div class="box ext">
-                <b>E-mail, SMS, courrier</b
-                ><span>SES, liens signés (pas de réponse SMS), envois postaux</span>
-              </div>
-            </div>
+      <section id="marque">
+        <span class="eyebrow">Marque</span>
+        <h2>Voix de Famille</h2>
+        <p class="promise">« Le livre de sa vie, raconté de sa voix. »</p>
+        <div class="grid2">
+          <div class="card">
+            <h3>Pourquoi ce nom</h3>
+            <p>
+              Compris du premier coup au téléphone par une personne âgée, facile à écrire après
+              l'avoir entendu, chaleureux sans être funèbre, et il met en avant la vraie voix, que
+              les concurrents n'offrent pas. Deux conseils de nommage l'ont préféré à Memori
+              (entendu « de mémoire », confondu avec une plateforme funéraire) et aux noms plus
+              bohèmes (Brin de Voix, L'Herbier des Voix, Mésange…), mal compris ou tristes à
+              l'oreille.
+            </p>
           </div>
-          <div class="layer">
-            <div class="lname">Entrée</div>
-            <div class="boxes">
-              <div class="box">
-                <b>Notre domaine + une distribution CloudFront</b
-                ><span
-                  >/ → S3 ; /api/v1 → ALB en HTTPS privé ; cookie HttpOnly ; CSP ; /q/:id liens
-                  permanents des QR</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="layer">
-            <div class="lname">Voix</div>
-            <div class="boxes">
-              <div class="box ext">
-                <b>Opérateur SIP avec API</b
-                ><span
-                  >Numéros français, appels pilotés par API ; un second opérateur en secours à
-                  l'échelle</span
-                >
-              </div>
-              <div class="box ext">
-                <b>LiveKit Cloud (UE)</b
-                ><span
-                  >Pont téléphone ↔ téléphone, une piste par voix ; auto-hébergé au-delà de ~5 000
-                  h/mois</span
-                >
-              </div>
-              <div class="box">
-                <b>Double enregistrement</b
-                ><span
-                  >Pistes LiveKit + copie opérateur ; séance « terminée » seulement si les deux sont
-                  vérifiées</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="layer">
-            <div class="lname">Cœur</div>
-            <div class="boxes">
-              <div class="box">
-                <b>Monolithe modulaire NestJS</b
-                ><span
-                  >API et workers, même image ; modules qui ne se parlent que par façades ou
-                  événements</span
-                >
-              </div>
-              <div class="box">
-                <b>Outbox / inbox</b
-                ><span
-                  >Événements écrits dans la transaction ; webhooks et messages traités une seule
-                  fois</span
-                >
-              </div>
-              <div class="box">
-                <b>SQS + files d'erreur</b
-                ><span
-                  >Tâches derrière un port JobQueue ; planificateur à la minute, SKIP LOCKED,
-                  plafond d'appels</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="layer">
-            <div class="lname">IA</div>
-            <div class="boxes">
-              <div class="box ext">
-                <b>Transcription</b
-                ><span
-                  >Moteur choisi par comparaison sur de vrais appels (Speechmatics, Gladia, Voxtral,
-                  Deepgram, Transcribe)</span
-                >
-              </div>
-              <div class="box ext">
-                <b>Claude sur Bedrock UE</b
-                ><span
-                  >Haiku nettoyage, Sonnet extraction, récaps et rédaction (Opus si disponible en
-                  UE) ; citations obligatoires</span
-                >
-              </div>
-              <div class="box">
-                <b>Exécutions d'étapes versionnées</b
-                ><span
-                  >Clé = entrées + version de prompt + modèle ; relances sûres, évaluations dès le
-                  premier jour</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="layer">
-            <div class="lname">Données</div>
-            <div class="boxes">
-              <div class="box">
-                <b>PostgreSQL RDS</b
-                ><span>Multi-AZ en prod, clé KMS dédiée, UUIDv7, journal d'audit</span>
-              </div>
-              <div class="box">
-                <b>Audio S3</b
-                ><span
-                  >Brut et dérivé séparés, KMS, cycle de vie, suppression par projet, liens d'écoute
-                  courts</span
-                >
-              </div>
-              <div class="box">
-                <b>Registre de faits</b
-                ><span>Noms, histoires, dates floues, chaque fait relié à son passage audio</span>
-              </div>
-            </div>
-          </div>
-          <div class="layer">
-            <div class="lname">Sortie</div>
-            <div class="boxes">
-              <div class="box">
-                <b>Typst depuis JSON</b><span>PDF A5 à fonds perdus, photos, frise, QR</span>
-              </div>
-              <div class="box ext">
-                <b>Imprimeur à la demande</b><span>Devis et délais de décembre à valider</span>
-              </div>
-              <div class="box ext">
-                <b>Stripe</b
-                ><span>Derrière le port PaymentGateway ; bons cadeaux, paiement partagé</span>
-              </div>
-            </div>
+          <div class="card">
+            <h3>Règles d'usage</h3>
+            <ul class="tight">
+              <li>
+                Au téléphone : « Bonjour Madame, c'est Claire, de la part de Sophie, pour votre
+                livre — Voix de Famille. »
+              </li>
+              <li>Sur la couverture : « Le livre de Monique » ; la marque discrète au dos.</li>
+              <li>
+                Le printemps et la bohème passent par l'identité visuelle : aquarelle, papier,
+                muguet sur la carte cadeau de la Fête des mères.
+              </li>
+              <li>
+                Domaine voixdefamille.fr acheté ; dépôt INPI à faire (classes 16, 9, 41, 42, 35, ≈
+                350 €). Nom de secours : Le Fil des Voix.
+              </li>
+            </ul>
           </div>
         </div>
-        <p class="muted">
-          Bordure pointillée : prestataire externe, toujours derrière un port (adaptateur
-          remplaçable). Contraintes : consentement de l'aîné ; annonce d'enregistrement à chaque
-          appel ; l'IA dit qu'elle est une IA (AI Act art. 50) ; appels automatisés uniquement
-          depuis les tranches Arcep ; données en UE ; hébergement HDS seulement pour le canal
-          soin/EHPAD.
-        </p>
       </section>
 
-      <section id="choix">
-        <span class="eyebrow">Revue des choix techniques</span>
-        <h2>Garder, ajuster maintenant, plus tard sur seuil, changer</h2>
+      <section id="concurrence">
+        <span class="eyebrow">Concurrence</span>
+        <h2>Qui fait quoi</h2>
         <div class="scroll">
           <table>
             <thead>
               <tr>
-                <th>Brique</th>
-                <th>Verdict</th>
-                <th>Pourquoi, et seuil de bascule</th>
+                <th>Acteur</th>
+                <th>Principe</th>
+                <th>Prix</th>
+                <th>Ce qui nous distingue</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Monorepo, CI/CD, migrations, OIDC, retour arrière</td>
-                <td><span class="tag keep">garder</span></td>
-                <td>Déjà au niveau d'une équipe ; rien à remplacer.</td>
-              </tr>
-              <tr>
-                <td>NestJS, monolithe modulaire hexagonal</td>
-                <td><span class="tag keep">garder</span></td>
+                <td><b>Mon Livre de Vie</b> (France)</td>
                 <td>
-                  Un module se sépare en service quand sa charge le justifie ; règle ajoutée :
-                  façades ou événements seulement.
+                  Questions sur WhatsApp, réponses en messages vocaux, livre relié avec ~12 QR audio
+                </td>
+                <td class="num">≈ 99 €</td>
+                <td>
+                  Nous n'exigeons pas de smartphone ; vraie conversation menée par une personne ;
+                  livre édité avec photos
                 </td>
               </tr>
               <tr>
-                <td>PostgreSQL RDS + Prisma 7</td>
-                <td><span class="tag adapt">ajuster</span></td>
-                <td>
-                  Pool et délais d'attente configurés, Multi-AZ en prod, clé KMS dédiée. RDS Proxy
-                  et réplicas quand les workers dépassent ~100 connexions.
-                </td>
+                <td><b>Tell Mel</b></td>
+                <td>Une IA appelle et fait parler, déjà en français</td>
+                <td class="num">39–219 $</td>
+                <td>Humain d'abord, livre imprimé, confiance</td>
               </tr>
               <tr>
-                <td>Modèle de données</td>
-                <td><span class="tag adapt">ajuster</span></td>
-                <td>
-                  Tables vides : UUIDv7, tentatives d'appel, plusieurs enregistrements et
-                  transcriptions par séance, versions de chapitres, lignes de commande,
-                  compte/organisation, rôles internes, consentements, audit.
-                </td>
+                <td><b>Memorygram</b> (États-Unis)</td>
+                <td>Téléphone, livre relié, QR de la voix</td>
+                <td class="num">≈ 99 $</td>
+                <td>Français natif, édition humaine, kit postal</td>
               </tr>
               <tr>
-                <td>Deux CloudFront, pas de domaine, ALB en HTTP</td>
-                <td><span class="tag adapt">ajuster</span></td>
-                <td>
-                  Un domaine, une distribution, ALB en HTTPS privé (VPC origin) : cookie HttpOnly,
-                  pas de CORS, IP client non falsifiable, QR permanents.
-                </td>
+                <td><b>Storyworth</b> (États-Unis)</td>
+                <td>Une question par e-mail chaque semaine, livre en fin d'année</td>
+                <td class="num">≈ 99 $</td>
+                <td>Rien à écrire pour l'aîné</td>
               </tr>
               <tr>
-                <td>Files SQS (prévues)</td>
-                <td><span class="tag adapt">ajuster</span></td>
-                <td>
-                  Outbox + inbox + port JobQueue avant le premier worker ; FIFO pour la
-                  numérotation, files d'erreur partout.
-                </td>
+                <td><b>Narrovita</b> (France)</td>
+                <td>Biographe qui vient à domicile</td>
+                <td class="num">699–1 299 €</td>
+                <td>Moins cher, au téléphone, sans déplacement</td>
               </tr>
               <tr>
-                <td>Step Functions, Temporal, EventBridge bus</td>
-                <td><span class="tag adapt">plus tard</span></td>
-                <td>
-                  Une table d'exécutions d'étapes suffit ; à revoir au-delà de ~5 étapes avec
-                  attentes humaines longues.
-                </td>
-              </tr>
-              <tr>
-                <td>pgvector</td>
-                <td><span class="tag adapt">plus tard</span></td>
-                <td>
-                  La transcription d'un livre tient dans le contexte de Claude ; à ajouter pour la
-                  recherche multi-livres.
-                </td>
-              </tr>
-              <tr>
-                <td>Ligne OVH « illimitée »</td>
-                <td><span class="tag drop">changer</span></td>
-                <td>
-                  Limites de numéros, appels plafonnés à 1 h, pas d'API ni de webhooks : opérateur
-                  SIP piloté par API.
-                </td>
-              </tr>
-              <tr>
-                <td>LiveKit auto-hébergé sur EC2</td>
-                <td><span class="tag drop">changer</span></td>
-                <td>
-                  LiveKit Cloud UE au départ ; mêmes API, auto-hébergement au-delà de ~5 000 h par
-                  mois.
-                </td>
-              </tr>
-              <tr>
-                <td>Amazon Transcribe par défaut</td>
-                <td><span class="tag drop">changer</span></td>
-                <td>
-                  ≈ 1,44 $/h et non mesuré sur des voix âgées : comparaison de 5 moteurs sur de
-                  vrais appels.
-                </td>
-              </tr>
-              <tr>
-                <td>Chapitre par appel + SMS « OK »</td>
-                <td><span class="tag drop">changer</span></td>
-                <td>
-                  Livre construit par histoires ; récap et micro-confirmations par liens signés.
-                </td>
-              </tr>
-              <tr>
-                <td>Refresh token en localStorage</td>
-                <td><span class="tag adapt">ajuster</span></td>
-                <td>Cookie HttpOnly dès la distribution unique, plus une politique CSP.</td>
-              </tr>
-              <tr>
-                <td>Coût plancher (~150 €/mois prod + staging)</td>
-                <td><span class="tag adapt">ajuster</span></td>
-                <td>
-                  Une seule production allégée jusqu'à la décision ; staging éteint entre deux CI.
-                </td>
-              </tr>
-              <tr>
-                <td>Multi-région, réplicas, auto-scaling fin</td>
-                <td><span class="tag adapt">plus tard</span></td>
-                <td>Sur mesure : latence, appels simultanés, coût par heure d'entretien.</td>
+                <td><b>Biographes indépendants</b></td>
+                <td>Entretiens et rédaction sur mesure</td>
+                <td class="num">1 500–2 500 €</td>
+                <td>C'est notre vraie référence de prix</td>
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="card">
-          <h3>Les coutures posées dès maintenant</h3>
-          <p>
-            Événements de domaine et outbox · inbox d'idempotence · port JobQueue et worker · ports
-            Téléphonie, Transcription, LLM, Stockage média, Paiement, Mailer · version de prompt et
-            de modèle sur chaque production d'IA · identifiant de compte/organisation · /api/v1 et
-            contrat OpenAPI · drapeaux de fonctionnalité · identifiant de corrélation des requêtes
-            aux tâches. Passer à l'échelle devient un changement de configuration ou d'adaptateur,
-            pas une réécriture.
-          </p>
-        </div>
-      </section>
-
-      <section id="roadmap">
-        <span class="eyebrow">Roadmap technique</span>
-        <h2>Six étapes, chacune avec un critère pour continuer</h2>
-        <div class="phases">
-          <div class="phase">
-            <div class="when"><b>Étape 0</b>novembre 2026<br />fait</div>
-            <div>
-              <h3>Dépôt propre</h3>
-              <ul>
-                <li>CI complète, Prisma 7, modèle de domaine MVP, connexion par lien magique</li>
-              </ul>
-            </div>
-          </div>
-          <div class="phase">
-            <div class="when"><b>Étape 1</b>nov.–déc. 2026<br />~2 semaines</div>
-            <div>
-              <h3>Vendre et poser les fondations</h3>
-              <ul>
-                <li>Domaine, page de vente, bons cadeaux et paiement Stripe ; livre d'exemple</li>
-                <li>
-                  Refonte du modèle de données (tables vides), outbox, inbox, JobQueue, worker
-                </li>
-                <li>Distribution unique, HTTPS privé vers l'ALB, cookie HttpOnly, CSP</li>
-                <li>Production allégée, Multi-AZ, KMS ; staging éteint entre les CI</li>
-              </ul>
-              <p class="gate">
-                <b>Critère :</b> ≥ 15 commandes d'inconnus à ≥ 290 € au 20/12, coût d'acquisition ≤
-                120 €.
-              </p>
-            </div>
-          </div>
-          <div class="phase">
-            <div class="when"><b>Étape 2</b>déc. 2026–janv. 2027<br />~3 semaines</div>
-            <div>
-              <h3>Appels menés par un humain</h3>
-              <ul>
-                <li>Opérateur SIP + LiveKit Cloud UE ; bouton « Appeler » pour l'intervieweur</li>
-                <li>Appel d'accueil et consentement enregistrés ; ligne souvenirs avec code</li>
-                <li>
-                  Double enregistrement vérifié ; back-office intervieweur (fiche, questions, notes)
-                </li>
-                <li>Comparaison des moteurs de transcription sur 3 vrais appels</li>
-              </ul>
-              <p class="gate">
-                <b>Critère :</b> ≥ 90 % de premiers appels décrochés, 100 % des enregistrements
-                vérifiés.
-              </p>
-            </div>
-          </div>
-          <div class="phase">
-            <div class="when"><b>Étape 3</b>janv.–févr. 2027<br />~4 semaines</div>
-            <div>
-              <h3>Pipeline après l'appel</h3>
-              <ul>
-                <li>
-                  Exécutions d'étapes versionnées ; registre de noms, d'histoires et de faits cités
-                </li>
-                <li>Récap hebdo et micro-confirmations ; page mensuelle imprimée pour l'aîné</li>
-                <li>Banc d'évaluation : 5 séances annotées, contrôles automatiques en CI</li>
-              </ul>
-              <p class="gate">
-                <b>Critère :</b> &lt; 2 % de phrases non sourcées, minutes d'édition par page en
-                baisse.
-              </p>
-            </div>
-          </div>
-          <div class="phase">
-            <div class="when"><b>Étape 4</b>févr.–mars 2027<br />~4 semaines</div>
-            <div>
-              <h3>Le livre</h3>
-              <ul>
-                <li>Photos, plan par histoires, rédaction citée et passe de cohérence</li>
-                <li>
-                  Outil d'édition, épreuve PDF multi-relecteurs, Typst depuis JSON, QR permanents
-                </li>
-                <li>Imprimeur, exemplaires supplémentaires, envois à plusieurs adresses</li>
-              </ul>
-              <p class="gate">
-                <b>Critère :</b> 10 livres livrés, « ça sonne comme lui » ≥ 8/10, zéro fait inventé
-                imprimé.
-              </p>
-            </div>
-          </div>
-          <div class="phase">
-            <div class="when"><b>Étape 5</b>avril–mai 2027</div>
-            <div>
-              <h3>Fête des mères, B2B, offre Duo</h3>
-              <ul>
-                <li>Campagne Fête des mères (30 mai) avec livres réels ; pilote payant B2B</li>
-                <li>Test de l'offre Duo ; recrutement de biographes pigistes</li>
-                <li>Pile téléphonie dans sa propre pile CDK, traces OpenTelemetry</li>
-              </ul>
-              <p class="gate">
-                <b>Critère :</b> coût d'acquisition &lt; marge par livre sur un canal reproductible.
-              </p>
-            </div>
-          </div>
-          <div class="phase">
-            <div class="when"><b>Étape 6</b>après ~30 livres</div>
-            <div>
-              <h3>Pilote de l'intervieweur IA</h3>
-              <ul>
-                <li>
-                  D'abord en appel entrant (l'aîné appelle) ; sortant depuis le numéro Arcep imprimé
-                  sur la carte
-                </li>
-                <li>
-                  Annonce « je suis une IA », protocole de détresse, alimenté par le registre de
-                  faits
-                </li>
-              </ul>
-              <p class="gate">
-                <b>Critère :</b> ≥ 80 % atteignent la 8e conversation, ≥ 10 min de récit utile par
-                appel, ≥ 70 % des aînés « attendent l'appel ».
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1273,28 +1243,13 @@
         <h2>Décisions ouvertes</h2>
         <div class="grid2">
           <div class="card">
-            <h3>Nom : Voix de Famille <span class="tag keep">choisi</span></h3>
-            <p>
-              Memori écarté (entendu « de mémoire », confondu avec InMemori, plateforme funéraire).
-              Reste à faire : acheter voixdefamille.fr (le .com est pris), recherche INPI/TMview,
-              test du nom (~150 €), dépôt INPI en classes 16, 9, 41, 42, 35 (350 €). Nom de secours
-              : Le Fil des Voix.
-            </p>
-          </div>
-          <div class="card">
             <h3>Qui interviewe les premiers livres</h3>
             <p>
               Le fondateur seul (soirs et week-ends), ou un biographe pigiste rémunéré dès le
               départ.
             </p>
           </div>
-          <div class="card">
-            <h3>Opérateur téléphonique</h3>
-            <p>
-              Fournisseur SIP avec API et numéros français ; vérifier la tranche Arcep pour l'IA et
-              le prix à la minute.
-            </p>
-          </div>
+
           <div class="card">
             <h3>Prix de lancement</h3>
             <p>
@@ -1320,9 +1275,9 @@
 
       <footer>
         Sources : revue d'un conseil de huit profils le 7 novembre 2026 (notes et sources détaillées
-        dans le dépôt, <span class="mono">docs/council/</span>), études de marché, de coûts et
-        d'architecture d'octobre–novembre 2026. Les coûts sont des estimations à confirmer par devis
-        et mesures pendant la phase manuelle.
+        dans le dépôt, <span class="mono">docs/council/</span>), études de marché et de coûts
+        d'octobre–novembre 2026. Roadmap et architecture : documents séparés. Les coûts sont des
+        estimations à confirmer par devis et mesures pendant la phase manuelle.
       </footer>
     </div>
   </body>

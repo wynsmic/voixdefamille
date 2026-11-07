@@ -1,7 +1,7 @@
 # Council review — 7 November 2026
 
 Eight independent reviews of the MVP and its architecture, each from one profile, with sources.
-The synthesis is in `docs/mvp-roadmap.html` (v2) and `docs/adr/0006-architecture-after-council-review.md`.
+The synthesis is in `docs/voixdefamille-produit.html` (v2) and `docs/adr/0006-architecture-after-council-review.md`.
 
 | File                     | Profile                                                   |
 | ------------------------ | --------------------------------------------------------- |

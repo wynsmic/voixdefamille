@@ -3,7 +3,7 @@
 Date: 2026-11-06 · Status: accepted
 
 The prototype modelled browser-to-browser calls between registered users (`Call`, `ProjectMember`
-with an `INTERVIEWEE` role, word-level `Items`). The MVP (see `docs/mvp-roadmap.html`) works
+with an `INTERVIEWEE` role, word-level `Items`). The MVP (see `docs/voixdefamille-produit.html`) works
 differently: a relative orders a book, Memori calls the storyteller's real phone on a weekly slot,
 bridges a relative (later an AI interviewer), records one track per voice, transcribes, drafts a
 chapter per session that the family approves by SMS, and finally prints a book.

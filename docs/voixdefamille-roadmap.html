@@ -588,6 +588,126 @@
       table.status td:nth-child(2) {
         min-width: 220px;
       }
+      /* Architecture page: service map, stack chips, flows. */
+      .mapwrap {
+        overflow-x: auto;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px;
+      }
+      svg.map {
+        display: block;
+        width: 100%;
+        min-width: 960px;
+        height: auto;
+        font-family: var(--f-body);
+      }
+      svg.map .nt {
+        font: 600 14px var(--f-body);
+        fill: var(--ink);
+      }
+      svg.map .ns {
+        font: 400 11.5px var(--f-body);
+        fill: var(--muted);
+      }
+      svg.map .zl {
+        font: 600 12px var(--f-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      svg.map .elabel text {
+        font: 500 10.5px var(--f-mono);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .leg {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .leg i {
+        width: 22px;
+        height: 4px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+      .logo {
+        flex: none;
+        vertical-align: middle;
+      }
+      .stack {
+        display: grid;
+        gap: 10px;
+      }
+      .stackrow {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--c);
+        border-radius: 10px;
+        padding: 10px 14px;
+      }
+      @media (max-width: 620px) {
+        .stackrow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chipl {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 10px 5px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 14px;
+        background: var(--bg);
+      }
+      .flowcard {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-top: 4px solid var(--c);
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .chain {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .step {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px 5px 6px;
+        border-radius: 8px;
+        background: color-mix(in oklab, var(--c) 12%, var(--paper));
+        border: 1px solid color-mix(in oklab, var(--c) 35%, var(--line));
+        font-size: 14px;
+      }
+      .arrow {
+        color: var(--c);
+        font-weight: 700;
+      }
+      .card.seam {
+        border-top: 4px solid var(--c);
+      }
     </style>
   </head>
   <body>
@@ -1476,9 +1596,8 @@
       <footer>
         Détails : <span class="mono">docs/plan.md</span>,
         <span class="mono">docs/engineering/operating-model.md</span>,
-        <span class="mono">docs/team/</span>. Produit (parcours, offre, conseil) :
-        <span class="mono">docs/mvp-roadmap.html</span>. Architecture : document séparé « Voix de
-        Famille architecture ».
+        <span class="mono">docs/team/</span>. Produit et business : document séparé « Voix de
+        Famille produit ». Architecture : document séparé « Voix de Famille architecture ».
       </footer>
     </div>
   </body>
