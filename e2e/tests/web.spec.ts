@@ -7,7 +7,7 @@ const target = process.env.E2E_TARGET ?? 'local';
 test('@smoke web app loads', async ({ page }) => {
   const response = await page.goto('/');
   expect(response?.ok()).toBeTruthy();
-  await expect(page).toHaveTitle(/Memori/);
+  await expect(page).toHaveTitle(/Voix de Famille/);
 });
 
 test('a signed-in user sees their projects', async ({ page, request }) => {

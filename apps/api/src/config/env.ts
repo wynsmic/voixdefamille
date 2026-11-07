@@ -35,7 +35,7 @@ export const envSchema = z
      * "disabled": drops mails (deployed env without a verified sender).
      */
     MAIL_TRANSPORT: z.enum(['log', 'ses', 'disabled']).default('log'),
-    MAIL_FROM: z.string().min(3).default('Memori <no-reply@memori.local>'),
+    MAIL_FROM: z.string().min(3).default('Voix de Famille <no-reply@voixdefamille.local>'),
     /**
      * Optional second token issuer for local dev, CI and staging e2e.
      * PEM-encoded SPKI public key (or a path to one). Forbidden in production.

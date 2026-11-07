@@ -33,7 +33,7 @@ export interface AppStackProps extends StackProps {
   /** Image tag (git sha) built and pushed by CI. */
   imageTag: string;
   /**
-   * Sender address of sign-in emails, e.g. "no-reply@memori.fr". Its domain must be
+   * Sender address of sign-in emails, e.g. "no-reply@voixdefamille.fr". Its domain must be
    * verified in SES (runbook). Staging without it logs emails instead of sending them.
    */
   mailFrom?: string;
@@ -141,7 +141,7 @@ export class AppStack extends Stack {
           APP_VERSION: props.imageTag,
           AUTH_AUDIENCE: 'memori',
           MAIL_TRANSPORT: sendsEmail ? 'ses' : 'disabled',
-          MAIL_FROM: `Memori <${mailFrom}>`,
+          MAIL_FROM: `Voix de Famille <${mailFrom}>`,
           DB_HOST: db.dbInstanceEndpointAddress,
           DB_PORT: db.dbInstanceEndpointPort,
           DB_NAME: 'memori',

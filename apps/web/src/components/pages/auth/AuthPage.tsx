@@ -65,7 +65,7 @@ const AuthPage: React.FC = () => {
     >
       <Paper sx={{ p: { xs: 3, sm: 4 }, width: '100%', maxWidth: 420 }}>
         <Typography variant="h5" component="h1" gutterBottom>
-          Memori
+          Voix de Famille
         </Typography>
         {step === 'sent' ? (
           <Stack spacing={2}>

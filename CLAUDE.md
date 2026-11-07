@@ -1,6 +1,8 @@
-# Memori
+# Memori — brand: Voix de Famille
 
-Memori records life stories over the phone and turns them into a family book.
+Voix de Famille records life stories over the phone and turns them into a family book.
+"Memori" is the internal code name (repository, packages, AWS stacks); every user-facing text
+says **Voix de Famille** (ADR 0007).
 Users (family members) order a **project** (one book) for a **storyteller**, who is
 reached by phone only and never logs in. Weekly **interview sessions** are recorded
 and transcribed; **chapters** are drafted from transcripts. Domain model:

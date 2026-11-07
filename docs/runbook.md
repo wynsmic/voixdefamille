@@ -28,7 +28,7 @@ The old `memories-api` repository contained a **TLS private key** (`certif_key.r
    - `staging`: secret `AUTH_TEST_PRIVATE_KEY` (see §3). No reviewer.
    - `production`: **required reviewer = you**. No test key.
 4. Repository variables: `AWS_ACCOUNT_ID`, `AWS_DEPLOY_ROLE_ARN`, `AWS_OPS_ROLE_ARN` (outputs of
-   `MemoriShared`), `MAIL_FROM` (sender address of sign-in emails, e.g. `no-reply@memori.fr`),
+   `MemoriShared`), `MAIL_FROM` (sender address of sign-in emails, e.g. `no-reply@voixdefamille.fr`),
    `ALERT_EMAIL`. The old `AUTH0_*` variables can be deleted.
 5. Secret `ANTHROPIC_API_KEY` (or install the Claude GitHub app and use `CLAUDE_CODE_OAUTH_TOKEN`)
    for `.github/workflows/claude.yml` and `ops-watch.yml`.
