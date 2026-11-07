@@ -60,6 +60,17 @@ export interface OrderRepository {
     refundedCents: number,
   ): Promise<{ orderId: string; refundedCents: number } | null>;
   findPaidOrder(orderId: string): Promise<PaidOrder | null>;
+  /** Order state for the success page; null unless the provider session matches. */
+  checkoutStatus(orderId: string, sessionId: string): Promise<CheckoutStatus | null>;
+  findGiftCardByPrintToken(printToken: string): Promise<PrintableGiftCard | null>;
+  /**
+   * Claims due ISSUED cards with a lease (a crashed sender's cards come back after it expires),
+   * skipping cards in backoff or past the attempt limit.
+   */
+  claimDueGiftCards(now: Date, limit: number): Promise<DueGiftCard[]>;
+  markGiftCardSent(giftCardId: string, at: Date): Promise<void>;
+  /** Failed send: retry later with exponential backoff; returns the attempt count. */
+  retryGiftCardLater(giftCardId: string, now: Date): Promise<number>;
 }
 
 export interface CheckoutLine {
@@ -111,6 +122,7 @@ export interface PaidOrder {
   totalCents: number;
   giftCard: {
     code: string;
+    printToken: string;
     recipientName: string;
     senderName: string | null;
     message: string | null;
@@ -119,6 +131,26 @@ export interface PaidOrder {
     expiresAt: Date;
   } | null;
 }
+
+export interface CheckoutStatus {
+  status: 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
+  /** Only once paid. */
+  printToken: string | null;
+}
+
+export interface PrintableGiftCard {
+  code: string;
+  recipientName: string;
+  senderName: string | null;
+  message: string | null;
+  expiresAt: Date;
+  status: 'ISSUED' | 'REDEEMED';
+}
+
+export type DueGiftCard = NonNullable<PaidOrder['giftCard']> & { id: string; sendToEmail: string };
+
+export const GIFT_SEND_MAX_ATTEMPTS = 8;
+export const GIFT_SEND_LEASE_MS = 10 * 60 * 1000;
 
 export const ORDER_REPOSITORY = Symbol('OrderRepository');
 export const PAYMENT_GATEWAY = Symbol('PaymentGateway');

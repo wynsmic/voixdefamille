@@ -70,6 +70,14 @@ export class CheckoutService {
     };
   }
 
+  checkoutStatus(orderId: string, sessionId: string) {
+    return this.orders.checkoutStatus(orderId, sessionId);
+  }
+
+  printableGiftCard(printToken: string) {
+    return this.orders.findGiftCardByPrintToken(printToken);
+  }
+
   /** Creates a pending order + gift card and returns the provider checkout URL. */
   async startGiftCheckout(
     req: GiftCheckoutRequest,

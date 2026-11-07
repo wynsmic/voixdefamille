@@ -36,6 +36,11 @@ class InMemoryOrders implements OrderRepository {
   expirePending = () => Promise.resolve();
   recordRefund = () => Promise.resolve(null);
   findPaidOrder = () => Promise.resolve(null);
+  checkoutStatus = () => Promise.resolve(null);
+  findGiftCardByPrintToken = () => Promise.resolve(null);
+  claimDueGiftCards = () => Promise.resolve([]);
+  markGiftCardSent = () => Promise.resolve();
+  retryGiftCardLater = () => Promise.resolve(1);
   async cancel(orderId: string) {
     this.created[Number(orderId.slice(1)) - 1].status = 'CANCELLED';
   }

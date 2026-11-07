@@ -1,4 +1,17 @@
-import { Body, Controller, Get, Headers, HttpCode, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  HttpCode,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { Transform } from 'class-transformer';
 import {
@@ -41,6 +54,31 @@ export class GiftCheckoutDto {
 @Controller()
 export class CommerceController {
   constructor(private readonly checkout: CheckoutService) {}
+
+  /** Success page polling: requires the provider session id from the redirect URL. */
+  @Get('orders/:id/status')
+  @Header('Cache-Control', 'no-store')
+  async orderStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('session_id') sessionId?: string,
+  ) {
+    const status =
+      sessionId && sessionId.length <= 255
+        ? await this.checkout.checkoutStatus(id, sessionId)
+        : null;
+    if (!status) throw new NotFoundException();
+    return status;
+  }
+
+  @Get('gift-cards/:printToken')
+  @Header('Cache-Control', 'no-store')
+  async giftCard(@Param('printToken') printToken: string) {
+    const card = /^[\w-]{40,64}$/.test(printToken)
+      ? await this.checkout.printableGiftCard(printToken)
+      : null;
+    if (!card) throw new NotFoundException();
+    return card;
+  }
 
   @Get('catalogue')
   catalogue() {

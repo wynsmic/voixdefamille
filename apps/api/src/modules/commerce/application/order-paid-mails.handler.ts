@@ -52,6 +52,11 @@ export class OrderPaidMailsHandler implements EventHandler<
   }
 }
 
+/** Printable gift card page: a long random token, never the redemption code. */
+export function printUrl(env: Env, printToken: string): string {
+  return `${env.WEB_APP_URL.replace(/\/$/, '')}/bon-cadeau/${printToken}`;
+}
+
 abstract class GiftMailJob {
   constructor(
     protected readonly env: Env,
@@ -59,8 +64,8 @@ abstract class GiftMailJob {
     protected readonly mailer: Mailer,
   ) {}
 
-  protected printUrl(code: string) {
-    return `${this.env.WEB_APP_URL.replace(/\/$/, '')}/bon-cadeau/${code}`;
+  protected printUrl(printToken: string) {
+    return printUrl(this.env, printToken);
   }
 }
 
@@ -85,7 +90,7 @@ export class BuyerConfirmationJob
     const gift = order.giftCard;
     await this.mailer.send({
       to: order.buyerEmail,
-      ...buyerConfirmation(order, gift, this.printUrl(gift.code)),
+      ...buyerConfirmation(order, gift, this.printUrl(gift.printToken)),
     });
   }
 }
@@ -111,7 +116,7 @@ export class GiftRecipientJob
     if (!gift?.sendToEmail || gift.sendAt) return;
     await this.mailer.send({
       to: gift.sendToEmail,
-      ...recipientGift(gift, this.printUrl(gift.code)),
+      ...recipientGift(gift, this.printUrl(gift.printToken)),
     });
   }
 }

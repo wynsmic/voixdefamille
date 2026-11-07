@@ -1,15 +1,27 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../prisma/prisma.service';
 import { UnitOfWork } from '../../../../shared/persistence/unit-of-work';
 import { giftCardCode, totalCents, type PricedLine } from '../../domain/catalogue';
-import type {
-  ExistingCheckout,
-  NewGiftOrder,
-  OrderRepository,
-  PaidOrder,
-  PriceFor,
+import {
+  type CheckoutStatus,
+  type DueGiftCard,
+  type ExistingCheckout,
+  GIFT_SEND_LEASE_MS,
+  GIFT_SEND_MAX_ATTEMPTS,
+  type NewGiftOrder,
+  type OrderRepository,
+  type PaidOrder,
+  type PriceFor,
+  type PrintableGiftCard,
 } from '../../domain/checkout';
+
+/** Constant-time comparison of two secrets. */
+function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 /** P2002 on exactly this column (meta mentions constrained fields as quoted names). */
 const isUniqueViolation = (err: unknown, field: string) =>
@@ -88,6 +100,7 @@ export class PrismaOrderRepository implements OrderRepository {
             data: {
               orderLineId: bookLine.id,
               code: giftCardCode(randomBytes(5)),
+              printToken: randomBytes(32).toString('base64url'),
               status: 'PENDING',
               recipientName: o.gift.recipientName,
               senderName: o.gift.senderName,
@@ -203,6 +216,7 @@ export class PrismaOrderRepository implements OrderRepository {
             giftCard: {
               select: {
                 code: true,
+                printToken: true,
                 recipientName: true,
                 senderName: true,
                 message: true,
@@ -225,5 +239,88 @@ export class PrismaOrderRepository implements OrderRepository {
       totalCents: o.totalCents,
       giftCard: o.lines[0]?.giftCard ?? null,
     };
+  }
+
+  async checkoutStatus(orderId: string, sessionId: string): Promise<CheckoutStatus | null> {
+    const o = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: {
+        status: true,
+        providerSessionId: true,
+        lines: { where: { sku: 'BOOK' }, select: { giftCard: { select: { printToken: true } } } },
+      },
+    });
+    if (!o?.providerSessionId || !sameSecret(o.providerSessionId, sessionId)) return null;
+    return {
+      status: o.status,
+      printToken: o.status === 'PAID' ? (o.lines[0]?.giftCard?.printToken ?? null) : null,
+    };
+  }
+
+  async findGiftCardByPrintToken(printToken: string): Promise<PrintableGiftCard | null> {
+    const g = await this.prisma.giftCard.findUnique({
+      where: { printToken },
+      select: {
+        code: true,
+        recipientName: true,
+        senderName: true,
+        message: true,
+        expiresAt: true,
+        status: true,
+      },
+    });
+    if (!g || (g.status !== 'ISSUED' && g.status !== 'REDEEMED')) return null;
+    return { ...g, status: g.status };
+  }
+
+  async claimDueGiftCards(now: Date, limit: number): Promise<DueGiftCard[]> {
+    const leaseUntil = new Date(now.getTime() + GIFT_SEND_LEASE_MS);
+    const claimed = await this.prisma.$queryRaw<{ id: string }[]>`
+      UPDATE "GiftCard" SET "nextSendAttemptAt" = ${leaseUntil}
+      WHERE "id" IN (
+        SELECT "id" FROM "GiftCard"
+        WHERE "status" = 'ISSUED' AND "sentAt" IS NULL AND "sendToEmail" IS NOT NULL
+          AND "sendAt" IS NOT NULL AND "sendAt" <= ${now}
+          AND "sendAttempts" < ${GIFT_SEND_MAX_ATTEMPTS}
+          AND ("nextSendAttemptAt" IS NULL OR "nextSendAttemptAt" <= ${now})
+        ORDER BY COALESCE("nextSendAttemptAt", "sendAt")
+        LIMIT ${limit}
+        FOR UPDATE SKIP LOCKED)
+      RETURNING "id"`;
+    if (claimed.length === 0) return [];
+    const cards = await this.prisma.giftCard.findMany({
+      where: { id: { in: claimed.map((c) => c.id) } },
+      select: {
+        id: true,
+        code: true,
+        printToken: true,
+        recipientName: true,
+        senderName: true,
+        message: true,
+        sendToEmail: true,
+        sendAt: true,
+        expiresAt: true,
+      },
+    });
+    return cards.filter((c): c is DueGiftCard => c.sendToEmail !== null);
+  }
+
+  async markGiftCardSent(giftCardId: string, at: Date): Promise<void> {
+    await this.prisma.giftCard.update({
+      where: { id: giftCardId },
+      data: { sentAt: at, nextSendAttemptAt: null },
+    });
+  }
+
+  async retryGiftCardLater(giftCardId: string, now: Date): Promise<number> {
+    // One statement: attempts and the next try (2, 4, 8 … minutes, capped at 6 h) move together.
+    const [row] = await this.prisma.$queryRaw<{ sendAttempts: number }[]>`
+      UPDATE "GiftCard"
+      SET "sendAttempts" = "sendAttempts" + 1,
+          "nextSendAttemptAt" = ${now}::timestamptz
+            + make_interval(mins => LEAST(power(2, "sendAttempts" + 1), 360)::int)
+      WHERE "id" = ${giftCardId}::uuid
+      RETURNING "sendAttempts"`;
+    return row?.sendAttempts ?? 0;
   }
 }

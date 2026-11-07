@@ -407,8 +407,10 @@ model GiftCard {
   id                String         @id @default(uuid(7)) @db.Uuid
   orderLineId       String         @unique @db.Uuid
   orderLine         OrderLine      @relation(fields: [orderLineId], references: [id], onDelete: Restrict)
-  /// VDF-XXXX-XXXX (Crockford base32).
+  /// VDF-XXXX-XXXX (Crockford base32): typed by the recipient to redeem.
   code              String         @unique
+  /// 256-bit token of the printable gift card link (e-mails): not guessable, unlike the code.
+  printToken        String         @unique
   status            GiftCardStatus @default(ISSUED)
   recipientName     String
   senderName        String?
@@ -417,6 +419,9 @@ model GiftCard {
   sendToEmail       String?
   sendAt            DateTime?      @db.Timestamptz(3)
   sentAt            DateTime?      @db.Timestamptz(3)
+  /// Scheduled sending: lease (crash = retried) and backoff after failures.
+  sendAttempts      Int            @default(0)
+  nextSendAttemptAt DateTime?      @db.Timestamptz(3)
   expiresAt         DateTime       @db.Timestamptz(3)
   redeemedAt        DateTime?      @db.Timestamptz(3)
   redeemedByUserId  String?        @db.Uuid

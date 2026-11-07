@@ -1,4 +1,4 @@
-import { Module, OnModuleInit } from '@nestjs/common';
+import { Inject, Module, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InProcessEventBus } from '../../shared/messaging/in-process-event-bus';
 import { InProcessJobQueue } from '../../shared/messaging/in-process-job-queue';
 import { IdentityModule } from '../identity/identity.module';
@@ -8,6 +8,7 @@ import {
   GiftRecipientJob,
   OrderPaidMailsHandler,
 } from './application/order-paid-mails.handler';
+import { GiftCardScheduler } from './application/gift-card-scheduler';
 import { PaymentEventsService } from './application/payment-events.service';
 import Stripe from 'stripe';
 import { ENV } from '../../config/config.module';
@@ -28,6 +29,7 @@ import { ORDER_REPOSITORY, PAYMENT_GATEWAY } from './domain/checkout';
     OrderPaidMailsHandler,
     BuyerConfirmationJob,
     GiftRecipientJob,
+    GiftCardScheduler,
     { provide: ORDER_REPOSITORY, useClass: PrismaOrderRepository },
     {
       provide: PAYMENT_GATEWAY,
@@ -44,18 +46,26 @@ import { ORDER_REPOSITORY, PAYMENT_GATEWAY } from './domain/checkout';
   ],
   exports: [CheckoutService, ORDER_REPOSITORY, PAYMENT_GATEWAY],
 })
-export class CommerceModule implements OnModuleInit {
+export class CommerceModule implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly bus: InProcessEventBus,
     private readonly orderPaidMails: OrderPaidMailsHandler,
     private readonly jobs: InProcessJobQueue,
     private readonly buyerConfirmation: BuyerConfirmationJob,
     private readonly giftRecipient: GiftRecipientJob,
+    private readonly scheduler: GiftCardScheduler,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   onModuleInit() {
     this.bus.subscribe(this.orderPaidMails);
     this.jobs.register(this.buyerConfirmation);
     this.jobs.register(this.giftRecipient);
+    // Background work runs in workers (and in the single MVP process, APP_ROLE=all).
+    if (this.env.APP_ROLE !== 'api') this.scheduler.start();
+  }
+
+  async onModuleDestroy() {
+    await this.scheduler.stop();
   }
 }

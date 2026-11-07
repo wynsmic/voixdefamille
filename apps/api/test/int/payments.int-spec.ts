@@ -1,4 +1,7 @@
 import { signFakeWebhook } from '../../src/modules/commerce/adapters/payment/fake-payment.gateway';
+import { GiftCardScheduler } from '../../src/modules/commerce/application/gift-card-scheduler';
+import { ORDER_REPOSITORY } from '../../src/modules/commerce/domain/checkout';
+import { MAILER } from '../../src/modules/identity/domain/sign-in';
 import { InProcessJobQueue } from '../../src/shared/messaging/in-process-job-queue';
 import { OutboxRelay } from '../../src/shared/messaging/outbox-relay';
 import { createHarness, type Harness } from '../support/harness';
@@ -128,6 +131,85 @@ describe('Payment webhook (integration)', () => {
       status: 'REFUNDED',
       refundedCents: 29000,
     });
+  });
+
+  it('shows the order status to the success page only with the provider session id', async () => {
+    const orderId = await checkout();
+    const status = (session: string) =>
+      h.http().get(`/api/v1/orders/${orderId}/status`).query({ session_id: session });
+    await status('fake_other').expect(404);
+    expect((await status(`fake_${orderId}`).expect(200)).body).toEqual({
+      status: 'PENDING',
+      printToken: null,
+    });
+    await webhook(completed(orderId)).expect(200);
+    const paid = (await status(`fake_${orderId}`).expect(200)).body;
+    expect(paid.status).toBe('PAID');
+    expect(paid.printToken).toMatch(/^[\w-]{43}$/);
+
+    const card = await h.http().get(`/api/v1/gift-cards/${paid.printToken}`).expect(200);
+    expect(card.body).toMatchObject({ recipientName: 'Monique <b>', status: 'ISSUED' });
+    await h
+      .http()
+      .get(`/api/v1/gift-cards/${'x'.repeat(43)}`)
+      .expect(404);
+  });
+
+  it('sends scheduled gift cards once, on their date', async () => {
+    const sendAt = new Date(Date.now() + 3_600_000);
+    const orderId = await checkout({
+      sendToEmail: 'paul@example.fr',
+      sendAt: sendAt.toISOString(),
+    });
+    await webhook(completed(orderId)).expect(200);
+    await deliver();
+    const scheduler = h.app.get(GiftCardScheduler);
+    expect(await scheduler.runOnce(new Date())).toBe(0);
+    const later = new Date(sendAt.getTime() + 1000);
+    expect(await scheduler.runOnce(later)).toBe(1);
+    expect(await scheduler.runOnce(later)).toBe(0);
+    const toPaul = h.outbox().filter((m) => m.to === 'paul@example.fr');
+    expect(toPaul).toHaveLength(1);
+    expect(toPaul[0].text).toContain('/bon-cadeau/');
+    expect(toPaul[0].text).not.toMatch(/bon-cadeau\/VDF-/);
+  });
+
+  it('retries a failed scheduled sending with backoff, and recovers a crashed sender', async () => {
+    const sendAt = new Date(Date.now() + 60_000);
+    const orderId = await checkout({
+      sendToEmail: 'paul@example.fr',
+      sendAt: sendAt.toISOString(),
+    });
+    await webhook(completed(orderId)).expect(200);
+    await deliver();
+    const scheduler = h.app.get(GiftCardScheduler);
+    const mailer = h.app.get<{ send: () => Promise<void> }>(MAILER);
+    const t0 = new Date(sendAt.getTime() + 1000);
+
+    const spy = jest.spyOn(mailer, 'send').mockRejectedValueOnce(new Error('SES down'));
+    expect(await scheduler.runOnce(t0)).toBe(0);
+    spy.mockRestore();
+    const card = await h.prisma.giftCard.findFirstOrThrow({
+      where: { sendToEmail: 'paul@example.fr' },
+    });
+    expect(card.sendAttempts).toBe(1);
+    expect(await scheduler.runOnce(t0)).toBe(0); // in backoff (2 min)
+    expect(await scheduler.runOnce(new Date(t0.getTime() + 3 * 60_000))).toBe(1);
+
+    // A sender that crashes after claiming: the lease expires and another tick sends.
+    const order2 = await checkout({
+      buyerEmail: 'other@example.fr',
+      sendToEmail: 'lea@example.fr',
+      sendAt: sendAt.toISOString(),
+    });
+    await webhook(completed(order2, 'evt_paid_2')).expect(200);
+    await deliver();
+    const repo = h.app.get<{ claimDueGiftCards: (now: Date, n: number) => Promise<unknown[]> }>(
+      ORDER_REPOSITORY,
+    );
+    expect(await repo.claimDueGiftCards(t0, 10)).toHaveLength(1); // then "crash"
+    expect(await scheduler.runOnce(t0)).toBe(0);
+    expect(await scheduler.runOnce(new Date(t0.getTime() + 11 * 60_000))).toBe(1);
   });
 
   it('records refunds and cancels the gift card on a full refund', async () => {

@@ -29,7 +29,7 @@ describe('Commerce: catalogue and gift checkout (integration)', () => {
   it('creates a pending order with lines and a pending gift card, then hands over to the provider', async () => {
     const { body } = await h.http().post('/api/v1/checkout/gift').send(gift).expect(201);
     expect(body.checkoutUrl).toBe(
-      `http://web.test/offrir/merci?commande=${body.orderId}&paiement=simule`,
+      `http://web.test/offrir/merci?commande=${body.orderId}&session_id=fake_${body.orderId}&paiement=simule`,
     );
     const order = await h.prisma.order.findUniqueOrThrow({
       where: { id: body.orderId },

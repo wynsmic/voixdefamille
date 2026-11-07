@@ -24,8 +24,10 @@ export class FakePaymentGateway implements PaymentGateway {
   createCheckout(input: CreateCheckoutInput) {
     this.sessions.push(input);
     const url = new URL(input.successUrl);
+    const sessionId = `fake_${input.orderId}`;
+    url.searchParams.set('session_id', sessionId);
     url.searchParams.set('paiement', 'simule');
-    return Promise.resolve({ sessionId: `fake_${input.orderId}`, url: url.toString() });
+    return Promise.resolve({ sessionId, url: url.toString() });
   }
 
   /** Body: a PaymentEvent as JSON; signature: HMAC-SHA256 hex of the body. */
