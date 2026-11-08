@@ -3,7 +3,7 @@
   "context": {
     "account": "REPLACE_WITH_AWS_ACCOUNT_ID",
     "region": "eu-west-3",
-    "githubRepo": "wynsmic/memory",
+    "githubRepo": "wynsmic/voixdefamille",
     "alertEmail": "REPLACE_WITH_ALERT_EMAIL",
     "@aws-cdk/aws-ecs:enableImdsBlockingDeprecatedFeature": false
   }

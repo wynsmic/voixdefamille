@@ -26,7 +26,7 @@ const domainNames: Record<EnvName, string[]> = {
 
 const shared = new SharedStack(app, 'MemoriShared', {
   env,
-  githubRepo: ctx('githubRepo') ?? 'wynsmic/memory',
+  githubRepo: ctx('githubRepo') ?? 'wynsmic/voixdefamille',
   mailDomain: domain ? { zoneName: domain, hostedZoneId } : undefined,
 });
 

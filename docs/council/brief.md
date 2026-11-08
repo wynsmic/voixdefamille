@@ -24,7 +24,7 @@ Market references: Mon Livre de Vie 99 € (WhatsApp-based), Tell Mel 39–219 $
 Roadmap gates: Stage 1 (Dec 2026) phone capture + presale → continue if ≥10 presales by 15/12 and usable recordings on 3 real calls. Stage 2 (Jan) post-call pipeline → ≥70 % chapters approved without correction. Stage 3 (Feb) book → first books delivered, satisfaction justifies price. Stage 4 (Mar) AI interviewer pilot with 5 elders → stop AI if <60 % calls complete or <8 min usable story per call. Stage 5 quality/costs/B2B (retirement funds, home-care services, palliative care).
 Risks listed: Tell Mel/Storyworth entering France; AI unsuitable for elders; CAC too high (gift seasonality); transcription of elderly voices on phone lines; personal data (implicit health data).
 
-## Architecture — built so far (repo ~/Perso/memori, GitHub wynsmic/memory)
+## Architecture — built so far (repo ~/Perso/memori, GitHub wynsmic/voixdefamille)
 
 - npm-workspaces monorepo: apps/api (NestJS 11, hexagonal modules identity/projects/sessions, ESLint-enforced boundaries), apps/web (Vite + React 18 + MUI + Redux Toolkit; to be rebuilt as a mobile-first PWA), e2e (Playwright local/staging/prod smoke), infra (AWS CDK).
 - Data: PostgreSQL 16 on a single RDS instance (t4g.micro staging / small prod, Multi-AZ prod), Prisma 7 (adapter-pg). Domain model: User, Storyteller, Project (tier, status, weekly slot, glossary), InterviewSession, Recording (one per speaker, S3 key), Transcript + TranscriptSegment, Chapter (approval states), Order (provider-agnostic, PaymentGateway port), LoginToken, RefreshSession.
