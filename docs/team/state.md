@@ -1,6 +1,6 @@
 # Voix de Famille (code name Memori) — state on 2026-11-07
 
-Repo: /Users/mwyns/Perso/memori (GitHub wynsmic/memory, private). Read: CLAUDE.md, docs/adr/0004–0007, docs/backlog.md, docs/runbook.md, docs/mvp-roadmap.html (v2, French), docs/council/*.md, .claude/ (settings.json, agents/, skills/), .github/workflows/.
+Repo: /Users/mwyns/Perso/memori (GitHub wynsmic/voixdefamille, private). Read: CLAUDE.md, docs/adr/0004–0007, docs/backlog.md, docs/runbook.md, docs/mvp-roadmap.html (v2, French), docs/council/*.md, .claude/ (settings.json, agents/, skills/), .github/workflows/.
 
 ## Done (merged on main)
 

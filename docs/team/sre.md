@@ -15,8 +15,8 @@ Prices: eu-west-3 list prices, rounded, USD≈EUR. Items marked (verify) must be
 | --- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | F1  | ALB ingress = CloudFront _origin-facing prefix list_, no secret header                                                              | Any CloudFront distribution (anyone's account) can reach the ALB → bypasses future WAF / rate limits on our distribution                              | ADR 0006 item 3: internal ALB + **CloudFront VPC origin** (also removes 2 public IPv4 = ~7 €/mo and the prefix-list custom resource)                                                                                 | M       |
 | F2  | CloudFront→ALB is `HTTP_ONLY` over the public internet                                                                              | Cookies/PII in clear between edge and origin                                                                                                          | Solved by VPC origin (traffic stays in AWS network); optionally HTTPS listener later                                                                                                                                 | (in F1) |
-| F3  | Deploy role trust `repo:wynsmic/memory:environment:*`; CDK bootstrap exec role = AdministratorAccess; `staging` env has no reviewer | Any branch whose workflow declares `environment: staging` gets admin-equivalent AWS                                                                   | GitHub env **deployment branch policy = `main` only** on `staging` and `production` (founder, S). Later: bootstrap with a custom `--cloudformation-execution-policies` (M)                                           | S       |
-| F4  | Ops role trust `repo:…:*` (any ref, incl. PR branches)                                                                              | PR branch can read logs/metrics                                                                                                                       | Restrict sub to `repo:wynsmic/memory:ref:refs/heads/main` (scheduled runs use main)                                                                                                                                  | S       |
+| F3  | Deploy role trust `repo:wynsmic/voixdefamille:environment:*`; CDK bootstrap exec role = AdministratorAccess; `staging` env has no reviewer | Any branch whose workflow declares `environment: staging` gets admin-equivalent AWS                                                                   | GitHub env **deployment branch policy = `main` only** on `staging` and `production` (founder, S). Later: bootstrap with a custom `--cloudformation-execution-policies` (M)                                           | S       |
+| F4  | Ops role trust `repo:…:*` (any ref, incl. PR branches)                                                                              | PR branch can read logs/metrics                                                                                                                       | Restrict sub to `repo:wynsmic/voixdefamille:ref:refs/heads/main` (scheduled runs use main)                                                                                                                                  | S       |
 | F5  | RDS storage encrypted with **AWS-managed key**; KMS key cannot be changed in place                                                  | ADR 0006 wants CMK; switching later = snapshot/restore migration with downtime                                                                        | Put CMK in CDK **before the first prod deploy**                                                                                                                                                                      | S       |
 | F6  | Fixed `secretName`s (`memori/<env>/auth-jwt-secret`, `…/auth-test-public-key`)                                                      | Destroy/recreate (ephemeral staging) fails: name stays "scheduled for deletion" 7–30 days                                                             | Unnamed secrets for staging; test issuer **public** key passed as a plain env var / GitHub variable (it is not secret)                                                                                               | S       |
 | F7  | `ops-watch` cron every 30 min                                                                                                       | ~1 440 billed Actions minutes/month alone; private repo on GitHub Free = 2 000 min/month **for everything** (CI ≈15–20 min per push + Claude reviews) | Cron every 3 h (+ daily report), immediacy from CloudWatch alarms + Route 53 health checks; later SNS→Lambda→`repository_dispatch` (M). Founder: set Actions spending limit; consider GitHub Pro (4 $/mo, 3 000 min) | S       |
@@ -137,7 +137,7 @@ B5. Bootstrap (both regions: CloudFront certificates must live in us-east-1) and
 aws sso login --profile memori-admin
 cd ~/Perso/memori/infra
 npx cdk bootstrap aws://<ACCOUNT_ID>/eu-west-3 aws://<ACCOUNT_ID>/us-east-1 --profile memori-admin
-npx cdk deploy MemoriShared -c account=<ACCOUNT_ID> -c githubRepo=wynsmic/memory --profile memori-admin
+npx cdk deploy MemoriShared -c account=<ACCOUNT_ID> -c githubRepo=wynsmic/voixdefamille --profile memori-admin
 aws cloudformation describe-stacks --stack-name MemoriShared --query "Stacks[0].Outputs" --profile memori-admin
 ```
 
@@ -150,7 +150,7 @@ order confirmations, < 1 000/month, bounces/complaints handled via SNS"). Takes 
 ### Sitting C (≈30 min): GitHub + Claude
 
 ```bash
-R=wynsmic/memory
+R=wynsmic/voixdefamille
 gh variable set AWS_ACCOUNT_ID      -R $R -b <ACCOUNT_ID>
 gh variable set AWS_DEPLOY_ROLE_ARN -R $R -b arn:aws:iam::<ACCOUNT_ID>:role/memori-github-deploy
 gh variable set AWS_OPS_ROLE_ARN    -R $R -b arn:aws:iam::<ACCOUNT_ID>:role/memori-ops-readonly
@@ -182,7 +182,7 @@ Branch protection: PR required, checks `CI / *` required, **not** `Claude / revi
 Settings → Actions → **spending limit 0–10 $**; Settings → Code security → Dependabot alerts + security updates ON (free).
 
 Claude GitHub app: in Claude Code at the repo root run `/install-github-app` → installs the app on
-`wynsmic/memory` and stores the secret. Choose one:
+`wynsmic/voixdefamille` and stores the secret. Choose one:
 
 - API key (`ANTHROPIC_API_KEY`): pay-per-use; set a **monthly spend limit (e.g. 50 $)** on the Console workspace. Workflows work as-is.
 - Subscription token (`CLAUDE_CODE_OAUTH_TOKEN` via `claude setup-token`): no extra bill within plan limits; AI switches the workflow input.
