@@ -585,7 +585,7 @@
       .ck.R {
         color: var(--warn);
       }
-      table.status td:nth-child(2) {
+      table.status td:nth-child(5) {
         min-width: 220px;
       }
       /* Architecture page: service map, stack chips, flows. */
@@ -744,51 +744,55 @@
         <span class="eyebrow">Avancement par thème</span>
         <h2>Fait, vient d'être fait, reste à faire</h2>
         <p class="muted">
-          15 fait précédemment (jusqu'au 6/11) · 23 vient d'être fait (7–8/11) · 21 reste à faire
+          15 fait précédemment (jusqu'au 6/11) · 25 vient d'être fait (7–8/11) · 22 reste à faire
         </p>
         <div class="scroll">
           <table class="status">
             <thead>
               <tr>
                 <th>Libellé</th>
+                <th class="c">Fait<br />avant</th>
+                <th class="c">Vient d'être<br />fait</th>
+                <th class="c">Reste<br />à faire</th>
                 <th>Détail</th>
                 <th>Réf.</th>
                 <th>Échéance</th>
                 <th>Qui</th>
-                <th class="c">Fait<br />avant</th>
-                <th class="c">Vient d'être<br />fait</th>
-                <th class="c">Reste<br />à faire</th>
               </tr>
             </thead>
             <tbody>
               <tr class="theme">
-                <td colspan="5">Produit et stratégie</td>
+                <td>Produit et stratégie</td>
                 <td class="c">2</td>
                 <td class="c">2</td>
                 <td class="c">3</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Étude d&#x27;opportunités business</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">12 pistes comparées ; récit de vie au téléphone retenu</td>
                 <td class="num">dashboard</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>MVP v1 et roadmap technique</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Parcours, offre, architecture, 6 étapes</td>
                 <td class="num">mvp-roadmap v1</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Revue par un conseil de 8 profils</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Intervieweur humain d&#x27;abord, consentement de l&#x27;aîné, offre unique 349 €,
                   test bon cadeau
@@ -796,22 +800,22 @@
                 <td class="num">#21 · ADR 0006</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Nom de marque</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Memori écarté ; Voix de Famille retenu après deux conseils</td>
                 <td class="num">ADR 0007</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Décisions D1–D6</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">
                   Intervieweur, prix, GitHub Pro, relecture CI, approbation prod, mode de
                   fonctionnement
@@ -819,58 +823,59 @@
                 <td class="num">actions.md</td>
                 <td class="num">11–13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Livre d&#x27;exemple et publicités</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Vrai extrait audio ; ≈ 800 € de publicités</td>
                 <td class="num">—</td>
                 <td class="num">23/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Décision continuer / arrêter</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">≥ 15 commandes ≥ 290 €, coût d&#x27;acquisition ≤ 120 €</td>
                 <td class="num">—</td>
                 <td class="num">20/12</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Backend (API)</td>
+                <td>Backend (API)</td>
                 <td class="c">2</td>
-                <td class="c">3</td>
+                <td class="c">4</td>
                 <td class="c">1</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Monolithe NestJS hexagonal</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Modules identité, projets ; frontières vérifiées par le lint</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>API projets et séances</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Accès réservé aux membres (404 sinon)</td>
                 <td class="num">#18</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Connexion par lien magique</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Auth0 retiré, jetons tournants, limites d&#x27;envoi ; 7 failles corrigées en
                   revue
@@ -878,84 +883,96 @@
                 <td class="num">#20 · ADR 0005</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>/api/v1, identifiant de corrélation, pool BD</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Préparer la montée en charge et le suivi des requêtes</td>
                 <td class="num">#26</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Outbox, inbox, JobQueue, worker</b></td>
-                <td class="muted">
-                  Événements fiables (bail, reprise), tâches après commit ; SQS à venir (P11)
-                </td>
-                <td class="num">#30</td>
-                <td class="num">M1 / M2</td>
-                <td><span class="tag t-code">Claude</span></td>
                 <td class="c"></td>
                 <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
+                <td class="muted">Événements fiables (bail, reprise), tâches après commit</td>
+                <td class="num">#30</td>
+                <td class="num">M1 / M2</td>
+                <td><span class="tag t-code">Claude</span></td>
+              </tr>
+              <tr>
+                <td><b>File de tâches durable SQS + file des échecs</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="muted">
+                  Tâches via l&#x27;outbox puis SQS, reprises espacées, alerte sur échec ; service
+                  worker séparé activable
+                </td>
+                <td class="num">#3 (P11)</td>
+                <td class="num">M2</td>
+                <td><span class="tag t-code">Claude</span></td>
               </tr>
               <tr>
                 <td><b>Ports fournisseurs + contrat OpenAPI</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">
                   Téléphonie, transcription, LLM, stockage ; types du web générés
                 </td>
                 <td class="num">P14 · P15</td>
                 <td class="num">M2 · 18/12</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Base de données</td>
+                <td>Base de données</td>
                 <td class="c">2</td>
                 <td class="c">2</td>
                 <td class="c">1</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>PostgreSQL + Prisma 7</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Migrations contrôlées en CI (dérive)</td>
                 <td class="num">#1</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Modèle de données MVP</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">
                   Conteur, projet, séances, enregistrements, transcriptions, chapitres, commande
                 </td>
                 <td class="num">#18 · ADR 0004</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Tables de connexion</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Jetons de connexion et sessions</td>
                 <td class="num">#20</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Remise à plat : comptes, commandes, bons cadeaux</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   UUIDv7, Account, OrderLine, GiftCard, Outbox, Inbox, Audit, contraintes de
                   montants
@@ -963,12 +980,12 @@
                 <td class="num">#27</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Modèle entretiens et récit</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">
                   Tentatives d&#x27;appel, consentements, transcriptions multiples, registre de
                   faits, versions de chapitres
@@ -976,88 +993,90 @@
                 <td class="num">P13</td>
                 <td class="num">M2 · 18/12</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Front web</td>
+                <td>Front web</td>
                 <td class="c">1</td>
                 <td class="c">3</td>
                 <td class="c">1</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Migration CRA → Vite, React + MUI</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Base de l&#x27;application</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Pages de connexion</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Saisie e-mail, page de retour du lien, session</td>
                 <td class="num">#20</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Page de vente, « Offrir », pages légales</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Accueil public, mobile 360 px ; espace connecté sous /espace ; textes à valider
                 </td>
                 <td class="num">#28</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Bon cadeau imprimable</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Formulaire, page de confirmation, bon imprimable (lien secret), envoi programmé
                 </td>
                 <td class="num">#36 · #37</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Application mobile (PWA) complète</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Récap, photos, épreuve, back-office intervieweur et éditeur</td>
                 <td class="num">—</td>
                 <td class="num">2027</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Paiement</td>
+                <td>Paiement</td>
                 <td class="c">1</td>
                 <td class="c">2</td>
                 <td class="c">1</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Port PaymentGateway</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Fournisseur remplaçable (Stripe, Adyen)</td>
                 <td class="num">#18</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Stripe Checkout (commande et bon cadeau en attente)</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Prix côté serveur, places fondateurs verrouillées, limites, idempotence ; webhook
                   de confirmation à venir (P9)
@@ -1065,405 +1084,432 @@
                 <td class="num">#32</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Webhook Stripe, bon cadeau émis, e-mails</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Paiement confirmé une seule fois, e-mails acheteur et destinataire, remboursements
                 </td>
                 <td class="num">#35</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Micro-entreprise et compte Stripe</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">SIRET requis par Stripe</td>
                 <td class="num">—</td>
                 <td class="num">13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Infra et déploiement</td>
+                <td>Infra et déploiement</td>
                 <td class="c">2</td>
-                <td class="c">4</td>
-                <td class="c">1</td>
+                <td class="c">5</td>
+                <td class="c">2</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Infra AWS en code (CDK)</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">ECS, RDS, CloudFront, S3, alarmes</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+              </tr>
+              <tr>
+                <td><b>Dépôt GitHub wynsmic/voixdefamille</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="muted">
+                  Code transféré, ancien dépôt supprimé ; app Claude à installer
+                </td>
+                <td class="num">#1</td>
+                <td class="num">—</td>
+                <td><span class="tag t-code">Claude</span></td>
+              </tr>
+              <tr>
+                <td><b>App Claude GitHub sur le nouveau dépôt</b></td>
                 <td class="c"></td>
                 <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
+                <td class="muted">Relecture automatique des PR (github.com/apps/claude)</td>
+                <td class="num">—</td>
+                <td class="num">13/11</td>
+                <td><span class="tag t-founder">fondateur</span></td>
               </tr>
               <tr>
                 <td><b>Pipelines de déploiement</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Staging auto avec retour arrière, prod avec approbation</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Accès réservé à CloudFront, e-mails SES</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Liste d&#x27;IP CloudFront, envoi limité à l&#x27;expéditeur</td>
                 <td class="num">#20</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Compte AWS + bootstrap</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">MFA, budget, IAM Identity Center</td>
                 <td class="num">sre.md</td>
                 <td class="num">13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>CloudFront unique, ALB privé, en-têtes de sécurité</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Une seule entrée, origine VPC, CSP/HSTS ; WAF à ajouter</td>
                 <td class="num">#29</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Clé KMS, tâches réduites, staging destructible, CloudTrail</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Production réduite ≈ 54 €/mois ; ARM64 reporté</td>
                 <td class="num">#31</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Domaine, certificat, SES</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">
                   Prêt dans l&#x27;infra ; s&#x27;active quand le DNS est sur Route 53
                 </td>
                 <td class="num">#38</td>
                 <td class="num">M1 · 20/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Domaine et messagerie</td>
+                <td>Domaine et messagerie</td>
                 <td class="c"></td>
                 <td class="c">2</td>
                 <td class="c">2</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Domaine voixdefamille.fr</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Acheté via Google Workspace</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Compte michael@voixdefamille.fr</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Créé ; ne reçoit rien encore</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>DNS vers Route 53 + enregistrements mail</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">MX, SPF, DKIM, DMARC Google</td>
                 <td class="num">sre.md</td>
                 <td class="num">13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>SES accès production</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Envoyer les liens à tout le monde</td>
                 <td class="num">—</td>
                 <td class="num">après DNS</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Sécurité et conformité</td>
+                <td>Sécurité et conformité</td>
                 <td class="c">1</td>
                 <td class="c">2</td>
                 <td class="c">3</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Secrets purgés de l&#x27;historique Git</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Clé TLS retirée avant publication</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Revue de sécurité de la connexion</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Rejeu de jetons, multi-onglets, IP falsifiable, journaux</td>
                 <td class="num">#20</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Cookie HttpOnly + protection CSRF</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Jeton de session hors de portée des scripts</td>
                 <td class="num">#33</td>
                 <td class="num">M2 · 18/12</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Journal d&#x27;audit, drapeaux de fonctionnalités</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Qui a lu ou écouté quoi</td>
                 <td class="num">P16</td>
                 <td class="num">M2 · 18/12</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>CGV, confidentialité, AIPD</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Relecture par un juriste (500–800 €)</td>
                 <td class="num">—</td>
                 <td class="num">avant 20/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Contrat de travail</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Exclusivité, propriété intellectuelle</td>
                 <td class="num">—</td>
                 <td class="num">13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Qualité et CI</td>
+                <td>Qualité et CI</td>
                 <td class="c">1</td>
                 <td class="c">2</td>
                 <td class="c">2</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>CI complète</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">
                   Lint, unitaires, intégration Postgres, dérive, e2e, image, CDK
                 </td>
                 <td class="num">#14</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Tests de la connexion</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Unitaires, intégration (rejeu, jetons forgés), web</td>
                 <td class="num">#20</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Cache navigateur et délai maximum en CI</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Évite les blocages de l&#x27;installation</td>
                 <td class="num">#18</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Protection réelle de main</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">GitHub Pro ou garde de fusion</td>
                 <td class="num">D3</td>
                 <td class="num">13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Kit de tests paiement et fournisseurs</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Stripe test, enregistrements, faux</td>
                 <td class="num">—</td>
                 <td class="num">M1</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Organisation et outillage</td>
+                <td>Organisation et outillage</td>
                 <td class="c">2</td>
                 <td class="c">1</td>
                 <td class="c">2</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Outillage Claude Code</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Agents, skills, hooks</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Comptes Claude perso / LeCab séparés</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Selon le dossier ouvert</td>
                 <td class="num">—</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Équipe tech de 5 profils</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
                 <td class="muted">Mode de fonctionnement proposé, planning, ordre des PR</td>
                 <td class="num">#23</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Garde-fous de Claude</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">
                   Passation de session, relecteurs indépendants, détection de secrets
                 </td>
                 <td class="num">D1 devx</td>
                 <td class="num">M0 · 13/11</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>App Claude GitHub + secret</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Relecture automatique en CI</td>
                 <td class="num">—</td>
                 <td class="num">13/11</td>
                 <td><span class="tag t-founder">fondateur</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Téléphonie</td>
+                <td>Téléphonie</td>
                 <td class="c">1</td>
                 <td class="c"></td>
                 <td class="c">1</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Prototype WebRTC retiré</b></td>
+                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="c"></td>
                 <td class="muted">Remplacé par un pont téléphonique</td>
                 <td class="num">#17</td>
                 <td class="num">—</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"><span class="ck P" aria-label="oui">✓</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
               </tr>
               <tr>
                 <td><b>Opérateur SIP + LiveKit Cloud UE</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Appels placés par un humain, double enregistrement</td>
                 <td class="num">—</td>
                 <td class="num">Étape 2 · 12/2</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Pipeline IA</td>
+                <td>Pipeline IA</td>
                 <td class="c"></td>
                 <td class="c"></td>
                 <td class="c">1</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Transcription, registre de faits, récaps</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Comparaison de moteurs, rédaction citée, évaluations</td>
                 <td class="num">—</td>
                 <td class="num">Étape 3 · 26/3</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr class="theme">
-                <td colspan="5">Livre</td>
+                <td>Livre</td>
                 <td class="c"></td>
                 <td class="c"></td>
                 <td class="c">2</td>
+                <td colspan="4"></td>
               </tr>
               <tr>
                 <td><b>Photos, édition, épreuve, impression</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Typst, QR permanents, 10 livres livrés</td>
                 <td class="num">—</td>
                 <td class="num">Étape 4 · 30/4</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
               <tr>
                 <td><b>Intervieweur IA</b></td>
+                <td class="c"></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
                 <td class="muted">Après ~30 livres menés par des humains</td>
                 <td class="num">—</td>
                 <td class="num">Étape 6 · sept. 2027</td>
                 <td><span class="tag t-code">Claude</span></td>
-                <td class="c"></td>
-                <td class="c"></td>
-                <td class="c"><span class="ck R" aria-label="oui">✓</span></td>
               </tr>
             </tbody>
           </table>
