@@ -1,6 +1,6 @@
 import { Inject, Module, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InProcessEventBus } from '../../shared/messaging/in-process-event-bus';
-import { InProcessJobQueue } from '../../shared/messaging/in-process-job-queue';
+import { JobRegistry } from '../../shared/messaging/job-registry';
 import { IdentityModule } from '../identity/identity.module';
 import { PaymentWebhookController } from './adapters/http/payment-webhook.controller';
 import {
@@ -50,7 +50,7 @@ export class CommerceModule implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly bus: InProcessEventBus,
     private readonly orderPaidMails: OrderPaidMailsHandler,
-    private readonly jobs: InProcessJobQueue,
+    private readonly jobs: JobRegistry,
     private readonly buyerConfirmation: BuyerConfirmationJob,
     private readonly giftRecipient: GiftRecipientJob,
     private readonly scheduler: GiftCardScheduler,

@@ -12,6 +12,9 @@ const prod = {
   STRIPE_SECRET_KEY: 'sk_test_x',
   STRIPE_WEBHOOK_SECRET: 'whsec_x',
   WEB_APP_URL: 'https://app.memori.test',
+  JOB_QUEUE_DRIVER: 'sqs',
+  JOBS_QUEUE_URL: 'https://sqs.eu-west-3.amazonaws.com/1/jobs',
+  JOBS_DLQ_URL: 'https://sqs.eu-west-3.amazonaws.com/1/jobs-dlq',
 };
 
 describe('validateEnv', () => {
@@ -76,8 +79,17 @@ describe('validateEnv', () => {
       NODE_ENV: 'staging',
       AUTH_JWT_SECRET: 'x'.repeat(32),
       MAIL_TRANSPORT: 'disabled',
+      JOB_QUEUE_DRIVER: 'sqs',
+      JOBS_QUEUE_URL: prod.JOBS_QUEUE_URL,
+      JOBS_DLQ_URL: prod.JOBS_DLQ_URL,
       AUTH_MOCK_PUBLIC_KEY_PATH: '/k.pub',
     });
     expect(env.AUTH_TEST_PUBLIC_KEY).toBe('/k.pub');
+  });
+
+  it('requires durable jobs (sqs with both queue URLs) in deployed environments', () => {
+    expect(() => validateEnv({ ...prod, JOB_QUEUE_DRIVER: 'memory' })).toThrow(/JOB_QUEUE_DRIVER/);
+    expect(() => validateEnv({ ...prod, JOBS_DLQ_URL: undefined })).toThrow(/JOBS_DLQ_URL/);
+    expect(validateEnv(base).JOB_QUEUE_DRIVER).toBe('memory');
   });
 });
