@@ -242,7 +242,11 @@ describe('AppStack', () => {
         Match.objectLike({
           Name: 'worker',
           Command: ['node', 'dist/main-worker.js'],
-          Environment: Match.arrayWith([{ Name: 'APP_ROLE', Value: 'worker' }]),
+          StopTimeout: 120,
+          Environment: Match.arrayWith([
+            { Name: 'APP_ROLE', Value: 'worker' },
+            { Name: 'WEB_APP_URL', Value: Match.anyValue() },
+          ]),
         }),
       ],
     });

@@ -210,12 +210,19 @@ export class AppStack extends Stack {
         ? { AUTH_TEST_PUBLIC_KEY: ecs.Secret.fromSecretsManager(testIssuerKey) }
         : {}),
     };
-    /** What every app task (API, worker) may do besides reading its secrets. */
-    const grantAppAccess = (task: ecs.TaskDefinition, service: ecs.FargateService) => {
+    /** What an app task (API, worker) may do besides reading its secrets. */
+    const grantAppAccess = (
+      task: ecs.TaskDefinition,
+      service: ecs.FargateService,
+      runsJobs: boolean,
+    ) => {
       db.connections.allowDefaultPortFrom(service, 'App tasks to PostgreSQL');
+      // Every task enqueues (outbox relay); only tasks running jobs consume and dead-letter.
       jobsQueue.grantSendMessages(task.taskRole);
-      jobsQueue.grantConsumeMessages(task.taskRole);
-      jobsDlq.grantSendMessages(task.taskRole);
+      if (runsJobs) {
+        jobsQueue.grantConsumeMessages(task.taskRole);
+        jobsDlq.grantSendMessages(task.taskRole);
+      }
       if (sendsEmail) {
         task.taskRole.addToPrincipalPolicy(
           new iam.PolicyStatement({
@@ -260,21 +267,28 @@ export class AppStack extends Stack {
       interval: Duration.seconds(15),
     });
     api.targetGroup.setAttribute('deregistration_delay.timeout_seconds', '15');
-    grantAppAccess(api.taskDefinition, api.service);
+    grantAppAccess(api.taskDefinition, api.service, !config.worker);
+    // Time for running jobs to finish on deploys and scale-in (ECS default: 30 s).
+    (api.taskDefinition.node.defaultChild as ecs.CfnTaskDefinition).addPropertyOverride(
+      'ContainerDefinitions.0.StopTimeout',
+      120,
+    );
 
     // Background work in its own service once traffic justifies it (config.worker).
     let worker: ecs.FargateService | undefined;
+    let workerContainer: ecs.ContainerDefinition | undefined;
     if (config.worker) {
       const workerTask = new ecs.FargateTaskDefinition(this, 'WorkerTask', {
         cpu: config.task.cpu,
         memoryLimitMiB: config.task.memoryMiB,
       });
-      workerTask.addContainer('worker', {
+      workerContainer = workerTask.addContainer('worker', {
         image,
         command: ['node', 'dist/main-worker.js'],
         environment: { ...appEnvironment, APP_ROLE: 'worker' },
         secrets: appSecrets,
         logging: ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: 'worker' }),
+        stopTimeout: Duration.seconds(120),
       });
       worker = new ecs.FargateService(this, 'Worker', {
         cluster,
@@ -286,7 +300,7 @@ export class AppStack extends Stack {
         minHealthyPercent: 100,
         maxHealthyPercent: 200,
       });
-      grantAppAccess(workerTask, worker);
+      grantAppAccess(workerTask, worker, true);
     }
 
     // The ALB is internal, in subnets without internet route: CloudFront reaches it through the
@@ -395,6 +409,8 @@ export class AppStack extends Stack {
     }
     api.taskDefinition.defaultContainer!.addEnvironment('CORS_ORIGINS', webUrl);
     api.taskDefinition.defaultContainer!.addEnvironment('WEB_APP_URL', webUrl);
+    // Jobs build links (gift card print page) too.
+    workerContainer?.addEnvironment('WEB_APP_URL', webUrl);
 
     this.addMonitoring(config, api, db, logGroup, { jobsQueue, jobsDlq, worker }, props.alertEmail);
 

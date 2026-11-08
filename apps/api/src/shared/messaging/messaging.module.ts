@@ -65,9 +65,12 @@ export class MessagingModule implements OnModuleInit, OnApplicationBootstrap, On
     private readonly consumer: SqsJobConsumer,
   ) {}
 
-  /** Wherever the relay runs, it hands queued jobs to SQS. */
+  /**
+   * Wherever the relay runs, it hands queued jobs to SQS. Always subscribed: after a switch back to
+   * the memory driver, unsent jobs fail (and wait) instead of being marked published and lost.
+   */
   onModuleInit() {
-    if (this.env.JOB_QUEUE_DRIVER === 'sqs') this.bus.subscribe(this.dispatcher);
+    this.bus.subscribe(this.dispatcher);
   }
 
   /** Background work runs in workers, and in the API when one process does everything (APP_ROLE=all). */

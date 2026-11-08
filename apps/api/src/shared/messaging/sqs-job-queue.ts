@@ -104,6 +104,7 @@ export class SqsJobDispatcher implements EventHandler<DomainEvent<string, JobReq
   ) {}
 
   async handle(event: DomainEvent<string, JobRequest>): Promise<void> {
+    if (!this.env.JOBS_QUEUE_URL) throw new Error('Queued job but no JOBS_QUEUE_URL configured');
     const { name, payload, idempotencyKey, delaySeconds = 0, correlationId } = event.payload;
     // The delay counts from the enqueue, not from the relay's pickup.
     const elapsed = Math.floor((Date.now() - event.occurredAt.getTime()) / 1000);
@@ -180,7 +181,7 @@ export class SqsJobConsumer {
       } catch (err) {
         if (this.stopped) break;
         this.logger.error(`Job queue poll failed: ${(err as Error).message}`);
-        await sleep(5_000);
+        await sleep(5_000, this.abort?.signal);
       }
     }
   }
@@ -265,6 +266,15 @@ function parseMessage(body: string | undefined): JobMessage | undefined {
   }
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((r) => setTimeout(r, ms));
+/** Resolves early when the consumer stops. */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener('abort', done, { once: true });
+    function done() {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    }
+  });
 }

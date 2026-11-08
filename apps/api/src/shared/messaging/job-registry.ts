@@ -4,6 +4,11 @@ import { UnitOfWork } from '../persistence/unit-of-work';
 import { INBOX, type Inbox, type JobContext, type JobHandler, type JobName } from './messaging';
 
 export const DEFAULT_MAX_ATTEMPTS = 3;
+/**
+ * Below the SQS redrive limit (maxReceiveCount 10 in infra): the app dead-letters a job itself,
+ * with its error, before SQS would move it silently.
+ */
+export const MAX_JOB_ATTEMPTS = 8;
 
 /**
  * Job handlers of this process, shared by both queue adapters (in-process and SQS).
@@ -19,6 +24,8 @@ export class JobRegistry {
   ) {}
 
   register<N extends JobName>(handler: JobHandler<N>): void {
+    if ((handler.maxAttempts ?? DEFAULT_MAX_ATTEMPTS) > MAX_JOB_ATTEMPTS)
+      throw new Error(`Job ${handler.name}: maxAttempts above ${MAX_JOB_ATTEMPTS}`);
     this.handlers.set(handler.name, handler);
   }
 
