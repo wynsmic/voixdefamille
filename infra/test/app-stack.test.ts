@@ -5,13 +5,17 @@ import { EdgeCertStack } from '../lib/edge-cert-stack';
 import { ENVS } from '../lib/config';
 import { SharedStack } from '../lib/shared-stack';
 
-function synth(envName: 'staging' | 'prod', mailFrom?: string) {
+function synth(
+  envName: 'staging' | 'prod',
+  mailFrom?: string,
+  overrides: Partial<(typeof ENVS)['prod']> = {},
+) {
   const app = new App();
   const env = { account: '123456789012', region: 'eu-west-3' };
   const shared = new SharedStack(app, 'Shared', { env, githubRepo: 'org/repo' });
   const stack = new AppStack(app, `App-${envName}`, {
     env,
-    config: ENVS[envName],
+    config: { ...ENVS[envName], ...overrides },
     repository: shared.repository,
     imageTag: 'abc123',
     mailFrom,
@@ -197,8 +201,63 @@ describe('AppStack', () => {
     });
   });
 
-  it('alarms on 5xx, latency, unhealthy hosts, error logs and the database', () => {
-    synth('prod').app.resourceCountIs('AWS::CloudWatch::Alarm', 6);
+  it('alarms on 5xx, latency, unhealthy hosts, error logs, memory, jobs and the database', () => {
+    const t = synth('prod').app;
+    t.resourceCountIs('AWS::CloudWatch::Alarm', 9);
+    t.hasResourceProperties('AWS::CloudWatch::Alarm', {
+      AlarmName: 'memori-prod-jobs-dead-letters',
+      MetricName: 'ApproximateNumberOfMessagesVisible',
+      Threshold: 1,
+    });
+  });
+
+  it('runs jobs on an encrypted SQS queue with a dead-letter queue, in the API task by default', () => {
+    const t = synth('prod').app;
+    t.resourceCountIs('AWS::SQS::Queue', 2);
+    t.hasResourceProperties('AWS::SQS::Queue', {
+      SqsManagedSseEnabled: true,
+      VisibilityTimeout: 300,
+      RedrivePolicy: Match.objectLike({ maxReceiveCount: 10 }),
+    });
+    t.resourceCountIs('AWS::ECS::Service', 1);
+    t.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: Match.arrayWith([
+        Match.objectLike({
+          Environment: Match.arrayWith([
+            // arrayWith keeps the definition order.
+            { Name: 'NODE_OPTIONS', Value: '--max-old-space-size=384' },
+            { Name: 'JOB_QUEUE_DRIVER', Value: 'sqs' },
+            { Name: 'APP_ROLE', Value: 'all' },
+          ]),
+        }),
+      ]),
+    });
+  });
+
+  it('moves background work to a worker service when configured', () => {
+    const t = synth('prod', undefined, { worker: true }).app;
+    t.resourceCountIs('AWS::ECS::Service', 2);
+    t.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: [
+        Match.objectLike({
+          Name: 'worker',
+          Command: ['node', 'dist/main-worker.js'],
+          StopTimeout: 120,
+          Environment: Match.arrayWith([
+            { Name: 'APP_ROLE', Value: 'worker' },
+            { Name: 'WEB_APP_URL', Value: Match.anyValue() },
+          ]),
+        }),
+      ],
+    });
+    t.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: [
+        Match.objectLike({
+          Name: 'api',
+          Environment: Match.arrayWith([{ Name: 'APP_ROLE', Value: 'api' }]),
+        }),
+      ],
+    });
   });
 
   it('lets only GitHub environments of the repo assume the deploy role', () => {

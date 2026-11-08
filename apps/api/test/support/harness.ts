@@ -6,6 +6,7 @@ import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/bootstrap';
 import { validateEnv } from '../../src/config/env';
 import { PrismaService } from '../../src/prisma/prisma.service';
+import { SQS_CLIENT } from '../../src/shared/messaging/sqs-job-queue';
 import { TEST_DB_URL } from './global-setup';
 import type { LogMailer } from '../../src/modules/identity/adapters/mail/log.mailer';
 import { MAILER, type MailMessage } from '../../src/modules/identity/domain/sign-in';
@@ -26,7 +27,14 @@ export interface Harness {
   close: () => Promise<void>;
 }
 
-export async function createHarness(): Promise<Harness> {
+export interface HarnessOptions {
+  /** Extra environment variables (e.g. the SQS job queue driver). */
+  env?: Record<string, string>;
+  /** Replaces the AWS SQS client (tests/support/fake-sqs). */
+  sqs?: unknown;
+}
+
+export async function createHarness(options: HarnessOptions = {}): Promise<Harness> {
   const env = validateEnv({
     NODE_ENV: 'test',
     LOG_LEVEL: 'error',
@@ -41,13 +49,14 @@ export async function createHarness(): Promise<Harness> {
     PAYMENT_PROVIDER: 'fake',
     AUTH_TEST_PUBLIC_KEY: process.env.TEST_JWT_PUBLIC_KEY,
     AUTH_TEST_ISSUER: ISSUER,
+    ...options.env,
   });
   // Prisma reads the URL from the environment.
   process.env.POSTGRES_URL = TEST_DB_URL;
 
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule.forRoot(env)],
-  }).compile();
+  const builder = Test.createTestingModule({ imports: [AppModule.forRoot(env)] });
+  if (options.sqs) builder.overrideProvider(SQS_CLIENT).useValue(options.sqs);
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication({ rawBody: true });
   configureApp(app);
   await app.init();

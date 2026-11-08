@@ -26,6 +26,7 @@ import * as rds from 'aws-cdk-lib/aws-rds';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as secrets from 'aws-cdk-lib/aws-secretsmanager';
 import * as sns from 'aws-cdk-lib/aws-sns';
+import * as sqs from 'aws-cdk-lib/aws-sqs';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import { Construct } from 'constructs';
 import type { EnvConfig } from './config';
@@ -162,6 +163,79 @@ export class AppStack extends Stack {
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
     });
 
+    // Durable background jobs (ADR 0006). The app moves a job to the dead-letter queue after its
+    // last attempt; the redrive policy only catches crash loops. Jobs finish within the visibility
+    // timeout.
+    const jobsDlq = new sqs.Queue(this, 'JobsDlq', {
+      encryption: sqs.QueueEncryption.SQS_MANAGED,
+      enforceSSL: true,
+      retentionPeriod: Duration.days(14),
+    });
+    const jobsQueue = new sqs.Queue(this, 'Jobs', {
+      encryption: sqs.QueueEncryption.SQS_MANAGED,
+      enforceSSL: true,
+      visibilityTimeout: Duration.minutes(5),
+      retentionPeriod: Duration.days(4),
+      deadLetterQueue: { queue: jobsDlq, maxReceiveCount: 10 },
+    });
+
+    const image = ecs.ContainerImage.fromEcrRepository(props.repository, props.imageTag);
+    const appEnvironment: Record<string, string> = {
+      NODE_ENV: config.name === 'prod' ? 'production' : 'staging',
+      // Heap below the task memory, so Node collects garbage before the task is killed.
+      NODE_OPTIONS: `--max-old-space-size=${Math.floor(config.task.memoryMiB * 0.75)}`,
+      SERVER_PORT: '3002',
+      LOG_LEVEL: 'info',
+      APP_VERSION: props.imageTag,
+      AUTH_AUDIENCE: 'memori',
+      MAIL_TRANSPORT: sendsEmail ? 'ses' : 'disabled',
+      MAIL_FROM: `Voix de Famille <${mailFrom}>`,
+      PAYMENT_PROVIDER: paymentProvider,
+      CHECKOUT_ENABLED: String(checkoutOpen),
+      STRIPE_REQUIRE_TERMS: String(config.name === 'prod'),
+      JOB_QUEUE_DRIVER: 'sqs',
+      JOBS_QUEUE_URL: jobsQueue.queueUrl,
+      JOBS_DLQ_URL: jobsDlq.queueUrl,
+      DB_HOST: db.dbInstanceEndpointAddress,
+      DB_PORT: db.dbInstanceEndpointPort,
+      DB_NAME: 'memori',
+    };
+    const appSecrets: Record<string, ecs.Secret> = {
+      DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
+      DB_PASSWORD: ecs.Secret.fromSecretsManager(db.secret!, 'password'),
+      AUTH_JWT_SECRET: ecs.Secret.fromSecretsManager(sessionKey),
+      STRIPE_SECRET_KEY: ecs.Secret.fromSecretsManager(stripeKeys, 'secretKey'),
+      STRIPE_WEBHOOK_SECRET: ecs.Secret.fromSecretsManager(stripeKeys, 'webhookSecret'),
+      ...(testIssuerKey
+        ? { AUTH_TEST_PUBLIC_KEY: ecs.Secret.fromSecretsManager(testIssuerKey) }
+        : {}),
+    };
+    /** What an app task (API, worker) may do besides reading its secrets. */
+    const grantAppAccess = (
+      task: ecs.TaskDefinition,
+      service: ecs.FargateService,
+      runsJobs: boolean,
+    ) => {
+      db.connections.allowDefaultPortFrom(service, 'App tasks to PostgreSQL');
+      // Every task enqueues (outbox relay); only tasks running jobs consume and dead-letter.
+      jobsQueue.grantSendMessages(task.taskRole);
+      if (runsJobs) {
+        jobsQueue.grantConsumeMessages(task.taskRole);
+        jobsDlq.grantSendMessages(task.taskRole);
+      }
+      if (sendsEmail) {
+        task.taskRole.addToPrincipalPolicy(
+          new iam.PolicyStatement({
+            actions: ['ses:SendEmail'],
+            // Only through the sender's verified identity (domain or address).
+            resources: [mailFrom, mailFrom.split('@')[1]].map((identity) =>
+              this.formatArn({ service: 'ses', resource: 'identity', resourceName: identity }),
+            ),
+          }),
+        );
+      }
+    };
+
     const api = new ecsPatterns.ApplicationLoadBalancedFargateService(this, 'Api', {
       cluster,
       loadBalancer: alb,
@@ -178,35 +252,13 @@ export class AppStack extends Stack {
       maxHealthyPercent: 200,
       healthCheckGracePeriod: Duration.seconds(60),
       taskImageOptions: {
-        image: ecs.ContainerImage.fromEcrRepository(props.repository, props.imageTag),
+        image,
         containerName: 'api',
         containerPort: 3002,
         logDriver: ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: 'api' }),
-        environment: {
-          NODE_ENV: config.name === 'prod' ? 'production' : 'staging',
-          SERVER_PORT: '3002',
-          LOG_LEVEL: 'info',
-          APP_VERSION: props.imageTag,
-          AUTH_AUDIENCE: 'memori',
-          MAIL_TRANSPORT: sendsEmail ? 'ses' : 'disabled',
-          MAIL_FROM: `Voix de Famille <${mailFrom}>`,
-          PAYMENT_PROVIDER: paymentProvider,
-          CHECKOUT_ENABLED: String(checkoutOpen),
-          STRIPE_REQUIRE_TERMS: String(config.name === 'prod'),
-          DB_HOST: db.dbInstanceEndpointAddress,
-          DB_PORT: db.dbInstanceEndpointPort,
-          DB_NAME: 'memori',
-        },
-        secrets: {
-          DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
-          DB_PASSWORD: ecs.Secret.fromSecretsManager(db.secret!, 'password'),
-          AUTH_JWT_SECRET: ecs.Secret.fromSecretsManager(sessionKey),
-          STRIPE_SECRET_KEY: ecs.Secret.fromSecretsManager(stripeKeys, 'secretKey'),
-          STRIPE_WEBHOOK_SECRET: ecs.Secret.fromSecretsManager(stripeKeys, 'webhookSecret'),
-          ...(testIssuerKey
-            ? { AUTH_TEST_PUBLIC_KEY: ecs.Secret.fromSecretsManager(testIssuerKey) }
-            : {}),
-        },
+        // Without a separate worker service, the API task also runs the background work.
+        environment: { ...appEnvironment, APP_ROLE: config.worker ? 'api' : 'all' },
+        secrets: appSecrets,
       },
     });
     api.targetGroup.configureHealthCheck({
@@ -215,17 +267,40 @@ export class AppStack extends Stack {
       interval: Duration.seconds(15),
     });
     api.targetGroup.setAttribute('deregistration_delay.timeout_seconds', '15');
-    db.connections.allowDefaultPortFrom(api.service, 'API tasks to PostgreSQL');
-    if (sendsEmail) {
-      api.taskDefinition.taskRole.addToPrincipalPolicy(
-        new iam.PolicyStatement({
-          actions: ['ses:SendEmail'],
-          // Only through the sender's verified identity (domain or address).
-          resources: [mailFrom, mailFrom.split('@')[1]].map((identity) =>
-            this.formatArn({ service: 'ses', resource: 'identity', resourceName: identity }),
-          ),
-        }),
-      );
+    grantAppAccess(api.taskDefinition, api.service, !config.worker);
+    // Time for running jobs to finish on deploys and scale-in (ECS default: 30 s).
+    (api.taskDefinition.node.defaultChild as ecs.CfnTaskDefinition).addPropertyOverride(
+      'ContainerDefinitions.0.StopTimeout',
+      120,
+    );
+
+    // Background work in its own service once traffic justifies it (config.worker).
+    let worker: ecs.FargateService | undefined;
+    let workerContainer: ecs.ContainerDefinition | undefined;
+    if (config.worker) {
+      const workerTask = new ecs.FargateTaskDefinition(this, 'WorkerTask', {
+        cpu: config.task.cpu,
+        memoryLimitMiB: config.task.memoryMiB,
+      });
+      workerContainer = workerTask.addContainer('worker', {
+        image,
+        command: ['node', 'dist/main-worker.js'],
+        environment: { ...appEnvironment, APP_ROLE: 'worker' },
+        secrets: appSecrets,
+        logging: ecs.LogDrivers.awsLogs({ logGroup, streamPrefix: 'worker' }),
+        stopTimeout: Duration.seconds(120),
+      });
+      worker = new ecs.FargateService(this, 'Worker', {
+        cluster,
+        taskDefinition: workerTask,
+        desiredCount: 1,
+        assignPublicIp: true,
+        vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+        circuitBreaker: { enable: true, rollback: true },
+        minHealthyPercent: 100,
+        maxHealthyPercent: 200,
+      });
+      grantAppAccess(workerTask, worker, true);
     }
 
     // The ALB is internal, in subnets without internet route: CloudFront reaches it through the
@@ -334,8 +409,10 @@ export class AppStack extends Stack {
     }
     api.taskDefinition.defaultContainer!.addEnvironment('CORS_ORIGINS', webUrl);
     api.taskDefinition.defaultContainer!.addEnvironment('WEB_APP_URL', webUrl);
+    // Jobs build links (gift card print page) too.
+    workerContainer?.addEnvironment('WEB_APP_URL', webUrl);
 
-    this.addMonitoring(config, api, db, logGroup, props.alertEmail);
+    this.addMonitoring(config, api, db, logGroup, { jobsQueue, jobsDlq, worker }, props.alertEmail);
 
     // Same origin as the web app (single distribution).
     new CfnOutput(this, 'ApiUrl', { value: webUrl });
@@ -363,6 +440,7 @@ export class AppStack extends Stack {
     api: ecsPatterns.ApplicationLoadBalancedFargateService,
     db: rds.DatabaseInstance,
     logGroup: logs.LogGroup,
+    jobs: { jobsQueue: sqs.Queue; jobsDlq: sqs.Queue; worker?: ecs.FargateService },
     alertEmail?: string,
   ) {
     const topic = new sns.Topic(this, 'Alarms', { topicName: `memori-${config.name}-alarms` });
@@ -414,6 +492,46 @@ export class AppStack extends Stack {
           evaluationPeriods: 1,
           treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
         }),
+      api.service
+        .metricMemoryUtilization({ period: Duration.minutes(5) })
+        .createAlarm(this, 'ApiMemory', {
+          alarmName: `memori-${config.name}-api-memory`,
+          threshold: 85,
+          evaluationPeriods: 3,
+        }),
+      // Any job in the dead-letter queue needs a human (failed after its last attempt).
+      jobs.jobsDlq
+        .metricApproximateNumberOfMessagesVisible({
+          period: Duration.minutes(5),
+          statistic: 'Maximum',
+        })
+        .createAlarm(this, 'JobsDeadLetters', {
+          alarmName: `memori-${config.name}-jobs-dead-letters`,
+          threshold: 1,
+          comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+          evaluationPeriods: 1,
+          treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        }),
+      // Jobs waiting: no consumer running, or consumers falling behind.
+      jobs.jobsQueue
+        .metricApproximateAgeOfOldestMessage({ period: Duration.minutes(5), statistic: 'Maximum' })
+        .createAlarm(this, 'JobsBacklog', {
+          alarmName: `memori-${config.name}-jobs-backlog`,
+          threshold: 30 * 60,
+          evaluationPeriods: 2,
+          treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        }),
+      ...(jobs.worker
+        ? [
+            jobs.worker
+              .metricMemoryUtilization({ period: Duration.minutes(5) })
+              .createAlarm(this, 'WorkerMemory', {
+                alarmName: `memori-${config.name}-worker-memory`,
+                threshold: 85,
+                evaluationPeriods: 3,
+              }),
+          ]
+        : []),
       db.metricCPUUtilization({ period: Duration.minutes(5) }).createAlarm(this, 'DbCpu', {
         alarmName: `memori-${config.name}-db-cpu`,
         threshold: 80,
@@ -452,6 +570,11 @@ export class AppStack extends Stack {
           new cloudwatch.GraphWidget({
             title: 'API CPU / memory',
             left: [api.service.metricCpuUtilization(), api.service.metricMemoryUtilization()],
+          }),
+          new cloudwatch.GraphWidget({
+            title: 'Jobs: waiting / dead letters',
+            left: [jobs.jobsQueue.metricApproximateNumberOfMessagesVisible()],
+            right: [jobs.jobsDlq.metricApproximateNumberOfMessagesVisible()],
           }),
           new cloudwatch.GraphWidget({
             title: 'DB CPU / connections',

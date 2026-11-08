@@ -12,6 +12,10 @@ export const envSchema = z
     /** api: HTTP only · worker: background work only · all: both (local dev, single-task MVP). */
     APP_ROLE: z.enum(['api', 'worker', 'all']).default('all'),
     OUTBOX_RELAY_INTERVAL_MS: z.coerce.number().int().min(100).default(1_000),
+    /** memory: jobs in this process, lost on restart (local dev, tests) · sqs: durable (deployed). */
+    JOB_QUEUE_DRIVER: z.enum(['memory', 'sqs']).default('memory'),
+    JOBS_QUEUE_URL: z.string().url().optional(),
+    JOBS_DLQ_URL: z.string().url().optional(),
     POSTGRES_URL: z.string().url(),
     /** pg pool: size per process and how long a request may wait for a connection or run a statement. */
     DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
@@ -78,6 +82,23 @@ export const envSchema = z
         code: z.ZodIssueCode.custom,
         path: ['MAIL_TRANSPORT'],
         message: 'The log transport prints live sign-in links: local dev and tests only',
+      });
+    }
+    if (env.JOB_QUEUE_DRIVER === 'sqs') {
+      for (const key of ['JOBS_QUEUE_URL', 'JOBS_DLQ_URL'] as const) {
+        if (!env[key]) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: 'Required when JOB_QUEUE_DRIVER=sqs',
+          });
+        }
+      }
+    } else if (deployed) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['JOB_QUEUE_DRIVER'],
+        message: 'Deployed environments need durable jobs (sqs)',
       });
     }
     if (env.PAYMENT_PROVIDER === 'stripe') {

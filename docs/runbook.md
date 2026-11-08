@@ -127,3 +127,12 @@ staging has been verified with a copy.
 - Deploys, rollbacks, monitoring, incidents: `.claude/skills/{deploy,monitor,incident}`.
 - Dashboards: CloudWatch `memori-staging`, `memori-prod`. Alarms → SNS → `ALERT_EMAIL`, plus the
   `Ops watch` workflow opening `incident` issues.
+- Background jobs (e-mails today, call pipeline later) run from the SQS queue `…-Jobs…`. Alarm
+  `memori-<env>-jobs-dead-letters`: a job failed after its last attempt. The message in the
+  dead-letter queue carries the error in its `error` attribute. Fix the cause, then use **Start DLQ
+  redrive** on the dead-letter queue (SQS console) to run it again; jobs are idempotent. Alarm
+  `…-jobs-backlog`: nothing is consuming (task down) or consumers are behind — set
+  `worker: true` in `infra/lib/config.ts` to run a separate worker service. An SQS outage longer
+  than ~15 min parks queued jobs in the outbox (relay gives up after 10 attempts, error-log
+  alarm): once SQS is back, `UPDATE "OutboxEvent" SET attempts = 0, "nextAttemptAt" = now()
+WHERE "publishedAt" IS NULL AND type = 'messaging.job.requested';`

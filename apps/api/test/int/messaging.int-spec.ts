@@ -1,5 +1,6 @@
 import { InProcessEventBus } from '../../src/shared/messaging/in-process-event-bus';
 import { InProcessJobQueue } from '../../src/shared/messaging/in-process-job-queue';
+import { JobRegistry } from '../../src/shared/messaging/job-registry';
 import {
   INBOX,
   OUTBOX,
@@ -26,6 +27,7 @@ describe('Messaging seams (integration)', () => {
   let relay: OutboxRelay;
   let bus: InProcessEventBus;
   let jobs: InProcessJobQueue;
+  let registry: JobRegistry;
   const seen: DomainEvent[] = [];
   let failNext = 0;
 
@@ -37,6 +39,7 @@ describe('Messaging seams (integration)', () => {
     relay = h.app.get(OutboxRelay);
     bus = h.app.get(InProcessEventBus);
     jobs = h.app.get(InProcessJobQueue);
+    registry = h.app.get(JobRegistry);
     bus.subscribe({
       consumer: 'test.recorder',
       eventTypes: ['test.happened'],
@@ -127,7 +130,7 @@ describe('Messaging seams (integration)', () => {
   it('jobs: idempotent per key and retried on failure', async () => {
     const handled: number[] = [];
     let failures = 1;
-    jobs.register({
+    registry.register({
       name: 'test.count',
       handle: async ({ n }) => {
         if (failures-- > 0) throw new Error('transient');
@@ -143,7 +146,7 @@ describe('Messaging seams (integration)', () => {
 
   it('jobs enqueued in a transaction start after commit, never after a rollback', async () => {
     const handled: number[] = [];
-    jobs.register({ name: 'test.count', handle: async ({ n }) => void handled.push(n) });
+    registry.register({ name: 'test.count', handle: async ({ n }) => void handled.push(n) });
     await expect(
       uow.run(async () => {
         await jobs.enqueue('test.count', { n: 1 }, { idempotencyKey: 'rolled-back' });
