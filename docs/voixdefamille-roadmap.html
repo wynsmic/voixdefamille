@@ -744,7 +744,7 @@
         <span class="eyebrow">Avancement par thème</span>
         <h2>Fait, vient d'être fait, reste à faire</h2>
         <p class="muted">
-          15 fait précédemment (jusqu'au 6/11) · 24 vient d'être fait (7–8/11) · 22 reste à faire
+          15 fait précédemment (jusqu'au 6/11) · 25 vient d'être fait (7–8/11) · 22 reste à faire
         </p>
         <div class="scroll">
           <table class="status">
@@ -847,7 +847,7 @@
               <tr class="theme">
                 <td>Backend (API)</td>
                 <td class="c">2</td>
-                <td class="c">3</td>
+                <td class="c">4</td>
                 <td class="c">1</td>
                 <td colspan="4"></td>
               </tr>
@@ -899,11 +899,22 @@
                 <td class="c"></td>
                 <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
                 <td class="c"></td>
-                <td class="muted">
-                  Événements fiables (bail, reprise), tâches après commit ; SQS à venir (P11)
-                </td>
+                <td class="muted">Événements fiables (bail, reprise), tâches après commit</td>
                 <td class="num">#30</td>
                 <td class="num">M1 / M2</td>
+                <td><span class="tag t-code">Claude</span></td>
+              </tr>
+              <tr>
+                <td><b>File de tâches durable SQS + file des échecs</b></td>
+                <td class="c"></td>
+                <td class="c"><span class="ck N" aria-label="oui">✓</span></td>
+                <td class="c"></td>
+                <td class="muted">
+                  Tâches via l&#x27;outbox puis SQS, reprises espacées, alerte sur échec ; service
+                  worker séparé activable
+                </td>
+                <td class="num">#3 (P11)</td>
+                <td class="num">M2</td>
                 <td><span class="tag t-code">Claude</span></td>
               </tr>
               <tr>
