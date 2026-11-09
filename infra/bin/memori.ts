@@ -6,9 +6,9 @@ import { ENVS, type EnvName } from '../lib/config';
 import { SharedStack } from '../lib/shared-stack';
 
 /**
- * cdk deploy MemoriShared                                    (once, by an operator)
- * cdk deploy MemoriStaging -c imageTag=<sha>                 (CI)
- * cdk deploy MemoriProd    -c imageTag=<sha>                 (CI, after manual approval)
+ * cdk deploy VdfShared                                    (once, by an operator)
+ * cdk deploy VdfStaging -c imageTag=<sha>                 (CI)
+ * cdk deploy VdfProd    -c imageTag=<sha>                 (CI, after manual approval)
  */
 const app = new App();
 const ctx = (key: string) => app.node.tryGetContext(key) as string | undefined;
@@ -24,13 +24,13 @@ const domainNames: Record<EnvName, string[]> = {
   staging: [`staging.${domain}`],
 };
 
-const shared = new SharedStack(app, 'MemoriShared', {
+const shared = new SharedStack(app, 'VdfShared', {
   env,
   githubRepo: ctx('githubRepo') ?? 'wynsmic/memory',
   mailDomain: domain ? { zoneName: domain, hostedZoneId } : undefined,
 });
 
-const stackIds: Record<EnvName, string> = { staging: 'MemoriStaging', prod: 'MemoriProd' };
+const stackIds: Record<EnvName, string> = { staging: 'VdfStaging', prod: 'VdfProd' };
 for (const name of Object.keys(ENVS) as EnvName[]) {
   const cert = domain
     ? new EdgeCertStack(app, `${stackIds[name]}Cert`, {

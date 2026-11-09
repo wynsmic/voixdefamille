@@ -24,10 +24,10 @@ Prices: eu-west-3 list prices, rounded, USD≈EUR. Items marked (verify) must be
 | F9  | RDS `postgresql` logs exported to CloudWatch; ops role can read all logs                                                            | Postgres errors print values (`Key (email)=(x@y) already exists`) → PII readable by the AI role                                                       | Keep `log_statement=none`, `log_min_error_statement=panic` via parameter group, or stop exporting; document                                                                                                          | S       |
 | F10 | Prod config = t4g.small, 0.5 vCPU/1 GB x86, Container Insights on                                                                   | Above the cost floor                                                                                                                                  | See §2                                                                                                                                                                                                               | S       |
 | F11 | Claude workflows use `secrets.ANTHROPIC_API_KEY`; runbook makes `Claude / review` a **required** check                              | Missing key/quota blocks every merge                                                                                                                  | Make Claude review non-required; switch input to `claude_code_oauth_token` if the founder chooses the subscription token                                                                                             | S       |
-| F12 | `npx cdk diff` is allowed for Claude but ops role lacks `cloudformation:GetTemplate` / cdk lookup role                              | Diff will fail with memori-ops                                                                                                                        | Add `cloudformation:GetTemplate` + `ListStacks` to ops role                                                                                                                                                          | S       |
+| F12 | `npx cdk diff` is allowed for Claude but ops role lacks `cloudformation:GetTemplate` / cdk lookup role                              | Diff will fail with vdf-ops                                                                                                                           | Add `cloudformation:GetTemplate` + `ListStacks` to ops role                                                                                                                                                          | S       |
 | F13 | Logger redaction covers only authorization/cookie/set-cookie                                                                        | Stripe webhook bodies, emails, phone numbers could leak through error objects                                                                         | Add redact paths (`*.email`, `*.phone`, `req.body`, `err.raw` for Stripe), a unit test asserting no email in a logged error                                                                                          | S       |
 
-Good already: OIDC (no AWS keys), immutable ECR tags + scan on push, migrations as one-off task with the new image, circuit breaker + auto rollback, production approval gate, Claude AWS_PROFILE=memori-ops with deny rules on deploy/run-task/get-secret-value, magic-link token in URL fragment + POST body (never in access logs), helmet, sign-in rate limit with correct `trust proxy 2`.
+Good already: OIDC (no AWS keys), immutable ECR tags + scan on push, migrations as one-off task with the new image, circuit breaker + auto rollback, production approval gate, Claude AWS_PROFILE=vdf-ops with deny rules on deploy/run-task/get-secret-value, magic-link token in URL fragment + POST body (never in access logs), helmet, sign-in rate limit with correct `trust proxy 2`.
 
 ---
 
@@ -50,8 +50,8 @@ A1. In Squarespace Domains → voixdefamille.fr → DNS: **screenshot/export eve
 A2. Create the hosted zone (needs AWS, so do Sitting B1–B3 first if no account yet; order is B1–B3 → A2–A5):
 
 ```bash
-aws route53 create-hosted-zone --name voixdefamille.fr --caller-reference vdf-$(date +%s) --profile memori-admin
-aws route53 get-hosted-zone --id <ZONE_ID> --query DelegationSet.NameServers --profile memori-admin
+aws route53 create-hosted-zone --name voixdefamille.fr --caller-reference vdf-$(date +%s) --profile vdf-admin
+aws route53 get-hosted-zone --id <ZONE_ID> --query DelegationSet.NameServers --profile vdf-admin
 ```
 
     (The AI will later import this zone into CDK with `HostedZone.fromLookup`/`fromHostedZoneAttributes`;
@@ -102,26 +102,26 @@ sso_start_url = https://<your-subdomain>.awsapps.com/start
 sso_region = eu-west-3
 sso_registration_scopes = sso:account:access
 
-[profile memori-admin]          # founder only, break-glass + one-time bootstrap
+[profile vdf-admin]          # founder only, break-glass + one-time bootstrap
 sso_session = vdf
 sso_account_id = <ACCOUNT_ID>
 sso_role_name = AdministratorAccess
 region = eu-west-3
 
-[profile memori-ops]            # what Claude uses (AWS_PROFILE in .claude/settings.json)
-role_arn = arn:aws:iam::<ACCOUNT_ID>:role/memori-ops-readonly
-source_profile = memori-admin
+[profile vdf-ops]            # what Claude uses (AWS_PROFILE in .claude/settings.json)
+role_arn = arn:aws:iam::<ACCOUNT_ID>:role/vdf-ops-readonly
+source_profile = vdf-admin
 region = eu-west-3
 ```
 
-      Caveat: `memori-ops` chains from the admin SSO session; the 1-h session limits exposure. Later
-      (M): a dedicated `MemoriOpsReadOnly` permission set so Claude never needs the admin session.
+      Caveat: `vdf-ops` chains from the admin SSO session; the 1-h session limits exposure. Later
+      (M): a dedicated `VdfOpsReadOnly` permission set so Claude never needs the admin session.
 
 B4. Cost guard-rails (free):
 
 ```bash
-aws budgets create-budget --account-id <ACCOUNT_ID> --profile memori-admin \
-  --budget '{"BudgetName":"memori-monthly","BudgetLimit":{"Amount":"60","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+aws budgets create-budget --account-id <ACCOUNT_ID> --profile vdf-admin \
+  --budget '{"BudgetName":"vdf-monthly","BudgetLimit":{"Amount":"60","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
   --notifications-with-subscribers '[
    {"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":50,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"alerts@voixdefamille.fr"}]},
    {"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":100,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"alerts@voixdefamille.fr"}]},
@@ -134,11 +134,11 @@ aws budgets create-budget --account-id <ACCOUNT_ID> --profile memori-admin \
 B5. Bootstrap (both regions: CloudFront certificates must live in us-east-1) and the shared stack:
 
 ```bash
-aws sso login --profile memori-admin
+aws sso login --profile vdf-admin
 cd ~/Perso/memori/infra
-npx cdk bootstrap aws://<ACCOUNT_ID>/eu-west-3 aws://<ACCOUNT_ID>/us-east-1 --profile memori-admin
-npx cdk deploy MemoriShared -c account=<ACCOUNT_ID> -c githubRepo=wynsmic/memory --profile memori-admin
-aws cloudformation describe-stacks --stack-name MemoriShared --query "Stacks[0].Outputs" --profile memori-admin
+npx cdk bootstrap aws://<ACCOUNT_ID>/eu-west-3 aws://<ACCOUNT_ID>/us-east-1 --profile vdf-admin
+npx cdk deploy VdfShared -c account=<ACCOUNT_ID> -c githubRepo=wynsmic/memory --profile vdf-admin
+aws cloudformation describe-stacks --stack-name VdfShared --query "Stacks[0].Outputs" --profile vdf-admin
 ```
 
     (Run after the AI's PR that adds CMK, CloudTrail, ops-role fixes to SharedStack is merged; otherwise redeploy later via CI.)
@@ -152,8 +152,8 @@ order confirmations, < 1 000/month, bounces/complaints handled via SNS"). Takes 
 ```bash
 R=wynsmic/memory
 gh variable set AWS_ACCOUNT_ID      -R $R -b <ACCOUNT_ID>
-gh variable set AWS_DEPLOY_ROLE_ARN -R $R -b arn:aws:iam::<ACCOUNT_ID>:role/memori-github-deploy
-gh variable set AWS_OPS_ROLE_ARN    -R $R -b arn:aws:iam::<ACCOUNT_ID>:role/memori-ops-readonly
+gh variable set AWS_DEPLOY_ROLE_ARN -R $R -b arn:aws:iam::<ACCOUNT_ID>:role/vdf-github-deploy
+gh variable set AWS_OPS_ROLE_ARN    -R $R -b arn:aws:iam::<ACCOUNT_ID>:role/vdf-ops-readonly
 gh variable set MAIL_FROM           -R $R -b no-reply@voixdefamille.fr
 gh variable set ALERT_EMAIL         -R $R -b alerts@voixdefamille.fr
 gh variable set DOMAIN              -R $R -b voixdefamille.fr          # used by the DNS/cert PR
@@ -200,7 +200,7 @@ Then runbook §3 (test issuer key) only if staging keeps a Secrets Manager key (
   image built once and pushed to ECR → prod deploy with migrations, smoke e2e, auto-rollback.
 - Staging only when it pays: changes touching migrations, infra, auth, Stripe, email; and a pre-campaign
   rehearsal. Label `needs-staging` on the PR or `workflow_dispatch`. A `staging-reaper` scheduled
-  workflow (daily) destroys MemoriStaging if older than 4 h. Cost per use ≈ 0.10 €/h (+ ~20 min to create: RDS + CloudFront).
+  workflow (daily) destroys VdfStaging if older than 4 h. Cost per use ≈ 0.10 €/h (+ ~20 min to create: RDS + CloudFront).
 - Preview envs: no (cost, CloudFront creation time, duplicated secrets). Local stack + Playwright covers it.
 - Aurora Serverless v2 scale-to-zero was considered for staging: it is cheaper idle but differs from prod's RDS; ephemeral RDS micro is simpler.
 
@@ -251,7 +251,7 @@ At the go decision: Multi-AZ (+15 €), t4g.small, 2 tasks, Compute Savings Plan
 
 ### Alerting — where alerts go
 
-- SNS topic `memori-prod-alarms` → email `alerts@voixdefamille.fr` (→ michael@, Gmail filter "important" +
+- SNS topic `vdf-prod-alarms` → email `alerts@voixdefamille.fr` (→ michael@, Gmail filter "important" +
   mobile push on that label). SMS via SNS in France is possible (≈0.07 €/SMS) but needs sender setup; only for P1
   (site down / checkout broken) during the campaign — optional (S).
 - Same SNS → (later, M) tiny Lambda → GitHub `repository_dispatch` → `ops-watch` investigation immediately,
@@ -286,7 +286,7 @@ Keep: 5xx, p95 latency, unhealthy hosts, error logs, DB CPU, DB storage. Add:
 - RDS automated backups 14 days + PITR (already), deletion protection (already), `copyTagsToSnapshot`.
 - Monthly manual snapshot retained 12 months (AWS Backup plan in CDK, ~0.1 €/GB-month) — protects against logical corruption noticed late.
 - **Restore drill** monthly (and once before the campaign): workflow `restore-drill.yml` in environment `production`
-  (approval) restores PITR to `memori-drill` (t4g.micro), runs a one-off ECS task with the API image doing
+  (approval) restores PITR to `vdf-drill` (t4g.micro), runs a one-off ECS task with the API image doing
   `prisma migrate status` + row counts, records RTO/RPO in the run summary, deletes the instance. Target RPO 5 min, RTO 1 h.
 - S3 (audio, later): versioning + lifecycle; audio deletion per project is a product requirement (GDPR), so no Object Lock.
 
@@ -296,7 +296,7 @@ Keep: 5xx, p95 latency, unhealthy hosts, error logs, DB CPU, DB storage. Add:
   P2 = degraded; P3 = bug. Founder role: approve rollback (`gh workflow run deploy-prod.yml -f image_tag=<prev>` + approval in GitHub app on phone).
 - Pre-approved rollback (decision for founder): allow the AI to trigger rollback-to-previous-tag without asking during P1; approval gate still applies.
 - Status communication template (email to customers who paid) — product/support side.
-- Break-glass: founder `memori-admin` SSO, actions logged in CloudTrail, follow-up PR to remove drift.
+- Break-glass: founder `vdf-admin` SSO, actions logged in CloudTrail, follow-up PR to remove drift.
 
 ### Secrets rotation
 
@@ -320,7 +320,7 @@ Keep: 5xx, p95 latency, unhealthy hosts, error logs, DB CPU, DB storage. Add:
 
 ### Least privilege for the AI + audit trail
 
-- Local: AWS_PROFILE=memori-ops (read-only), deny rules already present; add deny for `--profile memori-admin` and `aws sso login` in `.claude/settings.json`.
+- Local: AWS_PROFILE=vdf-ops (read-only), deny rules already present; add deny for `--profile vdf-admin` and `aws sso login` in `.claude/settings.json`.
 - CI: ops role (read-only) for ops-watch; deploy role only in `staging`/`production` environments restricted to `main`; prod gated by founder approval.
 - The AI never gets: data access (no RDS Data API, no secret read, CMK key policy denies `kms:Decrypt` to the ops role), console access, IAM.
 - Audit: CloudTrail (role session names show `GitHubActions` vs `botocore-session`), GitHub audit log + PR history, incident issues. Quarterly: founder reviews IAM Access Analyzer + CloudTrail for `AssumeRole` of the deploy role outside workflow runs.
@@ -363,19 +363,19 @@ Order = dependency order. S ≤ 2 h, M ≤ 1 day, L > 1 day (AI time; founder si
 
 ### Week 1 — foundations (target: prod reachable at https://voixdefamille.fr by ~15/11)
 
-| #   | Task                                                                                                                                                                    | Who                     | Size |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---- |
-| 1   | AWS account, root MFA ×2, alternate contacts, EUR invoices, Activate application                                                                                        | Founder                 | S    |
-| 2   | Identity Center + `memori-admin` SSO profile, budget 60 $ + anomaly detection + Access Analyzer                                                                         | Founder                 | S    |
-| 3   | Export Squarespace DNS, create Route 53 zone, Workspace MX/SPF/DKIM/DMARC records, switch NS, start Gmail DKIM                                                          | Founder (AI gives JSON) | S    |
-| 4   | PR: SharedStack hardening (CMK, CloudTrail, ops-role trust/permissions F4/F12, zone import, SES identity + MAIL FROM + bounce SNS)                                      | AI                      | M    |
-| 5   | PR: lean config (ARM64 0.25/0.5, t4g.micro, Insights off, retention), unnamed staging secrets, test key as variable (F6)                                                | AI                      | S    |
-| 6   | PR: single CloudFront + VPC origin + internal ALB + cert (us-east-1 stack) + custom domain + headers (CSP report-only)                                                  | AI                      | L    |
-| 7   | `cdk bootstrap` both regions + `cdk deploy MemoriShared`; GitHub variables, environments (branch policy main, prod reviewer), branch protection, Actions spending limit | Founder                 | S    |
-| 8   | `/install-github-app` + Anthropic key with spend limit (or OAuth token)                                                                                                 | Founder                 | S    |
-| 9   | Request SES production access                                                                                                                                           | Founder                 | S    |
-| 10  | PR: release/ephemeral staging workflows (image built once, staging-up, reaper), ops-watch cron 3 h + daily report, Claude review not required                           | AI                      | M    |
-| 11  | First staging-up → green e2e → first prod deploy (founder approval)                                                                                                     | AI + Founder (approve)  | S    |
+| #   | Task                                                                                                                                                                 | Who                     | Size |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ---- |
+| 1   | AWS account, root MFA ×2, alternate contacts, EUR invoices, Activate application                                                                                     | Founder                 | S    |
+| 2   | Identity Center + `vdf-admin` SSO profile, budget 60 $ + anomaly detection + Access Analyzer                                                                         | Founder                 | S    |
+| 3   | Export Squarespace DNS, create Route 53 zone, Workspace MX/SPF/DKIM/DMARC records, switch NS, start Gmail DKIM                                                       | Founder (AI gives JSON) | S    |
+| 4   | PR: SharedStack hardening (CMK, CloudTrail, ops-role trust/permissions F4/F12, zone import, SES identity + MAIL FROM + bounce SNS)                                   | AI                      | M    |
+| 5   | PR: lean config (ARM64 0.25/0.5, t4g.micro, Insights off, retention), unnamed staging secrets, test key as variable (F6)                                             | AI                      | S    |
+| 6   | PR: single CloudFront + VPC origin + internal ALB + cert (us-east-1 stack) + custom domain + headers (CSP report-only)                                               | AI                      | L    |
+| 7   | `cdk bootstrap` both regions + `cdk deploy VdfShared`; GitHub variables, environments (branch policy main, prod reviewer), branch protection, Actions spending limit | Founder                 | S    |
+| 8   | `/install-github-app` + Anthropic key with spend limit (or OAuth token)                                                                                              | Founder                 | S    |
+| 9   | Request SES production access                                                                                                                                        | Founder                 | S    |
+| 10  | PR: release/ephemeral staging workflows (image built once, staging-up, reaper), ops-watch cron 3 h + daily report, Claude review not required                        | AI                      | M    |
+| 11  | First staging-up → green e2e → first prod deploy (founder approval)                                                                                                  | AI + Founder (approve)  | S    |
 
 ### Week 2 — before taking money
 

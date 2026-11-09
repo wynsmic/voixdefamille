@@ -22,7 +22,7 @@ jobs:
     uses: ./.github/workflows/_deploy.yml
     with:
       environment: staging
-      stack: MemoriStaging
+      stack: VdfStaging
       image_tag: ${{ github.event.inputs.image_tag || github.event.workflow_run.head_sha }}
       build_image: true
       e2e: full

@@ -29,14 +29,14 @@ jobs:
       - id: check
         run: |
           report=""; status=ok
-          for stack in MemoriStaging MemoriProd; do
+          for stack in VdfStaging VdfProd; do
             url="$(scripts/deploy/stack-output.sh "$stack" ApiUrl || true)"
             [ -z "$url" ] && continue
-            env_name=$([ "$stack" = MemoriProd ] && echo prod || echo staging)
+            env_name=$([ "$stack" = VdfProd ] && echo prod || echo staging)
             if ! curl -sf --max-time 10 "$url/hb/ready" >/dev/null; then
               status=alert; report+="$stack: /hb/ready failing. "
             fi
-            alarms="$(aws cloudwatch describe-alarms --alarm-name-prefix "memori-$env_name" --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text)"
+            alarms="$(aws cloudwatch describe-alarms --alarm-name-prefix "vdf-$env_name" --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text)"
             if [ -n "$alarms" ]; then status=alert; report+="$stack alarms: $alarms. "; fi
           done
           echo "status=$status" >> "$GITHUB_OUTPUT"

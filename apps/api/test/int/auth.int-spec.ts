@@ -169,8 +169,8 @@ describe('Magic-link sign-in (integration)', () => {
     const forged = await new SignJWT({})
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject('someone')
-      .setIssuer('memori-api')
-      .setAudience('memori')
+      .setIssuer('voixdefamille-api')
+      .setAudience('voixdefamille')
       .setExpirationTime('5m')
       .sign(new TextEncoder().encode('attacker-secret-attacker-secret-0000'));
     await h.http().get('/api/v1/auth/me').set('Authorization', `Bearer ${forged}`).expect(401);

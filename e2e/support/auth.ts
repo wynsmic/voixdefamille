@@ -20,7 +20,7 @@ export async function mintToken(sub: string): Promise<string> {
     .setProtectedHeader({ alg: 'RS256' })
     .setSubject(sub)
     .setIssuer(process.env.AUTH_TEST_ISSUER ?? 'https://memori.test/')
-    .setAudience(process.env.AUTH_AUDIENCE ?? 'memori')
+    .setAudience(process.env.AUTH_AUDIENCE ?? 'voixdefamille')
     .setIssuedAt()
     .setExpirationTime('15m')
     .sign(await importPKCS8(privateKeyPem(), 'RS256'));

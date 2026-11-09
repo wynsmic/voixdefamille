@@ -12,11 +12,11 @@ async function bootstrap() {
   );
   app.useLogger(app.get(Logger));
   app.enableShutdownHooks();
-  app.get(Logger).log(`memori-worker started (${env.NODE_ENV})`);
+  app.get(Logger).log(`vdf-worker started (${env.NODE_ENV})`);
 }
 
 bootstrap().catch((err: unknown) => {
   // eslint-disable-next-line no-console
-  console.error('memori-worker failed to start', err);
+  console.error('vdf-worker failed to start', err);
   process.exit(1);
 });

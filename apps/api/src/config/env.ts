@@ -36,9 +36,9 @@ export const envSchema = z
      * a fixed dev value is used locally when unset.
      */
     AUTH_JWT_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
-    AUTH_ISSUER: z.string().default('memori-api'),
+    AUTH_ISSUER: z.string().default('voixdefamille-api'),
     /** Audience of access tokens, shared with the test issuer. */
-    AUTH_AUDIENCE: z.string().default('memori'),
+    AUTH_AUDIENCE: z.string().default('voixdefamille'),
     /** Base URL of the web app, used to build sign-in links. */
     WEB_APP_URL: z.string().url().default('http://localhost:3000'),
     /**
