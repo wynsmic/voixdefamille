@@ -14,7 +14,7 @@ async function bootstrap() {
   configureApp(app);
   const env = app.get<Env>(ENV);
   await app.listen(env.SERVER_PORT, '0.0.0.0');
-  app.get(Logger).log(`memori-api listening on :${env.SERVER_PORT} (${env.NODE_ENV})`);
+  app.get(Logger).log(`vdf-api listening on :${env.SERVER_PORT} (${env.NODE_ENV})`);
 }
 
 void bootstrap();

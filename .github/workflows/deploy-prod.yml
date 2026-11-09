@@ -18,7 +18,7 @@ jobs:
     uses: ./.github/workflows/_deploy.yml
     with:
       environment: production
-      stack: MemoriProd
+      stack: VdfProd
       image_tag: ${{ inputs.image_tag }}
       build_image: false
       e2e: smoke

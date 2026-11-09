@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       environment: { type: string, required: true } # GitHub environment: staging | production
-      stack: { type: string, required: true } # MemoriStaging | MemoriProd
+      stack: { type: string, required: true } # VdfStaging | VdfProd
       image_tag: { type: string, required: true } # git sha
       build_image: { type: boolean, default: false } # only staging builds images; prod promotes
       e2e: { type: string, default: full } # full | smoke
@@ -54,9 +54,9 @@ jobs:
 
       - name: Image
         run: |
-          IMAGE="${{ steps.ecr.outputs.registry }}/memori-api:$TAG"
+          IMAGE="${{ steps.ecr.outputs.registry }}/vdf-api:$TAG"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
-          if aws ecr describe-images --repository-name memori-api --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+          if aws ecr describe-images --repository-name vdf-api --image-ids imageTag="$TAG" >/dev/null 2>&1; then
             echo "Image $TAG already in ECR"
           elif [ "${{ inputs.build_image }}" = "true" ]; then
             docker build -f apps/api/Dockerfile -t "$IMAGE" .

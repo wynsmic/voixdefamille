@@ -66,7 +66,7 @@ export class AppStack extends Stack {
     // The CloudFront certificate comes from a us-east-1 stack.
     super(scope, id, { ...props, crossRegionReferences: Boolean(props.domain) });
     const { config } = props;
-    Tags.of(this).add('app', 'memori');
+    Tags.of(this).add('app', 'vdf');
     Tags.of(this).add('env', config.name);
 
     // Network: no NAT gateway (cost). Tasks get public IPs but only accept ALB traffic;
@@ -95,8 +95,8 @@ export class AppStack extends Stack {
       ),
       vpc,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
-      databaseName: 'memori',
-      credentials: rds.Credentials.fromGeneratedSecret('memori', {
+      databaseName: 'vdf',
+      credentials: rds.Credentials.fromGeneratedSecret('vdf', {
         // Keep the password URL-safe: the container builds POSTGRES_URL from it.
         excludeCharacters: ' %+~`#$&*()|[]{}:;<>?!\'/@"\\=,.^',
       }),
@@ -187,7 +187,7 @@ export class AppStack extends Stack {
       SERVER_PORT: '3002',
       LOG_LEVEL: 'info',
       APP_VERSION: props.imageTag,
-      AUTH_AUDIENCE: 'memori',
+      AUTH_AUDIENCE: 'voixdefamille',
       MAIL_TRANSPORT: sendsEmail ? 'ses' : 'disabled',
       MAIL_FROM: `Voix de Famille <${mailFrom}>`,
       PAYMENT_PROVIDER: paymentProvider,
@@ -198,7 +198,7 @@ export class AppStack extends Stack {
       JOBS_DLQ_URL: jobsDlq.queueUrl,
       DB_HOST: db.dbInstanceEndpointAddress,
       DB_PORT: db.dbInstanceEndpointPort,
-      DB_NAME: 'memori',
+      DB_NAME: 'vdf',
     };
     const appSecrets: Record<string, ecs.Secret> = {
       DB_USER: ecs.Secret.fromSecretsManager(db.secret!, 'username'),
@@ -443,7 +443,7 @@ export class AppStack extends Stack {
     jobs: { jobsQueue: sqs.Queue; jobsDlq: sqs.Queue; worker?: ecs.FargateService },
     alertEmail?: string,
   ) {
-    const topic = new sns.Topic(this, 'Alarms', { topicName: `memori-${config.name}-alarms` });
+    const topic = new sns.Topic(this, 'Alarms', { topicName: `vdf-${config.name}-alarms` });
     if (alertEmail) topic.addSubscription(new subs.EmailSubscription(alertEmail));
     const notify = new cwActions.SnsAction(topic);
 
@@ -464,7 +464,7 @@ export class AppStack extends Stack {
           statistic: 'Sum',
         })
         .createAlarm(this, 'Api5xx', {
-          alarmName: `memori-${config.name}-api-5xx`,
+          alarmName: `vdf-${config.name}-api-5xx`,
           threshold: 5,
           evaluationPeriods: 1,
           treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
@@ -472,7 +472,7 @@ export class AppStack extends Stack {
       api.loadBalancer.metrics
         .targetResponseTime({ period: Duration.minutes(5), statistic: 'p95' })
         .createAlarm(this, 'ApiLatencyP95', {
-          alarmName: `memori-${config.name}-api-latency-p95`,
+          alarmName: `vdf-${config.name}-api-latency-p95`,
           threshold: 1.5,
           evaluationPeriods: 3,
           treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
@@ -480,14 +480,14 @@ export class AppStack extends Stack {
       api.targetGroup.metrics
         .unhealthyHostCount({ period: Duration.minutes(1) })
         .createAlarm(this, 'ApiUnhealthyHosts', {
-          alarmName: `memori-${config.name}-api-unhealthy`,
+          alarmName: `vdf-${config.name}-api-unhealthy`,
           threshold: 1,
           evaluationPeriods: 3,
         }),
       errorLogs
         .metric({ period: Duration.minutes(5), statistic: 'Sum' })
         .createAlarm(this, 'ApiErrorLogs', {
-          alarmName: `memori-${config.name}-api-error-logs`,
+          alarmName: `vdf-${config.name}-api-error-logs`,
           threshold: 10,
           evaluationPeriods: 1,
           treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
@@ -495,7 +495,7 @@ export class AppStack extends Stack {
       api.service
         .metricMemoryUtilization({ period: Duration.minutes(5) })
         .createAlarm(this, 'ApiMemory', {
-          alarmName: `memori-${config.name}-api-memory`,
+          alarmName: `vdf-${config.name}-api-memory`,
           threshold: 85,
           evaluationPeriods: 3,
         }),
@@ -506,7 +506,7 @@ export class AppStack extends Stack {
           statistic: 'Maximum',
         })
         .createAlarm(this, 'JobsDeadLetters', {
-          alarmName: `memori-${config.name}-jobs-dead-letters`,
+          alarmName: `vdf-${config.name}-jobs-dead-letters`,
           threshold: 1,
           comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
           evaluationPeriods: 1,
@@ -516,7 +516,7 @@ export class AppStack extends Stack {
       jobs.jobsQueue
         .metricApproximateAgeOfOldestMessage({ period: Duration.minutes(5), statistic: 'Maximum' })
         .createAlarm(this, 'JobsBacklog', {
-          alarmName: `memori-${config.name}-jobs-backlog`,
+          alarmName: `vdf-${config.name}-jobs-backlog`,
           threshold: 30 * 60,
           evaluationPeriods: 2,
           treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
@@ -526,19 +526,19 @@ export class AppStack extends Stack {
             jobs.worker
               .metricMemoryUtilization({ period: Duration.minutes(5) })
               .createAlarm(this, 'WorkerMemory', {
-                alarmName: `memori-${config.name}-worker-memory`,
+                alarmName: `vdf-${config.name}-worker-memory`,
                 threshold: 85,
                 evaluationPeriods: 3,
               }),
           ]
         : []),
       db.metricCPUUtilization({ period: Duration.minutes(5) }).createAlarm(this, 'DbCpu', {
-        alarmName: `memori-${config.name}-db-cpu`,
+        alarmName: `vdf-${config.name}-db-cpu`,
         threshold: 80,
         evaluationPeriods: 3,
       }),
       db.metricFreeStorageSpace({ period: Duration.minutes(15) }).createAlarm(this, 'DbStorage', {
-        alarmName: `memori-${config.name}-db-storage`,
+        alarmName: `vdf-${config.name}-db-storage`,
         threshold: 2 * 1024 ** 3,
         comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
         evaluationPeriods: 1,
@@ -550,7 +550,7 @@ export class AppStack extends Stack {
     });
 
     new cloudwatch.Dashboard(this, 'Dashboard', {
-      dashboardName: `memori-${config.name}`,
+      dashboardName: `vdf-${config.name}`,
       widgets: [
         [
           new cloudwatch.GraphWidget({

@@ -205,7 +205,7 @@ describe('AppStack', () => {
     const t = synth('prod').app;
     t.resourceCountIs('AWS::CloudWatch::Alarm', 9);
     t.hasResourceProperties('AWS::CloudWatch::Alarm', {
-      AlarmName: 'memori-prod-jobs-dead-letters',
+      AlarmName: 'vdf-prod-jobs-dead-letters',
       MetricName: 'ApproximateNumberOfMessagesVisible',
       Threshold: 1,
     });
@@ -262,7 +262,7 @@ describe('AppStack', () => {
 
   it('lets only GitHub environments of the repo assume the deploy role', () => {
     synth('prod').shared.hasResourceProperties('AWS::IAM::Role', {
-      RoleName: 'memori-github-deploy',
+      RoleName: 'vdf-github-deploy',
       AssumeRolePolicyDocument: Match.objectLike({
         Statement: Match.arrayWith([
           Match.objectLike({

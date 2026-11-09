@@ -53,7 +53,7 @@ export class SharedStack extends Stack {
     });
 
     this.repository = new ecr.Repository(this, 'ApiRepository', {
-      repositoryName: 'memori-api',
+      repositoryName: 'vdf-api',
       imageScanOnPush: true,
       imageTagMutability: ecr.TagMutability.IMMUTABLE,
       removalPolicy: RemovalPolicy.RETAIN,
@@ -66,7 +66,7 @@ export class SharedStack extends Stack {
     });
 
     const deployRole = new iam.Role(this, 'GithubDeployRole', {
-      roleName: 'memori-github-deploy',
+      roleName: 'vdf-github-deploy',
       maxSessionDuration: Duration.hours(1),
       assumedBy: new iam.WebIdentityPrincipal(github.openIdConnectProviderArn, {
         StringEquals: { 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com' },
@@ -89,15 +89,15 @@ export class SharedStack extends Stack {
       new iam.PolicyStatement({
         actions: ['ecs:RunTask'],
         resources: ['*'],
-        conditions: { StringEquals: { 'aws:ResourceTag/app': 'memori' } },
+        conditions: { StringEquals: { 'aws:ResourceTag/app': 'vdf' } },
       }),
     );
     deployRole.addToPolicy(
       new iam.PolicyStatement({
         actions: ['iam:PassRole'],
         resources: [
-          `arn:aws:iam::${this.account}:role/MemoriStaging-*`,
-          `arn:aws:iam::${this.account}:role/MemoriProd-*`,
+          `arn:aws:iam::${this.account}:role/VdfStaging-*`,
+          `arn:aws:iam::${this.account}:role/VdfProd-*`,
         ],
         conditions: { StringEquals: { 'iam:PassedToService': 'ecs-tasks.amazonaws.com' } },
       }),
@@ -134,7 +134,7 @@ export class SharedStack extends Stack {
     );
 
     const opsRole = new iam.Role(this, 'OpsReadOnlyRole', {
-      roleName: 'memori-ops-readonly',
+      roleName: 'vdf-ops-readonly',
       maxSessionDuration: Duration.hours(4),
       assumedBy: new iam.CompositePrincipal(
         new iam.AccountRootPrincipal(),

@@ -12,7 +12,7 @@ import type { LogMailer } from '../../src/modules/identity/adapters/mail/log.mai
 import { MAILER, type MailMessage } from '../../src/modules/identity/domain/sign-in';
 
 const ISSUER = 'https://memori.test/';
-const AUDIENCE = 'memori';
+const AUDIENCE = 'voixdefamille';
 
 export interface Harness {
   app: INestApplication;

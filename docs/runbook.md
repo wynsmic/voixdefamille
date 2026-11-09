@@ -28,7 +28,7 @@ The old `memories-api` repository contained a **TLS private key** (`certif_key.r
    - `staging`: secret `AUTH_TEST_PRIVATE_KEY` (see §3). No reviewer.
    - `production`: **required reviewer = you**. No test key.
 4. Repository variables: `AWS_ACCOUNT_ID`, `AWS_DEPLOY_ROLE_ARN`, `AWS_OPS_ROLE_ARN` (outputs of
-   `MemoriShared`), `MAIL_FROM` (sender address of sign-in emails, e.g. `no-reply@voixdefamille.fr`),
+   `VdfShared`), `MAIL_FROM` (sender address of sign-in emails, e.g. `no-reply@voixdefamille.fr`),
    `ALERT_EMAIL`. The old `AUTH0_*` variables can be deleted.
 5. Secret `ANTHROPIC_API_KEY` (or install the Claude GitHub app and use `CLAUDE_CODE_OAUTH_TOKEN`)
    for `.github/workflows/claude.yml` and `ops-watch.yml`.
@@ -37,7 +37,7 @@ The old `memories-api` repository contained a **TLS private key** (`certif_key.r
 
 ```bash
 npx cdk bootstrap aws://<account>/eu-west-3           # once
-cd infra && npx cdk deploy MemoriShared -c account=<account> -c githubRepo=wynsmic/memory
+cd infra && npx cdk deploy VdfShared -c account=<account> -c githubRepo=wynsmic/memory
 ```
 
 Then copy its outputs to the GitHub variables above. Staging and prod stacks are created by the
@@ -46,8 +46,8 @@ deploy workflows on the first run (`Deploy staging` runs after the first green C
 Local read-only profile for Claude (`~/.aws/config`):
 
 ```ini
-[profile memori-ops]
-role_arn = arn:aws:iam::<account>:role/memori-ops-readonly
+[profile vdf-ops]
+role_arn = arn:aws:iam::<account>:role/vdf-ops-readonly
 source_profile = <your admin or SSO profile>
 region = eu-west-3
 ```
@@ -57,7 +57,7 @@ region = eu-west-3
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out e2e.key
 openssl pkey -in e2e.key -pubout -out e2e.pub
-ARN=$(scripts/deploy/stack-output.sh MemoriStaging TestIssuerSecretArn)
+ARN=$(scripts/deploy/stack-output.sh VdfStaging TestIssuerSecretArn)
 aws secretsmanager put-secret-value --secret-id "$ARN" --secret-string file://e2e.pub
 gh secret set AUTH_TEST_PRIVATE_KEY --env staging < e2e.key
 rm e2e.key e2e.pub
@@ -88,8 +88,8 @@ collide with SES (three DKIM CNAMEs and `bounce.` MX/TXT).
 1. Repository variables `DOMAIN=voixdefamille.fr` and `HOSTED_ZONE_ID=<Route 53 zone id>`; keep
    `MAIL_FROM` set (production deploys require it).
 2. Bootstrap `us-east-1` too (CloudFront certificates): `npx cdk bootstrap aws://<account>/us-east-1`.
-3. Next CI deploy creates the certificate stacks (`MemoriStagingCert`, `MemoriProdCert`), the SES
-   identity in `MemoriShared` (Easy DKIM, `bounce.` MAIL FROM), the aliases (`staging.` for staging;
+3. Next CI deploy creates the certificate stacks (`VdfStagingCert`, `VdfProdCert`), the SES
+   identity in `VdfShared` (Easy DKIM, `bounce.` MAIL FROM), the aliases (`staging.` for staging;
    apex + `www.` for prod, `www` redirected to the apex) and switches `WEB_APP_URL` to the domain.
 4. Certificate names are fixed after the first deploy (strong cross-region reference): to change
    them, deploy a new certificate stack first, then switch.
@@ -107,7 +107,7 @@ collide with SES (three DKIM CNAMEs and `bounce.` MX/TXT).
 4. Store both in the stack secret (output `StripeKeysSecretArn`):
 
 ```bash
-ARN=$(scripts/deploy/stack-output.sh MemoriProd StripeKeysSecretArn)
+ARN=$(scripts/deploy/stack-output.sh VdfProd StripeKeysSecretArn)
 aws secretsmanager put-secret-value --secret-id "$ARN" \
   --secret-string '{"secretKey":"rk_live_…","webhookSecret":"whsec_…"}'
 ```
@@ -125,10 +125,10 @@ staging has been verified with a copy.
 ## Operations
 
 - Deploys, rollbacks, monitoring, incidents: `.claude/skills/{deploy,monitor,incident}`.
-- Dashboards: CloudWatch `memori-staging`, `memori-prod`. Alarms → SNS → `ALERT_EMAIL`, plus the
+- Dashboards: CloudWatch `vdf-staging`, `vdf-prod`. Alarms → SNS → `ALERT_EMAIL`, plus the
   `Ops watch` workflow opening `incident` issues.
 - Background jobs (e-mails today, call pipeline later) run from the SQS queue `…-Jobs…`. Alarm
-  `memori-<env>-jobs-dead-letters`: a job failed after its last attempt. The message in the
+  `vdf-<env>-jobs-dead-letters`: a job failed after its last attempt. The message in the
   dead-letter queue carries the error in its `error` attribute. Fix the cause, then use **Start DLQ
   redrive** on the dead-letter queue (SQS console) to run it again; jobs are idempotent. Alarm
   `…-jobs-backlog`: nothing is consuming (task down) or consumers are behind — set
