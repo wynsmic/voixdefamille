@@ -28,6 +28,6 @@
     "verify:full": "npm run verify && npm run test:int && npm run e2e"
   },
   "devDependencies": {
-    "prettier": "^3.3.3"
+    "prettier": "^3.10.2"
   }
 }
